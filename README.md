@@ -1,118 +1,135 @@
 # 📱 rn-learning
 
-Η διαδρομή μου από τη JavaScript μέχρι **δύο δημοσιευμένες React Native εφαρμογές**: 20 εβδομάδες, 1 ώρα τη μέρα.
+A free, hands-on path from JavaScript to **two published React Native apps**: 20 weeks, 1 hour a day.
 
-- **Μέρος 1 (εβδ. 1–10): Τα θεμέλια.** JS → TS → React → React Native → backend → δημοσίευση.
-- **Μέρος 2 (εβδ. 11–20): Σε βάθος.** Προχωρημένα JS/TS/React, UI & animations, κινητό & backend σε βάθος, testing, production, και μια δεύτερη app από το μηδέν.
+- **Part 1 (weeks 1–10): The foundations.** JavaScript → TypeScript → React → React Native → backend → publishing.
+- **Part 2 (weeks 11–20): In depth.** Advanced JS/TS/React, UI and animations, device features and backend in depth, testing, production, and a second app from scratch.
 
 **Stack:** TypeScript · React · React Native · Expo · Expo Router · TanStack Query · Zustand · Supabase · Reanimated · Jest · Maestro · Sentry · EAS
 
----
+> 🇬🇷 The lessons are written in **Greek**, with English technical terms where you'll meet them at work. The code, the tooling and this documentation are in English.
 
-## 🚀 Ξεκίνα από εδώ
-
-| Θέλω να… | Άνοιξε |
-|---|---|
-| δω πού βρίσκομαι και την πρόοδό μου | **https://rn-learning.ddev.site** (ή διπλό κλικ στο `index.html`) |
-| τσεκάρω μια μέρα που τελείωσα | κλικ στο κουτάκι, στο dashboard ή στο τέλος του μαθήματος (μέσω ddev) |
-| βρω τι σημαίνει ένας όρος (π.χ. `??`, `useEffect`, RLS) | **`glossary.html`**: λεξικό με αναζήτηση. Νέοι όροι μπαίνουν στο [`GLOSSARY.md`](GLOSSARY.md) |
-| διαβάσω το σημερινό μάθημα | κουμπί «▶ Συνέχισε» στο dashboard, ή `weekXX/dayYY/README.md` |
-
-### Το dashboard (`index.html`)
-- **Είσαι εδώ:** το επόμενο μάθημα, με κουμπί «Συνέχισε»
-- Συνολική πρόοδος, εβδομάδες που ολοκληρώθηκαν, **εκτίμηση ημερομηνίας τέλους**
-- **Η διαδρομή:** οι 10 φάσεις του προγράμματος με την πρόοδο της καθεμίας
-- Όλες οι 20 εβδομάδες, με ✅ / ▶️ / ⬜ για κάθε μέρα
-
-Κάθε μάθημα υπάρχει και ως **HTML σελίδα** με χρώματα στον κώδικα και κουμπιά «Προηγούμενη / Επόμενη». Δεν χρειάζεται internet ούτε `npm install`.
-
-### Τσεκάρισμα από τη σελίδα (ddev)
-```
-ddev start        # μία φορά, μέσα στον φάκελο του repo (στο WSL)
-```
-Άνοιξε το **https://rn-learning.ddev.site**. Με κλικ σε ένα κουτάκι, το `api/toggle.php` γράφει `[x]` στο `PROGRAM.md` και ξαναφτιάχνει όλες τις σελίδες. Μετά κάνεις `git add .`, `commit`, `push` όπως πάντα.
-
-**Με WAMP** (λάπτοπ δουλειάς): κάνε το clone μέσα στο `C:\wamp64\www\`, ώστε να υπάρχει το `C:\wamp64\www\rn-learning`, τρέξε `npm install` και άνοιξε το **http://localhost/rn-learning/**. Τα κουτάκια δουλεύουν όπως στο ddev. Χρειάζεται το Node εγκατεστημένο στο `C:\Program Files\nodejs\`.
-
-**Χωρίς server** (διπλό κλικ στο `index.html`): οι σελίδες ανοίγουν κανονικά, αλλά τα κουτάκια δεν αποθηκεύουν. Άλλαξε το `[ ]` σε `[x]` στο `PROGRAM.md` με το χέρι και τρέξε:
-```
-npm run site
-```
+🔄 **Updated often:** fixes, clearer explanations and extra exercises as the course is being taken. My own exercise solutions live in the repo too, so you can see the progress as it happens. Star or watch the repo to follow along.
 
 ---
 
-## 📂 Δομή
+## 📅 The curriculum
 
-```
-rn-learning/
-├── PROGRAM.md              ← το πρόγραμμα με checkboxes
-├── index.html              ← το ίδιο, για τον browser, με μπάρα προόδου
-├── week01/
-│   ├── day01/
-│   │   ├── README.md       ← θεωρία + άσκηση
-│   │   ├── index.html      ← το ίδιο μάθημα για τον browser
-│   │   └── index.js        ← η λύση μου
-│   ├── day02/ … day05/
-│   └── weekend/            ← το project του Σαββατοκύριακου
-├── week02/ … week20/
-├── projects/               ← οι εφαρμογές (δημιουργούνται στην πορεία)
-│   ├── react-lab/          ← εβδ. 3–5: εξάσκηση σε React (Vite)
-│   ├── todo-web/           ← εβδ. 4: Todo app για web
-│   ├── rn-lab/             ← εβδ. 6–8: εξάσκηση σε React Native (Expo)
-│   ├── todo-app/           ← εβδ. 7–8: Todo app για κινητό
-│   ├── movies-app/         ← εβδ. 8–19: η μεγάλη εφαρμογή 🎬
-│   └── <η-app-σου>/        ← εβδ. 20: η δική σου app από το μηδέν
-└── tools/                  ← το script που φτιάχνει τις HTML σελίδες και το dashboard
-```
-
-| Εβδομάδες | Θέμα | Πού γράφω κώδικα |
+| Weeks | Topic | Where the code goes |
 |---|---|---|
-| 1 | Modern JavaScript | `week01/dayXX/index.js` |
-| 2 | TypeScript | `week02/dayXX/index.ts` |
-| 3–5 | React | `projects/react-lab`, `projects/todo-web` |
-| 6–7 | React Native, πλοήγηση | `projects/rn-lab`, `projects/todo-app` |
-| 8–10 | Δεδομένα, backend, δημοσίευση | `projects/movies-app` |
-| 11–12 | JavaScript & TypeScript σε βάθος | `week11/dayXX/index.ts`, `week12/dayXX/index.ts` |
-| 13–19 | React σε βάθος, UI, animations, κινητό, backend, testing, production | `projects/movies-app` (και `rn-lab` για πειράματα) |
-| 20 | Η δική σου app | `projects/<η-app-σου>` |
+| 1 | Modern JavaScript: `const`/`let`, arrow functions, destructuring, spread/rest, `?.`/`??`, `map`/`filter`/`reduce`, `async`/`await` | `week01/dayXX/index.js` |
+| 2 | TypeScript basics: types, interfaces, unions, generics, modules | `week02/dayXX/index.ts` |
+| 3–5 | React: components, props, state, effects, forms, refs, context, reducers, custom hooks (Vite) | `projects/react-lab`, `projects/todo-web` |
+| 6–7 | React Native and Expo: core components, Flexbox, `FlatList`, Expo Router (stack, tabs, dynamic routes) | `projects/rn-lab`, `projects/todo-app` |
+| 8–10 | Data and backend: AsyncStorage, TanStack Query, Zustand, React Hook Form + Zod, camera, notifications, Supabase (auth, RLS), EAS Build, Play Store | `projects/movies-app` |
+| 11–12 | JavaScript and TypeScript in depth: closures, classes, event loop, narrowing, utility types, generics | `week11/dayXX/index.ts`, `week12/dayXX/index.ts` |
+| 13–19 | React in depth, design system and accessibility, Reanimated and gestures, maps and deep links, offline, Supabase Storage/Realtime/RPC/Edge Functions, Jest/Testing Library/Maestro, EAS Update, Sentry, performance | `projects/movies-app` (and `rn-lab` for experiments) |
+| 20 | Your own app, from idea to store | `projects/<your-app>` |
+
+Every week has 5 lessons plus a weekend project (120 in total). Each lesson is **20 minutes of theory** with examples and **40 minutes of exercise**, and ends with a commit.
 
 ---
 
-## 🛠️ Εντολές
+## 🚀 Quick start
 
-| Εντολή | Τι κάνει |
+| I want to… | Open |
 |---|---|
-| `node week01/day01/index.js` | τρέχει μια άσκηση JS |
-| `node week02/day01/index.ts` | τρέχει μια άσκηση TS |
-| `npm run check` | ελέγχει τους τύπους σε όλες τις ασκήσεις TS |
-| `npm run site` | ξαναφτιάχνει τις HTML σελίδες και το dashboard |
+| see where I am | **https://rn-learning.ddev.site** (or double-click `index.html`) |
+| mark a day as done | click the checkbox on the dashboard or at the end of a lesson (needs a server, see below) |
+| look up a term (e.g. `??`, `useEffect`, RLS) | **`glossary.html`**: searchable glossary (111 terms). New terms go in [`GLOSSARY.md`](GLOSSARY.md) |
+| read today's lesson | the «▶ Συνέχισε» (Continue) button on the dashboard, or `weekXX/dayYY/README.md` |
+
+### The dashboard (`index.html`)
+- **You are here:** the next lesson, with a Continue button
+- Overall progress, weeks completed, **estimated finish date**
+- **The journey:** the 10 phases of the course and the progress of each
+- All 20 weeks, with ✅ / ▶️ / ⬜ for every day
+
+Every lesson is also an **HTML page** with syntax highlighting and Previous / Next buttons. No internet or `npm install` needed to read them.
+
+🌙 / ☀️ The button in the bottom-right corner switches between dark and light mode and remembers your choice.
 
 ---
 
-## 🏠↔🏢 Σπίτι και δουλειά
+## 🛠️ Setup
 
-**Μία φορά σε κάθε υπολογιστή:**
-```
+```bash
 git clone https://github.com/npsaltakis/rn-learning.git
 cd rn-learning
 npm install
 ```
 
-**Κάθε μέρα:**
-```
-git pull                         # πριν ξεκινήσεις
-# … διάβασμα και κώδικας …
-git add .
-git commit -m "Εβδ. 1 – Μέρα 2"
-git push                         # όταν τελειώσεις
-```
+**Ticking days from the page** needs a small PHP server, because `api/toggle.php` writes `[x]` into `PROGRAM.md` and rebuilds all pages:
 
-**Πράγματα που δεν ανεβαίνουν στο GitHub** (τα ξαναφτιάχνεις σε κάθε υπολογιστή):
-- `node_modules/`: `npm install` μέσα σε κάθε project, μετά το πρώτο `git pull`
-- `.env`: τα κλειδιά (TMDB, Supabase). Τα αντιγράφεις με το χέρι.
+With **[DDEV](https://ddev.com)** (recommended):
+```bash
+ddev start
+```
+Then open **https://rn-learning.ddev.site**.
+
+With **WAMP / XAMPP**: clone into your web root (e.g. `C:\wamp64\www\rn-learning`), run `npm install`, and open **http://localhost/rn-learning/**. Node.js must be installed (the endpoint also looks in `C:\Program Files\nodejs\`).
+
+**Without a server** (double-click `index.html`): pages open fine, but the checkboxes don't save. Change `[ ]` to `[x]` in `PROGRAM.md` by hand and run:
+```bash
+npm run site
+```
 
 ---
 
-## ✅ Πρόοδος
+## 🛠️ Commands
 
-Δες το [`PROGRAM.md`](PROGRAM.md).
+| Command | What it does |
+|---|---|
+| `node week01/day01/index.js` | runs a JavaScript exercise |
+| `node week02/day01/index.ts` | runs a TypeScript exercise (Node 24 runs `.ts` directly) |
+| `npm run check` | type-checks all TypeScript exercises (`tsc --noEmit`) |
+| `npm run site` | rebuilds the HTML pages and the dashboard |
+
+---
+
+## 📂 Structure
+
+```
+rn-learning/
+├── PROGRAM.md              ← the curriculum with checkboxes (source of truth for progress)
+├── GLOSSARY.md             ← the glossary (→ glossary.html)
+├── index.html              ← dashboard (generated)
+├── week01/
+│   ├── day01/
+│   │   ├── README.md       ← theory + exercise
+│   │   ├── index.html      ← the same lesson for the browser (generated)
+│   │   └── index.js        ← my solution
+│   ├── day02/ … day05/
+│   └── weekend/            ← the weekend project
+├── week02/ … week20/
+├── projects/               ← the apps (created along the way)
+│   ├── react-lab/          ← weeks 3–5: React practice (Vite)
+│   ├── todo-web/           ← week 4: Todo app for the web
+│   ├── rn-lab/             ← weeks 6–8: React Native practice (Expo)
+│   ├── todo-app/           ← weeks 7–8: Todo app for mobile
+│   ├── movies-app/         ← weeks 8–19: the big app 🎬
+│   └── <your-app>/         ← week 20: your own app from scratch
+├── api/toggle.php          ← saves checkbox ticks to PROGRAM.md and rebuilds the site
+└── tools/                  ← site generator (Markdown → HTML), styles, dark mode
+```
+
+## 🔁 Daily routine
+```bash
+git pull                         # before you start
+# … read the lesson, write the exercise …
+git add .
+git commit -m "Week 1 – Day 2"
+git push                         # when you're done
+```
+
+**Not committed** (recreate them on each machine):
+- `node_modules/`: run `npm install` in each project after the first `git pull`
+- `.env`: API keys (TMDB, Supabase). Copy them by hand. Never commit them.
+
+## 🤝 Contributing
+
+Found a mistake or something unclear? Open an issue or a pull request. Lesson sources are the `README.md` files inside each `weekXX/dayYY/` folder; run `npm run site` to regenerate the HTML.
+
+## 📚 Further reading
+
+[react.dev/learn](https://react.dev/learn) · [reactnative.dev](https://reactnative.dev/docs/getting-started) · [docs.expo.dev](https://docs.expo.dev) · [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html)
