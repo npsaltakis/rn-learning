@@ -33,17 +33,22 @@ const fixLinks = (html) =>
     return match;
   });
 
-const page = ({ title, body, nav, rootRel }) => `<!doctype html>
-<html lang="el">
+// Checkbox «ολοκληρώθηκε» για ένα μάθημα (το χειρίζεται το tools/progress.js)
+const doneBox = (md, done, text = "") =>
+  `<label class="done-box${done ? " is-done" : ""}" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="${md}"${done ? " checked" : ""}>${text}</label>`;
+
+const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
+<html lang="el" data-root="${rootRel}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <link rel="stylesheet" href="${rootRel}tools/site.css">
+<script src="${rootRel}tools/progress.js" defer></script>
 </head>
 <body>
 <header class="top">${nav}</header>
-<main>${body}</main>
+<main>${body}<div class="lesson-done">${box}</div></main>
 <footer class="bottom">${nav}</footer>
 </body>
 </html>
@@ -53,6 +58,24 @@ const titleOf = (md) => (md.match(/^#\s+(.+)$/m)?.[1] ?? "Μάθημα").replace
 
 // Χρώματα για τον κώδικα (αντίγραφο, ώστε οι σελίδες να δουλεύουν και χωρίς npm install)
 await copyFile(path.join(root, "node_modules/highlight.js/styles/github-dark.css"), path.join(root, "tools/hljs.css"));
+
+// ───────────── Το PROGRAM.md: εβδομάδες, μέρες και τι έχει τσεκαριστεί ─────────────
+const program = await readFile(path.join(root, "PROGRAM.md"), "utf8");
+
+const weeks = [];
+for (const line of program.split(/\r?\n/)) {
+  const w = line.match(/^## Εβδ\. (\d+): (.+)$/);
+  if (w) {
+    weeks.push({ n: Number(w[1]), title: w[2].trim(), items: [] });
+    continue;
+  }
+  const it = line.match(/^- \[([ xX])\] \[(.+)\]\(([^)]+)\)\s*$/);
+  if (it && weeks.length) {
+    const href = it[3].replace(/README\.md$/, "index.html");
+    weeks.at(-1).items.push({ done: it[1] !== " ", label: it[2], md: it[3], href, exists: existsSync(path.join(root, it[3])) });
+  }
+}
+const doneByMd = new Map(weeks.flatMap((w) => w.items.map((i) => [i.md, i.done])));
 
 // Όλες οι μέρες με τη σειρά
 const days = [];
@@ -76,27 +99,14 @@ for (const [i, day] of days.entries()) {
     next ? `<a href="${rootRel}${next.dir}/index.html">Επόμενη →</a>` : `<span></span>`,
   ].join("");
   const body = fixLinks(await marked.parse(text));
-  await writeFile(path.join(root, day.dir, "index.html"), page({ title: titleOf(text), body, nav, rootRel }));
+  const mdRel = `${day.dir}/README.md`;
+  const isDone = doneByMd.get(mdRel) ?? false;
+  const box = doneByMd.has(mdRel) ? doneBox(mdRel, isDone, isDone ? " Ολοκληρώθηκε ✅" : " Το ολοκλήρωσα") : "";
+  await writeFile(path.join(root, day.dir, "index.html"), page({ title: titleOf(text), body, nav, rootRel, box }));
   count++;
 }
 
-// ───────────── Αρχική: dashboard με την πορεία, από το PROGRAM.md ─────────────
-const program = await readFile(path.join(root, "PROGRAM.md"), "utf8");
-
-// Εβδομάδες και μέρες
-const weeks = [];
-for (const line of program.split(/\r?\n/)) {
-  const w = line.match(/^## Εβδ\. (\d+): (.+)$/);
-  if (w) {
-    weeks.push({ n: Number(w[1]), title: w[2].trim(), items: [] });
-    continue;
-  }
-  const it = line.match(/^- \[([ xX])\] \[(.+)\]\(([^)]+)\)\s*$/);
-  if (it && weeks.length) {
-    const href = it[3].replace(/README\.md$/, "index.html");
-    weeks.at(-1).items.push({ done: it[1] !== " ", label: it[2], href, exists: existsSync(path.join(root, it[3])) });
-  }
-}
+// ───────────── Αρχική: dashboard με την πορεία ─────────────
 const all = weeks.flatMap((w) => w.items.map((i) => ({ ...i, week: w.n })));
 const done = all.filter((i) => i.done).length;
 const total = all.length;
@@ -184,7 +194,7 @@ const weekCard = (w) => {
   const list = w.items
     .map((i) => {
       const cls = i.done ? "done" : next && i.href === next.href ? "now" : "";
-      const mark = i.done ? "✅" : next && i.href === next.href ? "▶️" : "⬜";
+      const mark = doneBox(i.md, i.done) + (cls === "now" ? " ▶️" : "");
       const label = inline(i.label);
       return `<li class="${cls}">${mark} ${i.exists ? `<a href="${i.href}">${label}</a>` : `<span class="muted">${label}</span>`}</li>`;
     })
@@ -207,13 +217,14 @@ const weeksHtml = `<section>
 </section>`;
 
 const dashboard = `<!doctype html>
-<html lang="el">
+<html lang="el" data-root="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>React Native · Η πορεία μου</title>
 <link rel="stylesheet" href="tools/site.css">
 <link rel="stylesheet" href="tools/dashboard.css">
+<script src="tools/progress.js" defer></script>
 </head>
 <body class="dash">
 <header class="dash-head">
@@ -224,7 +235,7 @@ ${hero}
 ${stats}
 ${timeline}
 ${weeksHtml}
-<footer class="dash-foot muted">Για να ενημερωθεί η σελίδα: τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και τρέξε <code>npm run site</code>.</footer>
+<footer class="dash-foot muted">Τσέκαρε τα κουτάκια μέσω ddev (<code>https://rn-learning.ddev.site</code>). Χωρίς ddev: άλλαξε το <code>[ ]</code> σε <code>[x]</code> στο <code>PROGRAM.md</code> και τρέξε <code>npm run site</code>.</footer>
 </body>
 </html>
 `;
