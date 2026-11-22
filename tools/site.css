@@ -114,3 +114,18 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
   font-size: 20px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15);
 }
 .theme-toggle:hover { transform: scale(1.08); }
+
+/* Κουμπί αντιγραφής στα code blocks */
+.code-wrap { position: relative; }
+.code-wrap pre { padding-top: 36px; }
+.copy-btn {
+  position: absolute; top: 8px; right: 8px;
+  font: 600 12px/1 system-ui, sans-serif;
+  padding: 6px 10px; border-radius: 6px; cursor: pointer;
+  color: #e6edf3; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.18);
+  opacity: .75; transition: opacity .15s, background .15s;
+}
+.code-wrap:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
+.copy-btn:hover { background: rgba(255,255,255,.16); }
+.copy-btn.copied { color: #7ee787; border-color: #7ee787; }

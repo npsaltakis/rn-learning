@@ -46,6 +46,7 @@ const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
 <link rel="stylesheet" href="${rootRel}tools/site.css">
 <script src="${rootRel}tools/theme.js"></script>
 <script src="${rootRel}tools/progress.js" defer></script>
+<script src="${rootRel}tools/copy.js" defer></script>
 </head>
 <body>
 <header class="top">${nav}</header>
