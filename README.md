@@ -15,6 +15,7 @@
 |---|---|
 | δω πού βρίσκομαι και την πρόοδό μου | **https://rn-learning.ddev.site** (ή διπλό κλικ στο `index.html`) |
 | τσεκάρω μια μέρα που τελείωσα | κλικ στο κουτάκι, στο dashboard ή στο τέλος του μαθήματος (μέσω ddev) |
+| βρω τι σημαίνει ένας όρος (π.χ. `??`, `useEffect`, RLS) | **`glossary.html`**: λεξικό με αναζήτηση. Νέοι όροι μπαίνουν στο [`GLOSSARY.md`](GLOSSARY.md) |
 | διαβάσω το σημερινό μάθημα | κουμπί «▶ Συνέχισε» στο dashboard, ή `weekXX/dayYY/README.md` |
 
 ### Το dashboard (`index.html`)

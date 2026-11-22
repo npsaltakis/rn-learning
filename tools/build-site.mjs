@@ -95,7 +95,7 @@ for (const [i, day] of days.entries()) {
   const rootRel = "../../";
   const nav = [
     prev ? `<a href="${rootRel}${prev.dir}/index.html">← Προηγούμενη</a>` : `<span></span>`,
-    `<a href="${rootRel}index.html">📋 Πρόγραμμα</a>`,
+    `<span class="nav-mid"><a href="${rootRel}index.html">📋 Πρόγραμμα</a> · <a href="${rootRel}glossary.html">📖 Λεξικό</a></span>`,
     next ? `<a href="${rootRel}${next.dir}/index.html">Επόμενη →</a>` : `<span></span>`,
   ].join("");
   const body = fixLinks(await marked.parse(text));
@@ -229,7 +229,7 @@ const dashboard = `<!doctype html>
 <body class="dash">
 <header class="dash-head">
   <h1>📱 React Native · Η πορεία μου</h1>
-  <p class="muted">1 ώρα τη μέρα · ${weeks.length} εβδομάδες · ενημερώθηκε ${fmtDate(new Date())}</p>
+  <p class="muted">1 ώρα τη μέρα · ${weeks.length} εβδομάδες · ενημερώθηκε ${fmtDate(new Date())} · <a href="glossary.html">📖 Λεξικό όρων</a></p>
 </header>
 ${hero}
 ${stats}
@@ -241,4 +241,80 @@ ${weeksHtml}
 `;
 await writeFile(path.join(root, "index.html"), dashboard);
 
+// ───────────── Λεξικό: glossary.html από το GLOSSARY.md, με αναζήτηση ─────────────
+const glossaryMd = await readFile(path.join(root, "GLOSSARY.md"), "utf8");
+const cats = [];
+let term = null;
+for (const line of glossaryMd.split(/\r?\n/)) {
+  const c = line.match(/^## (.+)$/);
+  const t = line.match(/^### (.+)$/);
+  if (c) { cats.push({ name: c[1].trim(), terms: [] }); term = null; continue; }
+  if (t && cats.length) { term = { name: t[1].trim(), body: [] }; cats.at(-1).terms.push(term); continue; }
+  if (term) term.body.push(line);
+}
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const slug = (s) => norm(s).replace(/[^a-z0-9Ͱ-Ͽ]+/g, "-").replace(/^-|-$/g, "");
+const termCount = cats.reduce((n, c) => n + c.terms.length, 0);
+
+const catHtml = [];
+for (const c of cats) {
+  const cards = [];
+  for (const t of c.terms) {
+    const bodyMd = t.body.join("\n").trim();
+    const body = fixLinks(await marked.parse(bodyMd));
+    const search = norm(`${t.name} ${bodyMd}`).replace(/"/g, "");
+    cards.push(`<article class="term" id="${slug(t.name)}" data-search="${search}"><h3>${inline(t.name)}</h3>${body}</article>`);
+  }
+  catHtml.push(`<section class="cat" id="${slug(c.name)}"><h2>${c.name}</h2>${cards.join("\n")}</section>`);
+}
+
+const glossary = `<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Λεξικό όρων · React Native</title>
+<link rel="stylesheet" href="tools/site.css">
+<link rel="stylesheet" href="tools/glossary.css">
+</head>
+<body>
+<header class="top"><a href="index.html">← Πρόγραμμα</a><span>📖 Λεξικό</span><span></span></header>
+<main class="glossary">
+  <h1>📖 Λεξικό όρων</h1>
+  <input id="q" type="search" placeholder="Αναζήτηση… (π.χ. map, state, ?? , RLS)" autofocus autocomplete="off">
+  <nav class="chips">${cats.map((c) => `<a href="#${slug(c.name)}">${c.name}</a>`).join("")}</nav>
+  <p id="count" class="muted">${termCount} όροι</p>
+  ${catHtml.join("\n")}
+  <p id="empty" class="muted" hidden>Δεν βρέθηκε τίποτα. Ρώτα με και το προσθέτουμε!</p>
+</main>
+<script>
+const norm = (s) => s.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+const q = document.getElementById("q");
+const terms = [...document.querySelectorAll(".term")];
+const filter = () => {
+  const words = norm(q.value.trim()).split(/\\s+/).filter(Boolean);
+  let shown = 0;
+  for (const t of terms) {
+    const ok = words.every((w) => t.dataset.search.includes(w));
+    t.hidden = !ok;
+    if (ok) shown++;
+  }
+  for (const s of document.querySelectorAll(".cat")) s.hidden = !s.querySelector(".term:not([hidden])");
+  document.getElementById("count").textContent = words.length ? shown + " από ${termCount} όρους" : "${termCount} όροι";
+  document.getElementById("empty").hidden = shown > 0;
+  history.replaceState(null, "", q.value ? "#q=" + encodeURIComponent(q.value) : location.pathname);
+};
+q.addEventListener("input", filter);
+if (location.hash.startsWith("#q=")) { q.value = decodeURIComponent(location.hash.slice(3)); filter(); }
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  if (e.key === "Escape") { q.value = ""; filter(); }
+});
+</script>
+</body>
+</html>
+`;
+await writeFile(path.join(root, "glossary.html"), glossary);
+
+console.log(`📖 Λεξικό: ${termCount} όροι`);
 console.log(`✅ ${count} μαθήματα + dashboard (πρόοδος ${done}/${total}, επόμενο: ${next?.label ?? "—"})`);
