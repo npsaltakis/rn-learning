@@ -8,7 +8,7 @@ document.addEventListener("change", async (e) => {
 
   if (location.protocol === "file:") {
     box.checked = !box.checked;
-    alert(`Για να τσεκάρεις από τη σελίδα, άνοιξέ την μέσω ddev:\n${DDEV_URL}\n\n(ή άλλαξε το [ ] σε [x] στο PROGRAM.md και τρέξε npm run site)`);
+    alert(`Για να τσεκάρεις από τη σελίδα, άνοιξέ την μέσω server:\nσπίτι (ddev): ${DDEV_URL}\nδουλειά (WAMP): http://localhost/rn-learning/\n\n(ή άλλαξε το [ ] σε [x] στο PROGRAM.md και τρέξε npm run site)`);
     return;
   }
 

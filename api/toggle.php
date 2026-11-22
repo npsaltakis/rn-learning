@@ -30,8 +30,13 @@ if ($count === 0) $fail(404, 'Το μάθημα δεν βρέθηκε στο PRO
 
 if (file_put_contents($file, $text) === false) $fail(500, 'Δεν γράφεται το PROGRAM.md');
 
-// Ξαναφτιάχνει dashboard + σελίδες
-exec('cd ' . escapeshellarg($root) . ' && node tools/build-site.mjs 2>&1', $out, $rc);
+// Ξαναφτιάχνει dashboard + σελίδες.
+// Ο Apache του WAMP συχνά δεν έχει το node στο PATH, γι' αυτό ψάχνουμε και στις συνηθισμένες θέσεις.
+$node = 'node';
+foreach ([getenv('NODE_BIN'), 'C:\\Program Files\\nodejs\\node.exe', 'C:\\Program Files (x86)\\nodejs\\node.exe'] as $candidate) {
+    if ($candidate && is_file($candidate)) { $node = $candidate; break; }
+}
+exec('cd ' . escapeshellarg($root) . ' && ' . escapeshellarg($node) . ' tools/build-site.mjs 2>&1', $out, $rc);
 if ($rc !== 0) $fail(500, "Το build απέτυχε:\n" . implode("\n", $out));
 
 echo json_encode(['ok' => true, 'done' => $done, 'log' => end($out)], JSON_UNESCAPED_UNICODE);
