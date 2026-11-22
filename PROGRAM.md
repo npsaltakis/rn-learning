@@ -22,7 +22,7 @@
 - [x] [Μ1: let/const, arrow functions, template strings](week01/day01/README.md)
 - [x] [Μ2: Destructuring, spread/rest, `?.`, `??`](week01/day02/README.md)
 - [x] [Μ3: `map`, `filter`, `find`](week01/day03/README.md)
-- [ ] [Μ4: `reduce`, εξάσκηση με arrays](week01/day04/README.md)
+- [x] [Μ4: `reduce`, εξάσκηση με arrays](week01/day04/README.md)
 - [ ] [Μ5: Promises, `async/await`, `fetch`](week01/day05/README.md)
 - [ ] [Σ/Κ: Show Finder (script με API)](week01/weekend/README.md)
 
