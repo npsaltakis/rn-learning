@@ -16,7 +16,7 @@ $path = $in['path'] ?? '';
 $done = (bool) ($in['done'] ?? false);
 
 // Μόνο διαδρομές μαθημάτων, τίποτα άλλο
-if (!preg_match('#^week\d\d/(day\d\d|weekend)/README\.md$#', $path)) $fail(400, 'Λάθος μάθημα');
+if (!preg_match('#^week\d\d/((day\d\d|weekend)/README|QUIZ)\.md$#', $path)) $fail(400, 'Λάθος μάθημα');
 
 $root = dirname(__DIR__);
 $file = "$root/PROGRAM.md";

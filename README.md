@@ -26,7 +26,7 @@ A free, hands-on path from JavaScript to **two published React Native apps**: 20
 | 13–19 | React in depth, design system and accessibility, Reanimated and gestures, maps and deep links, offline, Supabase Storage/Realtime/RPC/Edge Functions, Jest/Testing Library/Maestro, EAS Update, Sentry, performance | `projects/movies-app` (and `rn-lab` for experiments) |
 | 20 | Your own app, from idea to store | `projects/<your-app>` |
 
-Every week has 5 lessons plus a weekend project (120 in total). Each lesson is **20 minutes of theory** with examples and **40 minutes of exercise**, and ends with a commit.
+Every week has 5 lessons plus a weekend project (120 in total). Each lesson is **20 minutes of theory** with examples and **40 minutes of exercise**, and ends with a commit. Every week closes with a **quiz** (true/false and multiple choice, with explanations) in `weekXX/QUIZ.md`.
 
 ---
 
@@ -36,6 +36,7 @@ Every week has 5 lessons plus a weekend project (120 in total). Each lesson is *
 |---|---|
 | see where I am | **https://rn-learning.ddev.site** (or double-click `index.html`) |
 | mark a day as done | click the checkbox on the dashboard or at the end of a lesson (needs a server, see below) |
+| test myself on a week | the «📝 Κουίζ εβδομάδας» link under each week on the dashboard (best score is remembered) |
 | look up a term (e.g. `??`, `useEffect`, RLS) | **`glossary.html`**: searchable glossary (111 terms). New terms go in [`GLOSSARY.md`](GLOSSARY.md) |
 | read today's lesson | the «▶ Συνέχισε» (Continue) button on the dashboard, or `weekXX/dayYY/README.md` |
 

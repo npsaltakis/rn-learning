@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Κουίζ · Εβδ. 16: Δυνατότητες του κινητού</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<script src="../../tools/progress.js" defer></script>
+<script src="../../tools/copy.js" defer></script>
+<script src="../../tools/quiz.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="../../week16/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week17/day01/index.html">Επόμενη →</a></header>
+<main><h1>📝 Κουίζ · Εβδ. 16: Δυνατότητες του κινητού</h1>
+<p class="muted">10 ερωτήσεις, Σωστό/Λάθος και πολλαπλής επιλογής. Διάλεξε μια απάντηση για να δεις αν είναι σωστή και γιατί. Δεν μετράει στην πρόοδο, είναι για να δεις τι θυμάσαι.</p>
+<ol class="quiz" data-quiz="rn-learning/week16"><li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι πρέπει να κάνει η app πριν διαβάσει την τοποθεσία του χρήστη;</div><div class="opts"><button type="button" class="opt">Τίποτα, η τοποθεσία είναι δημόσια</button><button type="button" class="opt" data-ok="1">Να ζητήσει άδεια, και να λειτουργεί λογικά αν ο χρήστης πει όχι</button><button type="button" class="opt">Να συνδεθεί στο Supabase</button><button type="button" class="opt">Να ανοίξει τον χάρτη</button></div><div class="expl" hidden><p>Ζήτα την άδεια τη στιγμή που χρειάζεται (π.χ. όταν πατήσει «Κοντά μου»), όχι με το που ανοίγει η app.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι κάνει το reverse geocoding;</div><div class="opts"><button type="button" class="opt">Γυρίζει τον χάρτη ανάποδα</button><button type="button" class="opt">Υπολογίζει την απόσταση δύο σημείων</button><button type="button" class="opt" data-ok="1">Μετατρέπει συντεταγμένες σε διεύθυνση</button><button type="button" class="opt">Μετατρέπει διεύθυνση σε συντεταγμένες</button></div><div class="expl" hidden><p>Το «κανονικό» geocoding κάνει το αντίστροφο: από διεύθυνση σε γεωγραφικό πλάτος και μήκος.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Με το <code>Linking.openURL(&quot;tel:2101234567&quot;)</code> ανοίγει ο διαλογέας του κινητού.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Το ίδιο με <code>mailto:</code>, <code>https://</code>, <code>geo:</code> κ.λπ. Το <code>Linking</code> ανοίγει άλλες apps ή links.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι χρειάζεται στο <code>app.json</code> για να ανοίγει η app από ένα link <code>cinelist://movie/1366</code>;</div><div class="opts"><button type="button" class="opt" data-ok="1">Το <code>&quot;scheme&quot;: &quot;cinelist&quot;</code></button><button type="button" class="opt">Ένα <code>deepLinks: true</code></button><button type="button" class="opt">Ένα αρχείο <code>links.json</code></button><button type="button" class="opt">Τίποτα, γίνεται πάντα</button></div><div class="expl" hidden><p>Με το Expo Router, το <code>app/movie/[id].tsx</code> απαντάει αυτόματα σε αυτό το link.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποια είναι η διαφορά ενός custom scheme (<code>cinelist://</code>) από ένα universal link (<code>https://...</code>);</div><div class="opts"><button type="button" class="opt">Το custom scheme δουλεύει μόνο σε iOS</button><button type="button" class="opt">Δεν υπάρχει διαφορά</button><button type="button" class="opt">Το universal link δεν χρειάζεται domain</button><button type="button" class="opt" data-ok="1">Το universal link ανοίγει την app αν είναι εγκατεστημένη, αλλιώς τη σελίδα στο web</button></div><div class="expl" hidden><p>Το universal link θέλει δικό σου domain και ρυθμίσεις επαλήθευσης. Το custom scheme δουλεύει αμέσως, μόνο αν η app είναι εγκατεστημένη.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πώς μαθαίνεις αν υπάρχει σύνδεση στο internet;</div><div class="opts"><button type="button" class="opt">Με ένα <code>fetch</code> σε κάθε οθόνη</button><button type="button" class="opt">Με το <code>Platform.isOnline</code></button><button type="button" class="opt">Με το <code>navigator.onLine</code></button><button type="button" class="opt" data-ok="1">Με το NetInfo (<code>@react-native-community/netinfo</code>)</button></div><div class="expl" hidden><p>Με αυτό δείχνεις μπάρα «Χωρίς σύνδεση», και το TanStack Query σταματάει τα αιτήματα μέχρι να επανέλθει.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Η cache του TanStack Query κρατιέται από μόνη της και αφού κλείσει η app.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Από προεπιλογή είναι στη μνήμη. Για να επιβιώσει χρειάζεσαι persister (π.χ. σε AsyncStorage).</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πού αποθηκεύεις τη session του Supabase για μεγαλύτερη ασφάλεια;</div><div class="opts"><button type="button" class="opt">Σε μια global μεταβλητή</button><button type="button" class="opt">Στο clipboard</button><button type="button" class="opt">Στο <code>app.json</code></button><button type="button" class="opt" data-ok="1">Στο <code>expo-secure-store</code></button></div><div class="expl" hidden><p>Το SecureStore χρησιμοποιεί το Keychain (iOS) και το Keystore (Android). Το AsyncStorage δεν είναι κρυπτογραφημένο.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι κάνει το <code>expo-local-authentication</code>;</div><div class="opts"><button type="button" class="opt">Κρυπτογραφεί τη βάση</button><button type="button" class="opt">Συνδέει τον χρήστη στο Supabase</button><button type="button" class="opt" data-ok="1">Ζητάει δαχτυλικό αποτύπωμα ή Face ID για να ξεκλειδώσει κάτι μέσα στην app</button><button type="button" class="opt">Στέλνει SMS με κωδικό</button></div><div class="expl" hidden><p>Πάντα με εναλλακτική (π.χ. PIN) για όσους δεν έχουν βιομετρικά.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Ένα μυστικό API key μέσα στον κώδικα της app είναι ασφαλές, αφού η app είναι compiled.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Ό,τι είναι στην app μπορεί να εξαχθεί. Τα μυστικά μένουν στον server (π.χ. Edge Function) και η app καλεί εκείνον.</p>
+</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week16/QUIZ.md"> Το ολοκλήρωσα</label></div></main>
+<footer class="bottom"><a href="../../week16/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week17/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

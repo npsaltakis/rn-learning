@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Κουίζ · Εβδ. 10: Build και δημοσίευση</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<script src="../../tools/progress.js" defer></script>
+<script src="../../tools/copy.js" defer></script>
+<script src="../../tools/quiz.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="../../week10/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week11/day01/index.html">Επόμενη →</a></header>
+<main><h1>📝 Κουίζ · Εβδ. 10: Build και δημοσίευση</h1>
+<p class="muted">10 ερωτήσεις, Σωστό/Λάθος και πολλαπλής επιλογής. Διάλεξε μια απάντηση για να δεις αν είναι σωστή και γιατί. Δεν μετράει στην πρόοδο, είναι για να δεις τι θυμάσαι.</p>
+<ol class="quiz" data-quiz="rn-learning/week10"><li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Το εικονίδιο και το splash screen που ορίζεις στο <code>app.json</code> τα βλέπεις κανονικά μέσα στο Expo Go.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Το Expo Go έχει το δικό του εικονίδιο. Τα δικά σου φαίνονται μόνο σε δικό σου build (development ή preview).</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Γιατί το build στο EAS δεν βρίσκει τα κλειδιά από το <code>.env</code>;</div><div class="opts"><button type="button" class="opt" data-ok="1">Γιατί το <code>.env</code> δεν ανεβαίνει στους servers του EAS, οπότε τα δηλώνεις εκεί (<code>eas env:create</code>)</button><button type="button" class="opt">Γιατί το EAS δεν υποστηρίζει μεταβλητές</button><button type="button" class="opt">Γιατί πρέπει να μετονομαστεί σε <code>.env.production</code></button><button type="button" class="opt">Γιατί τα κλειδιά μπαίνουν μόνο στο <code>app.json</code></button></div><div class="expl" hidden><p>Το <code>.env</code> είναι στο <code>.gitignore</code>, άρα δεν φεύγει από τον υπολογιστή σου. Οι μεταβλητές μπαίνουν στο expo.dev ανά environment.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποιο build profile χρησιμοποιείς για να εγκαταστήσεις την app στο κινητό σου ή να τη δώσεις σε φίλους;</div><div class="opts"><button type="button" class="opt"><code>release</code></button><button type="button" class="opt"><code>production</code></button><button type="button" class="opt"><code>development</code></button><button type="button" class="opt" data-ok="1"><code>preview</code></button></div><div class="expl" hidden><p>Το <code>preview</code> με <code>&quot;buildType&quot;: &quot;apk&quot;</code> δίνει APK που εγκαθίσταται κατευθείαν. Το <code>production</code> είναι για το store.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι αρχείο ζητάει το Google Play για ανέβασμα;</div><div class="opts"><button type="button" class="opt"><code>.apk</code></button><button type="button" class="opt" data-ok="1"><code>.aab</code> (Android App Bundle)</button><button type="button" class="opt"><code>.zip</code> με τον κώδικα</button><button type="button" class="opt"><code>.ipa</code></button></div><div class="expl" hidden><p>Το Play Store θέλει AAB, και από αυτό φτιάχνει μόνο του APK για κάθε συσκευή. Το APK είναι για απευθείας εγκατάσταση.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Για να βάλεις την app σε iPhone μέσω TestFlight χρειάζεσαι λογαριασμό Apple Developer.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Το Apple Developer Program είναι επί πληρωμή, κάθε χρόνο. Το EAS κάνει το build στο cloud, άρα δεν χρειάζεσαι Mac.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι ζητάει η Google από νέους προσωπικούς λογαριασμούς developer πριν τη δημόσια κυκλοφορία;</div><div class="opts"><button type="button" class="opt">Έλεγχο κώδικα από υπάλληλο της Google</button><button type="button" class="opt">Τίποτα ιδιαίτερο</button><button type="button" class="opt">1.000 εγκαταστάσεις στο internal testing</button><button type="button" class="opt" data-ok="1">Closed testing με τουλάχιστον 12 δοκιμαστές για 14 συνεχόμενες μέρες</button></div><div class="expl" hidden><p>Ξεκίνα να μαζεύεις δοκιμαστές από νωρίς. Οι εταιρικοί λογαριασμοί δεν έχουν αυτόν τον κανόνα.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποιο track του Play Console είναι διαθέσιμο σε λίγα λεπτά, χωρίς έλεγχο από τη Google, για έως 100 άτομα;</div><div class="opts"><button type="button" class="opt">Open testing</button><button type="button" class="opt">Production</button><button type="button" class="opt" data-ok="1">Internal testing</button><button type="button" class="opt">Closed testing</button></div><div class="expl" hidden><p>Ιδανικό για να δοκιμάσεις γρήγορα εσύ και η ομάδα σου.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι πρέπει να αλλάζει σε κάθε νέα έκδοση που ανεβάζεις στο store;</div><div class="opts"><button type="button" class="opt">Το εικονίδιο</button><button type="button" class="opt" data-ok="1">Ο αριθμός build (<code>versionCode</code> στο Android)</button><button type="button" class="opt">Το όνομα της app</button><button type="button" class="opt">Το package name</button></div><div class="expl" hidden><p>Το store απορρίπτει αρχείο με ίδιο αριθμό build. Το EAS μπορεί να τον αυξάνει μόνο του (<code>autoIncrement</code>).</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Το package name (π.χ. <code>gr.webtech.movies</code>) μπορείς να το αλλάξεις όποτε θέλεις μετά τη δημοσίευση.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Είναι η μόνιμη ταυτότητα της app στο store. Αν το αλλάξεις, είναι άλλη app. Διάλεξέ το προσεκτικά από την αρχή.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Η app κρασάρει μόνο στο build και όχι στο Expo Go. Ποια είναι μια συχνή αιτία;</div><div class="opts"><button type="button" class="opt">Το Expo Go είναι πιο αργό</button><button type="button" class="opt">Δεν γίνεται να διαφέρουν</button><button type="button" class="opt">Το κινητό είναι παλιό</button><button type="button" class="opt" data-ok="1">Λείπουν μεταβλητές περιβάλλοντος (π.χ. κλειδιά API) στο EAS</button></div><div class="expl" hidden><p>Το <code>process.env.EXPO_PUBLIC_...</code> βγαίνει <code>undefined</code> και κάτι σκάει στην εκκίνηση. Έλεγξε τα environment variables στο expo.dev.</p>
+</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week10/QUIZ.md"> Το ολοκλήρωσα</label></div></main>
+<footer class="bottom"><a href="../../week10/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week11/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

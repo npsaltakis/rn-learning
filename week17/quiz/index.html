@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Κουίζ · Εβδ. 17: Supabase σε βάθος</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<script src="../../tools/progress.js" defer></script>
+<script src="../../tools/copy.js" defer></script>
+<script src="../../tools/quiz.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="../../week17/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week18/day01/index.html">Επόμενη →</a></header>
+<main><h1>📝 Κουίζ · Εβδ. 17: Supabase σε βάθος</h1>
+<p class="muted">10 ερωτήσεις, Σωστό/Λάθος και πολλαπλής επιλογής. Διάλεξε μια απάντηση για να δεις αν είναι σωστή και γιατί. Δεν μετράει στην πρόοδο, είναι για να δεις τι θυμάσαι.</p>
+<ol class="quiz" data-quiz="rn-learning/week17"><li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πώς φέρνεις κριτικές μαζί με το όνομα του χρήστη από τον πίνακα <code>profiles</code>;</div><div class="opts"><button type="button" class="opt">Δεν γίνεται στο Supabase</button><button type="button" class="opt">Με δύο queries και <code>map</code></button><button type="button" class="opt"><code>supabase.join(&quot;reviews&quot;, &quot;profiles&quot;)</code></button><button type="button" class="opt" data-ok="1"><code>supabase.from(&quot;reviews&quot;).select(&quot;*, profiles(username)&quot;)</code></button></div><div class="expl" hidden><p>Το Supabase βλέπει το foreign key και κάνει το join μόνο του.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι κάνει το <code>upsert</code>;</div><div class="opts"><button type="button" class="opt" data-ok="1">Δημιουργεί τη γραμμή αν δεν υπάρχει, αλλιώς την ενημερώνει</button><button type="button" class="opt">Διαγράφει και ξαναγράφει τον πίνακα</button><button type="button" class="opt">Ενημερώνει μόνο αν υπάρχει</button><button type="button" class="opt">Ανεβάζει αρχείο</button></div><div class="expl" hidden><p>Ιδανικό για «μία κριτική ανά χρήστη ανά ταινία»: με unique κλειδί <code>(user_id, movie_id)</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Τα αρχεία στο Supabase Storage χρειάζονται κι αυτά κανόνες (RLS), όπως οι πίνακες.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Π.χ. «ο καθένας ανεβάζει μόνο στον δικό του φάκελο <code>avatars/&lt;user_id&gt;/</code>».</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Γιατί μικραίνεις μια φωτογραφία πριν την ανεβάσεις;</div><div class="opts"><button type="button" class="opt">Δεν χρειάζεται ποτέ</button><button type="button" class="opt">Γιατί το Storage δέχεται μόνο μικρές εικόνες</button><button type="button" class="opt">Για να αλλάξει το format</button><button type="button" class="opt" data-ok="1">Για πιο γρήγορο ανέβασμα και κατέβασμα, λιγότερα δεδομένα για τον χρήστη και λιγότερο κόστος</button></div><div class="expl" hidden><p>Μια φωτογραφία κινητού είναι αρκετά MB. Για avatar αρκούν λίγες εκατοντάδες pixel.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι σου δίνει το Realtime του Supabase;</div><div class="opts"><button type="button" class="opt">Τοπική βάση στο κινητό</button><button type="button" class="opt">Backup κάθε λεπτό</button><button type="button" class="opt">Πιο γρήγορα queries</button><button type="button" class="opt" data-ok="1">Ειδοποίηση την ώρα που αλλάζει κάτι στη βάση (insert, update, delete)</button></div><div class="expl" hidden><p>Ο απλός τρόπος με TanStack Query: όταν έρθει αλλαγή, κάνεις <code>invalidateQueries</code> και τα δεδομένα ξαναφορτώνουν.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Πρέπει να κλείνεις τα realtime channels όταν φεύγεις από την οθόνη.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Στο cleanup του <code>useEffect</code>. Ανοιχτά channels τρώνε μπαταρία και δεδομένα.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι είναι μια SQL function που καλείς με <code>supabase.rpc(&quot;top_movies&quot;)</code>;</div><div class="opts"><button type="button" class="opt">Μια Edge Function</button><button type="button" class="opt">Μια function της JavaScript που τρέχει στο κινητό</button><button type="button" class="opt">Ένα trigger</button><button type="button" class="opt" data-ok="1">Μια function που τρέχει μέσα στη βάση, π.χ. για να υπολογίσει τον μέσο όρο βαθμολογίας</button></div><div class="expl" hidden><p>Ο υπολογισμός γίνεται εκεί που είναι τα δεδομένα, αντί να τα κατεβάσεις όλα στο κινητό.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι κάνει ένα trigger;</div><div class="opts"><button type="button" class="opt">Στέλνει push notification</button><button type="button" class="opt" data-ok="1">Τρέχει αυτόματα κάθε φορά που συμβαίνει κάτι σε έναν πίνακα, π.χ. ενημερώνει το <code>updated_at</code></button><button type="button" class="opt">Ελέγχει τον κωδικό του χρήστη</button><button type="button" class="opt">Ακυρώνει ένα query</button></div><div class="expl" hidden><p>Κλασικά παραδείγματα: <code>updated_at</code>, ή δημιουργία <code>profile</code> όταν γράφεται νέος χρήστης.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πότε χρειάζεσαι Edge Function;</div><div class="opts"><button type="button" class="opt">Για κάθε query στη βάση</button><button type="button" class="opt" data-ok="1">Όταν χρειάζεται μυστικό κλειδί (π.χ. TMDB) ή κώδικας που δεν πρέπει να τρέχει στο κινητό</button><button type="button" class="opt">Για την πλοήγηση</button><button type="button" class="opt">Για να δείξεις εικόνες</button></div><div class="expl" hidden><p>Η function κρατάει το μυστικό στον server (<code>supabase secrets set</code>) και η app καλεί τη function.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Ένα μυστικό που ορίζεις με <code>supabase secrets set</code> φτάνει και στην app του κινητού.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Μένει μόνο στον server, και το διαβάζει η Edge Function. Αυτός είναι όλος ο σκοπός.</p>
+</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week17/QUIZ.md"> Το ολοκλήρωσα</label></div></main>
+<footer class="bottom"><a href="../../week17/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week18/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -2,7 +2,7 @@
 //   index.html                 ← από το PROGRAM.md (με την πρόοδο)
 //   weekXX/dayYY/index.html    ← από το README.md κάθε μέρας
 // Τρέξιμο: npm run site
-import { readFile, writeFile, readdir, copyFile } from "node:fs/promises";
+import { readFile, writeFile, readdir, copyFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,6 +47,7 @@ const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
 <script src="${rootRel}tools/theme.js"></script>
 <script src="${rootRel}tools/progress.js" defer></script>
 <script src="${rootRel}tools/copy.js" defer></script>
+<script src="${rootRel}tools/quiz.js" defer></script>
 </head>
 <body>
 <header class="top">${nav}</header>
@@ -73,11 +74,15 @@ for (const line of program.split(/\r?\n/)) {
   }
   const it = line.match(/^- \[([ xX])\] \[(.+)\]\(([^)]+)\)\s*$/);
   if (it && weeks.length) {
+    if (/QUIZ\.md$/.test(it[3])) {
+      weeks.at(-1).quiz = { done: it[1] !== " ", md: it[3] };
+      continue;
+    }
     const href = it[3].replace(/README\.md$/, "index.html");
     weeks.at(-1).items.push({ done: it[1] !== " ", label: it[2], md: it[3], href, exists: existsSync(path.join(root, it[3])) });
   }
 }
-const doneByMd = new Map(weeks.flatMap((w) => w.items.map((i) => [i.md, i.done])));
+const doneByMd = new Map(weeks.flatMap((w) => [...w.items, ...(w.quiz ? [w.quiz] : [])].map((i) => [i.md, i.done])));
 
 // Όλες οι μέρες με τη σειρά
 const days = [];
@@ -87,9 +92,65 @@ for (const week of (await readdir(root)).filter((d) => /^week\d\d$/.test(d)).sor
     const md = path.join(root, week, sub, "README.md");
     if (existsSync(md)) days.push({ dir: `${week}/${sub}`, md });
   }
+  const quizMd = path.join(root, week, "QUIZ.md");
+  if (existsSync(quizMd)) days.push({ dir: `${week}/quiz`, md: quizMd, quiz: week });
 }
 
+// ───────────── Κουίζ εβδομάδας: weekXX/QUIZ.md → weekXX/quiz/index.html ─────────────
+// Μορφή:  ## Ερώτηση   (προαιρετικά κείμενο/κώδικας από κάτω)
+//         - [ ] λάθος απάντηση
+//         - [x] σωστή απάντηση
+//         > εξήγηση
+const project = path.basename(root);
+const parseQuiz = (text, file) => {
+  const qs = [];
+  let q = null;
+  let fence = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\s*```/.test(line)) fence = !fence;
+    if (!fence) {
+      const h = line.match(/^##\s+(.+)$/);
+      if (h) { q = { title: h[1].trim(), body: [], opts: [], expl: [] }; qs.push(q); continue; }
+      const o = line.match(/^- \[([ xX])\]\s+(.+)$/);
+      if (o && q) { q.opts.push({ ok: o[1] !== " ", text: o[2].trim() }); continue; }
+      const e = line.match(/^>\s?(.*)$/);
+      if (e && q && q.opts.length) { q.expl.push(e[1]); continue; }
+    }
+    if (q && !q.opts.length) q.body.push(line);
+  }
+  for (const [i, x] of qs.entries()) {
+    const right = x.opts.filter((o) => o.ok).length;
+    if (x.opts.length < 2 || right !== 1) throw new Error(`${file}: η ερώτηση ${i + 1} θέλει ≥2 απαντήσεις και ακριβώς 1 σωστή`);
+  }
+  return qs;
+};
+const quizBody = async (text, week, file) => {
+  const qs = parseQuiz(text, file);
+  const title = text.match(/^#\s+(.+)$/m)?.[1] ?? "Κουίζ";
+  const items = [];
+  for (const q of qs) {
+    const tf = q.opts.length === 2 && q.opts.every((o) => /^(Σωστό|Λάθος)$/.test(o.text));
+    const body = q.body.join("\n").trim();
+    // Σταθερό «ανακάτεμα» (ίδια σειρά σε κάθε build), για να μην είναι η σωστή πάντα στην ίδια θέση
+    let seed = [...q.title].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 2 ** 32);
+    const order = tf ? q.opts : q.opts.map((o) => [rnd(), o]).sort((a, b) => a[0] - b[0]).map(([, o]) => o);
+    const opts = order
+      .map((o) => `<button type="button" class="opt"${o.ok ? ' data-ok="1"' : ""}>${marked.parseInline(o.text)}</button>`)
+      .join("");
+    items.push(`<li class="q"><div class="q-title"><span class="q-tag">${tf ? "Σ/Λ" : "Πολλαπλής"}</span> ${marked.parseInline(q.title)}</div>${body ? await marked.parse(body) : ""}<div class="opts${tf ? " tf" : ""}">${opts}</div><div class="expl" hidden>${await marked.parse(q.expl.join("\n").trim() || "")}</div></li>`);
+  }
+  return {
+    title,
+    count: qs.length,
+    html: `<h1>${marked.parseInline(title)}</h1>
+<p class="muted">${qs.length} ερωτήσεις, Σωστό/Λάθος και πολλαπλής επιλογής. Διάλεξε μια απάντηση για να δεις αν είναι σωστή και γιατί. Δεν μετράει στην πρόοδο, είναι για να δεις τι θυμάσαι.</p>
+<ol class="quiz" data-quiz="${project}/${week}">${items.join("\n")}</ol>`,
+  };
+};
+
 let count = 0;
+let quizCount = 0;
 for (const [i, day] of days.entries()) {
   const text = await readFile(day.md, "utf8");
   const prev = days[i - 1];
@@ -100,6 +161,16 @@ for (const [i, day] of days.entries()) {
     `<span class="nav-mid"><a href="${rootRel}index.html">📋 Πρόγραμμα</a> · <a href="${rootRel}glossary.html">📖 Λεξικό</a></span>`,
     next ? `<a href="${rootRel}${next.dir}/index.html">Επόμενη →</a>` : `<span></span>`,
   ].join("");
+  if (day.quiz) {
+    const qz = await quizBody(text, day.quiz, day.md);
+    await mkdir(path.join(root, day.dir), { recursive: true });
+    const qMd = `${day.quiz}/QUIZ.md`;
+    const qDone = doneByMd.get(qMd) ?? false;
+    const result = `<div class="quiz-result" hidden></div>` + (doneByMd.has(qMd) ? doneBox(qMd, qDone, qDone ? " Ολοκληρώθηκε ✅" : " Το ολοκλήρωσα") : "");
+    await writeFile(path.join(root, day.dir, "index.html"), page({ title: qz.title.replace(/`/g, ""), body: fixLinks(qz.html), nav, rootRel, box: result }));
+    quizCount++;
+    continue;
+  }
   const body = fixLinks(await marked.parse(text));
   const mdRel = `${day.dir}/README.md`;
   const isDone = doneByMd.get(mdRel) ?? false;
@@ -201,13 +272,17 @@ const weekCard = (w) => {
       return `<li class="${cls}">${mark} ${i.exists ? `<a href="${i.href}">${label}</a>` : `<span class="muted">${label}</span>`}</li>`;
     })
     .join("");
+  const wk = `week${String(w.n).padStart(2, "0")}`;
+  const quizLi = existsSync(path.join(root, wk, "QUIZ.md"))
+    ? `<li class="quiz-li${w.quiz?.done ? " done" : ""}">${w.quiz ? doneBox(w.quiz.md, w.quiz.done) + " " : ""}📝 <a href="${wk}/quiz/index.html">Κουίζ εβδομάδας</a> <span class="quiz-score" data-quiz-score="${project}/${wk}"></span></li>`
+    : "";
   return `<details class="week ${state}"${w.n === currentWeek ? " open" : ""}>
   <summary>
     <span class="week-n">${w.n}</span>
     <span class="week-title">${inline(w.title)}</span>
     <span class="dots">${dots}</span>
   </summary>
-  <ul>${list}</ul>
+  <ul>${list}${quizLi}</ul>
 </details>`;
 };
 
@@ -228,6 +303,7 @@ const dashboard = `<!doctype html>
 <script src="tools/theme.js"></script>
 <link rel="stylesheet" href="tools/dashboard.css">
 <script src="tools/progress.js" defer></script>
+<script src="tools/quiz.js" defer></script>
 </head>
 <body class="dash">
 <header class="dash-head">
@@ -321,4 +397,5 @@ document.addEventListener("keydown", (e) => {
 await writeFile(path.join(root, "glossary.html"), glossary);
 
 console.log(`📖 Λεξικό: ${termCount} όροι`);
+console.log(`📝 Κουίζ: ${quizCount}`);
 console.log(`✅ ${count} μαθήματα + dashboard (πρόοδος ${done}/${total}, επόμενο: ${next?.label ?? "—"})`);

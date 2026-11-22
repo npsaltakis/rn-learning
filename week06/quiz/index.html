@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Κουίζ · Εβδ. 6: React Native και Expo</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<script src="../../tools/progress.js" defer></script>
+<script src="../../tools/copy.js" defer></script>
+<script src="../../tools/quiz.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="../../week06/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week07/day01/index.html">Επόμενη →</a></header>
+<main><h1>📝 Κουίζ · Εβδ. 6: React Native και Expo</h1>
+<p class="muted">10 ερωτήσεις, Σωστό/Λάθος και πολλαπλής επιλογής. Διάλεξε μια απάντηση για να δεις αν είναι σωστή και γιατί. Δεν μετράει στην πρόοδο, είναι για να δεις τι θυμάσαι.</p>
+<ol class="quiz" data-quiz="rn-learning/week06"><li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι συμβαίνει με το <code>&lt;View&gt;Γεια&lt;/View&gt;</code> στο React Native;</div><div class="opts"><button type="button" class="opt" data-ok="1">Κρασάρει: κάθε κείμενο πρέπει να είναι μέσα σε <code>&lt;Text&gt;</code></button><button type="button" class="opt">Δείχνει «Γεια» κανονικά</button><button type="button" class="opt">Δείχνει κενή οθόνη χωρίς σφάλμα</button><button type="button" class="opt">Το κείμενο βγαίνει μόνο στο iOS</button></div><div class="expl" hidden><p>Ο σημαντικότερος κανόνας του RN: <code>&lt;View&gt;&lt;Text&gt;Γεια&lt;/Text&gt;&lt;/View&gt;</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποιο είναι το αντίστοιχο του <code>&lt;div&gt;</code> στο React Native;</div><div class="opts"><button type="button" class="opt" data-ok="1"><code>&lt;View&gt;</code></button><button type="button" class="opt"><code>&lt;Text&gt;</code></button><button type="button" class="opt"><code>&lt;Box&gt;</code></button><button type="button" class="opt"><code>&lt;Container&gt;</code></button></div><div class="expl" hidden><p>Το <code>View</code> είναι το βασικό «κουτί» για διάταξη. Δεν υπάρχουν HTML tags στο RN.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Στο React Native γράφεις μεγέθη ως <code>padding: &quot;16px&quot;</code>.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Σκέτοι αριθμοί: <code>padding: 16</code>. Είναι ανεξάρτητα pixel και φαίνονται ίδια σε κάθε οθόνη. Τα ποσοστά γράφονται ως string, π.χ. <code>width: &quot;50%&quot;</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποια είναι η προεπιλεγμένη <code>flexDirection</code> στο React Native;</div><div class="opts"><button type="button" class="opt" data-ok="1"><code>&quot;column&quot;</code></button><button type="button" class="opt"><code>&quot;wrap&quot;</code></button><button type="button" class="opt">Δεν υπάρχει προεπιλογή</button><button type="button" class="opt"><code>&quot;row&quot;</code>, όπως στο web</button></div><div class="expl" hidden><p>Στο RN τα παιδιά μπαίνουν το ένα κάτω από το άλλο. Στο web η προεπιλογή είναι <code>row</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Σε ένα <code>View</code> με <code>flexDirection: &quot;row&quot;</code>, τι στοιχίζει το <code>justifyContent</code>;</div><div class="opts"><button type="button" class="opt">Το μέγεθος της γραμματοσειράς</button><button type="button" class="opt" data-ok="1">Την οριζόντια θέση των παιδιών (τον κύριο άξονα)</button><button type="button" class="opt">Την κάθετη θέση των παιδιών</button><button type="button" class="opt">Τίποτα, δουλεύει μόνο σε <code>column</code></button></div><div class="expl" hidden><p>Το <code>justifyContent</code> στοιχίζει στον κύριο άξονα, που για <code>row</code> είναι ο οριζόντιος. Το <code>alignItems</code> στοιχίζει στον άλλο.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι κάνει το <code>flex: 1</code> σε ένα <code>View</code>;</div><div class="opts"><button type="button" class="opt">Το κάνει να πατιέται</button><button type="button" class="opt">Του δίνει πλάτος 1 pixel</button><button type="button" class="opt" data-ok="1">Του λέει να πάρει όλο τον διαθέσιμο χώρο</button><button type="button" class="opt">Το κρύβει</button></div><div class="expl" hidden><p>Σε δύο αδέλφια με <code>flex: 1</code> και <code>flex: 2</code>, το πρώτο παίρνει το 1/3 και το δεύτερο τα 2/3.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποιο component χρησιμοποιείς για οτιδήποτε πρέπει να πατιέται;</div><div class="opts"><button type="button" class="opt"><code>&lt;Clickable&gt;</code></button><button type="button" class="opt"><code>&lt;Touch&gt;</code></button><button type="button" class="opt" data-ok="1"><code>&lt;Pressable&gt;</code></button><button type="button" class="opt"><code>&lt;button&gt;</code></button></div><div class="expl" hidden><p>Το <code>Pressable</code> έχει <code>onPress</code>, <code>onLongPress</code>, και σου δίνει <code>pressed</code> για να αλλάζεις εμφάνιση όταν πατιέται.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποιο event του <code>TextInput</code> σου δίνει απευθείας το νέο κείμενο;</div><div class="opts"><button type="button" class="opt" data-ok="1"><code>onChangeText</code></button><button type="button" class="opt"><code>onInput</code></button><button type="button" class="opt"><code>onType</code></button><button type="button" class="opt"><code>onChange</code></button></div><div class="expl" hidden><p><code>&lt;TextInput value={text} onChangeText={setText} /&gt;</code>. Χωρίς <code>e.target.value</code> όπως στο web.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Για τοπική εικόνα από τον φάκελο του project, γράφεις <code>source={require(&quot;./assets/logo.png&quot;)}</code>.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Τοπικές εικόνες με <code>require</code>. Εικόνες από το internet με <code>source={{ uri: &quot;https://...&quot; }}</code> και <strong>πρέπει</strong> να τους δώσεις πλάτος και ύψος.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι κάνει το <code>StyleSheet.create({...})</code>;</div><div class="opts"><button type="button" class="opt">Μετατρέπει CSS σε JavaScript</button><button type="button" class="opt">Κάνει τα στυλ global για όλη την app</button><button type="button" class="opt" data-ok="1">Ορίζει τα στυλ σε ένα σημείο, με autocomplete και έλεγχο από την TypeScript</button><button type="button" class="opt">Φορτώνει ένα αρχείο <code>.css</code></button></div><div class="expl" hidden><p>Γράφεις <code>style={styles.card}</code>. Μπορείς να συνδυάσεις και πολλά: <code>style={[styles.card, isActive &amp;&amp; styles.active]}</code>.</p>
+</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week06/QUIZ.md"> Το ολοκλήρωσα</label></div></main>
+<footer class="bottom"><a href="../../week06/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week07/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

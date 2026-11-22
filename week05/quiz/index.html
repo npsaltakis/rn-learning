@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Κουίζ · Εβδ. 5: Hooks σε βάθος</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<script src="../../tools/progress.js" defer></script>
+<script src="../../tools/copy.js" defer></script>
+<script src="../../tools/quiz.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="../../week05/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week06/day01/index.html">Επόμενη →</a></header>
+<main><h1>📝 Κουίζ · Εβδ. 5: Hooks σε βάθος</h1>
+<p class="muted">10 ερωτήσεις, Σωστό/Λάθος και πολλαπλής επιλογής. Διάλεξε μια απάντηση για να δεις αν είναι σωστή και γιατί. Δεν μετράει στην πρόοδο, είναι για να δεις τι θυμάσαι.</p>
+<ol class="quiz" data-quiz="rn-learning/week05"><li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Η αλλαγή του <code>ref.current</code> ξαναζωγραφίζει το component.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Το <code>useRef</code> κρατάει μια τιμή ανάμεσα στα renders <strong>χωρίς</strong> να προκαλεί νέο render. Αν η τιμή πρέπει να φαίνεται στην οθόνη, θέλεις <code>useState</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποια είναι μια κλασική χρήση του <code>useRef</code>;</div><div class="opts"><button type="button" class="opt">Να αντικαταστήσει το <code>useEffect</code></button><button type="button" class="opt">Να κρατάει τη λίστα των todos</button><button type="button" class="opt">Να φέρνει δεδομένα από API</button><button type="button" class="opt" data-ok="1">Να δώσει focus σε ένα input: <code>inputRef.current.focus()</code></button></div><div class="expl" hidden><p>Με <code>ref={inputRef}</code> στο στοιχείο, το <code>inputRef.current</code> είναι το πραγματικό DOM στοιχείο.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι πρέπει να ισχύει για το όνομα ενός custom hook;</div><div class="opts"><button type="button" class="opt">Τίποτα ιδιαίτερο</button><button type="button" class="opt" data-ok="1">Να ξεκινάει με <code>use</code>, π.χ. <code>useFetch</code></button><button type="button" class="opt">Να είναι κεφαλαίο</button><button type="button" class="opt">Να τελειώνει σε <code>Hook</code></button></div><div class="expl" hidden><p>Από το <code>use</code> η React (και ο linter) καταλαβαίνει ότι εκεί μέσα ισχύουν οι κανόνες των hooks.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Μπορείς να καλέσεις ένα hook μέσα σε <code>if</code>;</div><div class="opts"><button type="button" class="opt">Ναι, αρκεί η συνθήκη να είναι σταθερή</button><button type="button" class="opt">Μόνο μέσα σε <code>else</code></button><button type="button" class="opt">Ναι, μόνο το <code>useState</code></button><button type="button" class="opt" data-ok="1">Όχι, τα hooks καλούνται πάντα στην κορυφή του component και με την ίδια σειρά</button></div><div class="expl" hidden><p>Η React αναγνωρίζει κάθε hook από τη σειρά κλήσης. Αν μια φορά κληθεί και μια όχι, μπερδεύονται τα states.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Δύο components καλούν το ίδιο custom hook <code>useCounter()</code>. Μοιράζονται το ίδιο state.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Κάθε component παίρνει <strong>δικό του</strong> state. Το hook μοιράζεται λογική, όχι δεδομένα. Για κοινά δεδομένα θέλεις context ή store.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι πρόβλημα λύνει το <code>useContext</code>;</div><div class="opts"><button type="button" class="opt" data-ok="1">Το «prop drilling»: να περνάς ένα prop μέσα από πολλά επίπεδα που δεν το χρειάζονται</button><button type="button" class="opt">Το styling</button><button type="button" class="opt">Τα πολλά <code>useState</code></button><button type="button" class="opt">Την αργή φόρτωση από APIs</button></div><div class="expl" hidden><p>Ο Provider δίνει την τιμή ψηλά, και όποιο component τη χρειάζεται τη διαβάζει με <code>useContext</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πότε <strong>δεν</strong> αξίζει το context;</div><div class="opts"><button type="button" class="opt">Για το θέμα (dark/light)</button><button type="button" class="opt" data-ok="1">Για state που χρειάζεται ένα component και το παιδί του</button><button type="button" class="opt">Για τον συνδεδεμένο χρήστη</button><button type="button" class="opt">Για τη γλώσσα της εφαρμογής</button></div><div class="expl" hidden><p>Για κοντινά components τα props είναι πιο απλά και πιο ξεκάθαρα. Το context είναι για πράγματα που χρειάζονται «παντού».</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι κάνει ένας reducer στο <code>useReducer</code>;</div><div class="opts"><button type="button" class="opt">Μικραίνει τον πίνακα</button><button type="button" class="opt" data-ok="1">Παίρνει το τρέχον state και ένα action και επιστρέφει το νέο state</button><button type="button" class="opt">Στέλνει αιτήματα στο API</button><button type="button" class="opt">Αλλάζει απευθείας το state</button></div><div class="expl" hidden><p><code>(state, action) =&gt; newState</code>. Όλες οι αλλαγές του state είναι μαζεμένες σε ένα σημείο.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πώς ζητάς μια αλλαγή όταν χρησιμοποιείς <code>useReducer</code>;</div><div class="opts"><button type="button" class="opt"><code>reducer(&quot;add&quot;)</code></button><button type="button" class="opt"><code>setState({ type: &quot;add&quot; })</code></button><button type="button" class="opt"><code>state.add(&quot;Γάλα&quot;)</code></button><button type="button" class="opt" data-ok="1"><code>dispatch({ type: &quot;add&quot;, text: &quot;Γάλα&quot; })</code></button></div><div class="expl" hidden><p>Στέλνεις ένα action με <code>dispatch</code>, και ο reducer αποφασίζει πώς αλλάζει το state.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Ένας reducer πρέπει να επιστρέφει νέο state και όχι να αλλάζει το υπάρχον.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Όπως και με το <code>useState</code>: νέα objects/πίνακες με spread, <code>map</code>, <code>filter</code>.</p>
+</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week05/QUIZ.md"> Το ολοκλήρωσα</label></div></main>
+<footer class="bottom"><a href="../../week05/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week06/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

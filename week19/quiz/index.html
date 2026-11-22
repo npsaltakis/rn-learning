@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Κουίζ · Εβδ. 19: Production</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<script src="../../tools/progress.js" defer></script>
+<script src="../../tools/copy.js" defer></script>
+<script src="../../tools/quiz.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="../../week19/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week20/day01/index.html">Επόμενη →</a></header>
+<main><h1>📝 Κουίζ · Εβδ. 19: Production</h1>
+<p class="muted">10 ερωτήσεις, Σωστό/Λάθος και πολλαπλής επιλογής. Διάλεξε μια απάντηση για να δεις αν είναι σωστή και γιατί. Δεν μετράει στην πρόοδο, είναι για να δεις τι θυμάσαι.</p>
+<ol class="quiz" data-quiz="rn-learning/week19"><li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πότε χρειάζεσαι development build αντί για Expo Go;</div><div class="opts"><button type="button" class="opt">Μόνο για iOS</button><button type="button" class="opt">Πάντα, το Expo Go δεν κάνει για τίποτα</button><button type="button" class="opt">Όταν η app είναι μεγάλη</button><button type="button" class="opt" data-ok="1">Όταν χρησιμοποιείς βιβλιοθήκη με native κώδικα που δεν υπάρχει στο Expo Go</button></div><div class="expl" hidden><p>Το development build είναι «το δικό σου Expo Go», με όλες τις native βιβλιοθήκες που χρησιμοποιείς.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Μετά από αλλαγή μόνο σε κώδικα JS/TS, χρειάζεται νέο development build.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Αρκεί το <code>npx expo start</code>, όπως πριν. Νέο build χρειάζεσαι όταν προσθέσεις native βιβλιοθήκη ή αλλάξεις native ρυθμίσεις στο <code>app.json</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι χρειάζεσαι για να στείλεις push notification σε έναν χρήστη;</div><div class="opts"><button type="button" class="opt">Τίποτα, πάνε σε όλους</button><button type="button" class="opt">Το email του</button><button type="button" class="opt" data-ok="1">Το push token της συσκευής του, που η app το αποθηκεύει π.χ. στη βάση</button><button type="button" class="opt">Τον αριθμό τηλεφώνου του</button></div><div class="expl" hidden><p>Η app ζητάει άδεια, παίρνει το token και το στέλνει στον server. Ο server στέλνει μέσω της υπηρεσίας push του Expo.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι <strong>δεν</strong> μπορείς να στείλεις με EAS Update;</div><div class="opts"><button type="button" class="opt">Διόρθωση σε ένα bug της JavaScript</button><button type="button" class="opt">Νέα εικόνα στο <code>assets/</code></button><button type="button" class="opt" data-ok="1">Νέα βιβλιοθήκη με native κώδικα</button><button type="button" class="opt">Αλλαγή σε κείμενα και στυλ</button></div><div class="expl" hidden><p>Ό,τι αλλάζει τον native κώδικα (βιβλιοθήκες, permissions, εικονίδιο, έκδοση SDK) θέλει νέο build.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι εξασφαλίζει το <code>runtimeVersion</code>;</div><div class="opts"><button type="button" class="opt">Τη διάρκεια ζωής του token</button><button type="button" class="opt">Ότι η app τρέχει πιο γρήγορα</button><button type="button" class="opt" data-ok="1">Ότι ένα update φτάνει μόνο σε builds με συμβατό native κώδικα</button><button type="button" class="opt">Την έκδοση που βλέπει ο χρήστης στο store</button></div><div class="expl" hidden><p>Αν ένα update περίμενε native κομμάτι που δεν υπάρχει στο build, η app θα κρασάριζε.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Αν ένα EAS Update έχει bug, μπορείς να γυρίσεις στο προηγούμενο χωρίς νέο build.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Rollback: ξαναδημοσιεύεις την προηγούμενη έκδοση στο ίδιο channel.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι κάνει το Sentry;</div><div class="opts"><button type="button" class="opt">Ανεβάζει την app στο store</button><button type="button" class="opt" data-ok="1">Καταγράφει τα crashes και τα σφάλματα των χρηστών, με το σημείο του κώδικα όπου έγιναν</button><button type="button" class="opt">Τρέχει tests</button><button type="button" class="opt">Μετράει τις λήψεις</button></div><div class="expl" hidden><p>Χωρίς crash reporting, μαθαίνεις για τα bugs μόνο από τις κακές κριτικές.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Σε τι χρησιμεύουν τα source maps στο Sentry;</div><div class="opts"><button type="button" class="opt">Στη μετάφραση</button><button type="button" class="opt" data-ok="1">Στο να βλέπεις το σφάλμα στον δικό σου κώδικα, αντί για τον συμπιεσμένο κώδικα του build</button><button type="button" class="opt">Στους χάρτες της app</button><button type="button" class="opt">Στο να μικραίνει η app</button></div><div class="expl" hidden><p>Χωρίς αυτά βλέπεις κάτι σαν <code>a.b is undefined at index.bundle:1:48392</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πριν αλλάξεις κάτι για απόδοση, τι κάνεις πρώτα;</div><div class="opts"><button type="button" class="opt">Βάζεις <code>useMemo</code> παντού</button><button type="button" class="opt">Αλλάζεις όλες τις λίστες</button><button type="button" class="opt" data-ok="1">Μετράς με profiler, για να βρεις τι πραγματικά αργεί</button><button type="button" class="opt">Αφαιρείς τα animations</button></div><div class="expl" hidden><p>Πρώτα μετράς, μετά αλλάζεις, μετά ξαναμετράς. Αλλιώς «βελτιώνεις» πράγματα που δεν έφταιγαν.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποιος είναι συνήθως ο μεγαλύτερος ένοχος για αργές λίστες με αφίσες;</div><div class="opts"><button type="button" class="opt">Το TypeScript</button><button type="button" class="opt" data-ok="1">Μεγάλες εικόνες που κατεβαίνουν σε πλήρες μέγεθος</button><button type="button" class="opt">Το dark mode</button><button type="button" class="opt">Τα χρώματα</button></div><div class="expl" hidden><p>Ζήτα από το API το μικρότερο μέγεθος που χρειάζεσαι (π.χ. <code>w185</code> στο TMDB) και χρησιμοποίησε <code>expo-image</code> με cache.</p>
+</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week19/QUIZ.md"> Το ολοκλήρωσα</label></div></main>
+<footer class="bottom"><a href="../../week19/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week20/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Κουίζ · Εβδ. 14: UI και design system</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<script src="../../tools/progress.js" defer></script>
+<script src="../../tools/copy.js" defer></script>
+<script src="../../tools/quiz.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="../../week14/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week15/day01/index.html">Επόμενη →</a></header>
+<main><h1>📝 Κουίζ · Εβδ. 14: UI και design system</h1>
+<p class="muted">10 ερωτήσεις, Σωστό/Λάθος και πολλαπλής επιλογής. Διάλεξε μια απάντηση για να δεις αν είναι σωστή και γιατί. Δεν μετράει στην πρόοδο, είναι για να δεις τι θυμάσαι.</p>
+<ol class="quiz" data-quiz="rn-learning/week14"><li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι είναι τα design tokens;</div><div class="opts"><button type="button" class="opt" data-ok="1">Ονόματα για τιμές του design, π.χ. <code>spacing.md</code> αντί για <code>16</code>, <code>colors.primary</code> αντί για <code>#0b6bcb</code></button><button type="button" class="opt">Εικονίδια</button><button type="button" class="opt">Τα tokens σύνδεσης του χρήστη</button><button type="button" class="opt">Πακέτα του npm</button></div><div class="expl" hidden><p>Αλλάζεις την τιμή σε ένα σημείο και αλλάζει παντού.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Γιατί λέμε το χρώμα <code>colors.danger</code> και όχι <code>colors.red</code>;</div><div class="opts"><button type="button" class="opt">Γιατί το <code>red</code> είναι δεσμευμένη λέξη</button><button type="button" class="opt">Δεν υπάρχει λόγος</button><button type="button" class="opt">Γιατί είναι πιο σύντομο</button><button type="button" class="opt" data-ok="1">Γιατί περιγράφει τον <strong>ρόλο</strong>, άρα μπορεί να έχει άλλη απόχρωση στο dark mode χωρίς να αλλάξει όνομα</button></div><div class="expl" hidden><p>Σημασιολογικά (semantic) χρώματα: <code>background</code>, <code>text</code>, <code>primary</code>, <code>danger</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πώς μαθαίνεις αν το κινητό είναι σε σκούρο θέμα;</div><div class="opts"><button type="button" class="opt" data-ok="1"><code>useColorScheme()</code></button><button type="button" class="opt"><code>Appearance.isDark</code></button><button type="button" class="opt"><code>window.matchMedia</code></button><button type="button" class="opt"><code>Platform.dark</code></button></div><div class="expl" hidden><p>Επιστρέφει <code>&quot;light&quot;</code> ή <code>&quot;dark&quot;</code> και ξαναζωγραφίζει όταν αλλάζει.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Με το <code>expo-image</code> οι εικόνες αποθηκεύονται στην cache και φορτώνουν πιο γρήγορα την επόμενη φορά.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Έχει επίσης placeholder, μετάβαση (transition) και <code>contentFit</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πότε ταιριάζει ένα toast;</div><div class="opts"><button type="button" class="opt">Για μεγάλο κείμενο όρων χρήσης</button><button type="button" class="opt">Για μια φόρμα εγγραφής</button><button type="button" class="opt" data-ok="1">Για μια σύντομη επιβεβαίωση, π.χ. «Προστέθηκε στα αγαπημένα»</button><button type="button" class="opt">Για να ρωτήσεις «Σίγουρα θες να διαγράψεις;»</button></div><div class="expl" hidden><p>Για επιβεβαίωση κινδύνου θέλεις modal/alert. Για επιλογές ή λεπτομέρειες, bottom sheet.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποιο prop του <code>TextInput</code> δίνει πληκτρολόγιο με <code>@</code> για email;</div><div class="opts"><button type="button" class="opt"><code>inputMode=&quot;mail&quot;</code></button><button type="button" class="opt"><code>type=&quot;email&quot;</code></button><button type="button" class="opt"><code>emailKeyboard</code></button><button type="button" class="opt" data-ok="1"><code>keyboardType=&quot;email-address&quot;</code></button></div><div class="expl" hidden><p>Μαζί βάζεις <code>autoCapitalize=&quot;none&quot;</code> και <code>autoComplete=&quot;email&quot;</code>. Μικρές λεπτομέρειες, μεγάλη διαφορά.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πώς πας στο επόμενο πεδίο με το Enter του πληκτρολογίου;</div><div class="opts"><button type="button" class="opt" data-ok="1"><code>returnKeyType=&quot;next&quot;</code> και στο <code>onSubmitEditing</code> δίνεις focus στο επόμενο με ref</button><button type="button" class="opt">Γίνεται μόνο του</button><button type="button" class="opt">Με <code>tabIndex</code></button><button type="button" class="opt">Δεν γίνεται στο React Native</button></div><div class="expl" hidden><p>Στο τελευταίο πεδίο βάζεις <code>returnKeyType=&quot;done&quot;</code> και υποβάλλεις τη φόρμα.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Ένα κουμπί που έχει μόνο εικονίδιο χρειάζεται <code>accessibilityLabel</code>.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Αλλιώς ο αναγνώστης οθόνης λέει μόνο «κουμπί». Με <code>accessibilityLabel=&quot;Αφαίρεση από τα αγαπημένα&quot;</code> ο χρήστης ξέρει τι κάνει.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι πρέπει να ελέγξεις όταν ο χρήστης έχει μεγάλα γράμματα στις ρυθμίσεις του κινητού;</div><div class="opts"><button type="button" class="opt">Τίποτα, τα γράμματα της app δεν αλλάζουν</button><button type="button" class="opt">Μόνο το χρώμα</button><button type="button" class="opt" data-ok="1">Ότι τα κείμενα δεν κόβονται και τα στοιχεία δεν πέφτουν το ένα πάνω στο άλλο</button><button type="button" class="opt">Ότι η app απενεργοποιεί τα μεγάλα γράμματα</button></div><div class="expl" hidden><p>Αποφεύγεις σταθερά ύψη σε κουτιά με κείμενο και δοκιμάζεις με τη μεγαλύτερη ρύθμιση.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι είναι καλό να κάνει ένα δικό σου component <code>AppText</code>;</div><div class="opts"><button type="button" class="opt" data-ok="1">Να βάζει παντού την ίδια γραμματοσειρά, χρώμα από το θέμα και έτοιμα μεγέθη (π.χ. <code>variant=&quot;title&quot;</code>)</button><button type="button" class="opt">Να μεταφράζει τα κείμενα</button><button type="button" class="opt">Να αντικαθιστά το <code>View</code></button><button type="button" class="opt">Τίποτα παραπάνω από το <code>Text</code></button></div><div class="expl" hidden><p>Έτσι δεν επαναλαμβάνεις στυλ σε κάθε οθόνη και το dark mode δουλεύει μόνο του.</p>
+</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week14/QUIZ.md"> Το ολοκλήρωσα</label></div></main>
+<footer class="bottom"><a href="../../week14/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week15/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

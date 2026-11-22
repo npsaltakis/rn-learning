@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Κουίζ · Εβδ. 11: JavaScript σε βάθος</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<script src="../../tools/progress.js" defer></script>
+<script src="../../tools/copy.js" defer></script>
+<script src="../../tools/quiz.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="../../week11/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week12/day01/index.html">Επόμενη →</a></header>
+<main><h1>📝 Κουίζ · Εβδ. 11: JavaScript σε βάθος</h1>
+<p class="muted">10 ερωτήσεις, Σωστό/Λάθος και πολλαπλής επιλογής. Διάλεξε μια απάντηση για να δεις αν είναι σωστή και γιατί. Δεν μετράει στην πρόοδο, είναι για να δεις τι θυμάσαι.</p>
+<ol class="quiz" data-quiz="rn-learning/week11"><li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι τυπώνει;</div><pre><code class="hljs language-js"><span class="hljs-keyword">function</span> <span class="hljs-title function_">makeCounter</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">let</span> count = <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> ++count;
+}
+<span class="hljs-keyword">const</span> next = <span class="hljs-title function_">makeCounter</span>();
+<span class="hljs-title function_">next</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">next</span>());
+</code></pre><div class="opts"><button type="button" class="opt"><code>1</code></button><button type="button" class="opt"><code>0</code></button><button type="button" class="opt" data-ok="1"><code>2</code></button><button type="button" class="opt">Σφάλμα, γιατί το <code>count</code> δεν υπάρχει πια</button></div><div class="expl" hidden><p>Closure: η εσωτερική function «θυμάται» το <code>count</code> ακόμα κι αφού τελείωσε το <code>makeCounter</code>. Η πρώτη κλήση το κάνει 1, η δεύτερη 2.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι είναι ένα stale closure στο React;</div><div class="opts"><button type="button" class="opt">Μια function που δεν επιστρέφει τίποτα</button><button type="button" class="opt">Ένα component που δεν ξαναζωγραφίζεται ποτέ</button><button type="button" class="opt">Ένα hook που δεν έχει cleanup</button><button type="button" class="opt" data-ok="1">Μια function (π.χ. σε <code>setInterval</code>) που βλέπει την τιμή του state από το render που φτιάχτηκε, όχι την τρέχουσα</button></div><div class="expl" hidden><p>Λύσεις: <code>setCount((prev) =&gt; prev + 1)</code>, ή σωστό dependency array, ή <code>useRef</code> για την πιο πρόσφατη τιμή.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Με ποια σειρά τυπώνει;</div><pre><code class="hljs language-js"><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;1&quot;</span>);
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;2&quot;</span>), <span class="hljs-number">0</span>);
+<span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>().<span class="hljs-title function_">then</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;3&quot;</span>));
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;4&quot;</span>);
+</code></pre><div class="opts"><button type="button" class="opt">1, 4, 2, 3</button><button type="button" class="opt" data-ok="1">1, 4, 3, 2</button><button type="button" class="opt">1, 3, 4, 2</button><button type="button" class="opt">1, 2, 3, 4</button></div><div class="expl" hidden><p>Πρώτα ο σύγχρονος κώδικας (1, 4). Μετά <strong>όλα</strong> τα microtasks (το <code>then</code>: 3). Μετά το επόμενο macrotask (το <code>setTimeout</code>: 2), ακόμα και με 0 ms.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Ο κώδικας μετά από ένα <code>await</code> τρέχει ως microtask.</div><div class="opts tf"><button type="button" class="opt" data-ok="1">Σωστό</button><button type="button" class="opt">Λάθος</button></div><div class="expl" hidden><p>Το <code>await</code> «παγώνει» τη function και το υπόλοιπο συνεχίζει όταν το promise λυθεί, στην ουρά των microtasks.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Τι κάνει το <code>[...new Set([1, 2, 2, 3, 1])]</code>;</div><div class="opts"><button type="button" class="opt" data-ok="1"><code>[1, 2, 3]</code></button><button type="button" class="opt"><code>5</code></button><button type="button" class="opt"><code>{1, 2, 3}</code></button><button type="button" class="opt"><code>[1, 2, 2, 3, 1]</code></button></div><div class="expl" hidden><p>Το <code>Set</code> κρατάει μόνο μοναδικές τιμές. Με spread το ξανακάνεις πίνακα. Ο πιο σύντομος τρόπος να βγάλεις διπλότυπα.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Σ/Λ</span> Το <code>{ ...movie }</code> αντιγράφει και τα objects που βρίσκονται μέσα στο <code>movie</code>.</div><div class="opts tf"><button type="button" class="opt">Σωστό</button><button type="button" class="opt" data-ok="1">Λάθος</button></div><div class="expl" hidden><p>Το spread είναι «ρηχό» (shallow). Τα εσωτερικά objects είναι τα <strong>ίδια</strong>. Για βαθύ αντίγραφο: <code>structuredClone(movie)</code>, ή spread σε κάθε επίπεδο που αλλάζεις.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Πότε το <code>this</code> μέσα σε μια μέθοδο class «χάνεται»;</div><div class="opts"><button type="button" class="opt" data-ok="1">Όταν δίνεις τη μέθοδο ως callback, π.χ. <code>onPress={this.save}</code></button><button type="button" class="opt">Όταν η class έχει <code>private</code> πεδία</button><button type="button" class="opt">Όταν η μέθοδος είναι <code>async</code></button><button type="button" class="opt">Ποτέ, στις classes το <code>this</code> είναι πάντα σωστό</button></div><div class="expl" hidden><p>Η μέθοδος καλείται χωρίς το object της. Λύσεις: arrow function ως πεδίο (<code>save = () =&gt; {...}</code>) ή <code>() =&gt; this.save()</code>.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Γιατί φτιάχνεις δικά σου σφάλματα, π.χ. <code>class NotFoundError extends Error</code>;</div><div class="opts"><button type="button" class="opt">Γιατί το <code>Error</code> δεν δουλεύει σε TypeScript</button><button type="button" class="opt">Για να τρέχουν πιο γρήγορα</button><button type="button" class="opt" data-ok="1">Για να ξεχωρίζεις τα είδη σφαλμάτων με <code>instanceof</code> και να δείχνεις το σωστό μήνυμα</button><button type="button" class="opt">Για να μην εμφανίζονται στην κονσόλα</button></div><div class="expl" hidden><p>Π.χ. <code>if (e instanceof NetworkError)</code> → «Δεν υπάρχει σύνδεση», <code>if (e instanceof NotFoundError)</code> → «Η ταινία δεν βρέθηκε».</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Σε τι χρησιμεύει το <code>AbortController</code>;</div><div class="opts"><button type="button" class="opt">Στο να πιάνει όλα τα σφάλματα</button><button type="button" class="opt" data-ok="1">Στο να ακυρώνει ένα fetch που δεν χρειάζεται πια (π.χ. ο χρήστης έφυγε από την οθόνη)</button><button type="button" class="opt">Στο να κλείνει την app</button><button type="button" class="opt">Στο να ξαναδοκιμάζει ένα fetch που απέτυχε</button></div><div class="expl" hidden><p>Περνάς <code>signal: controller.signal</code> στο fetch και καλείς <code>controller.abort()</code> στο cleanup.</p>
+</div></li>
+<li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Ποια είναι η διαφορά του <code>Promise.allSettled</code> από το <code>Promise.all</code>;</div><div class="opts"><button type="button" class="opt">Επιστρέφει μόνο το πρώτο που τελειώνει</button><button type="button" class="opt" data-ok="1">Περιμένει όλα τα promises και σου λέει ποιο πέτυχε και ποιο απέτυχε, χωρίς να αποτύχει όλο</button><button type="button" class="opt">Τρέχει τα promises ένα ένα</button><button type="button" class="opt">Δεν υπάρχει διαφορά</button></div><div class="expl" hidden><p>Χρήσιμο όταν θες ό,τι πέτυχε, ακόμα κι αν ένα από τα πολλά αιτήματα απέτυχε.</p>
+</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week11/QUIZ.md"> Το ολοκλήρωσα</label></div></main>
+<footer class="bottom"><a href="../../week11/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week12/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>
