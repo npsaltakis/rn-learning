@@ -14,7 +14,7 @@
 ---
 
 ## Εβδ. 1: Modern JS
-- [ ] Μ1: let/const, arrow functions, template strings → [week01/day01.md](week01/day01.md)
+- [X] Μ1: let/const, arrow functions, template strings → [week01/day01.md](week01/day01.md)
 - [ ] Μ2: Destructuring, spread/rest, `?.`, `??`
 - [ ] Μ3: `map`, `filter`, `find`
 - [ ] Μ4: `reduce`, εξάσκηση με arrays
