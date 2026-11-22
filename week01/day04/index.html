@@ -71,6 +71,41 @@
 });
 <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(best.<span class="hljs-property">title</span>); <span class="hljs-comment">// Rocky</span>
 </code></pre><p>Χωρίς αρχική τιμή, το <code>top</code> ξεκινάει από το πρώτο στοιχείο.</p>
+<p>Βήμα βήμα:</p>
+<table>
+<thead>
+<tr>
+<th>Γύρος</th>
+<th><code>top</code> (ο καλύτερος ως τώρα)</th>
+<th><code>movie</code></th>
+<th>έλεγχος</th>
+<th>επιστρέφει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>αρχή</td>
+<td>Rocky 8.1 (το 1ο στοιχείο)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Rocky 8.1</td>
+<td>Rambo 7.7</td>
+<td>7.7 &gt; 8.1; όχι</td>
+<td>Rocky</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Rocky 8.1</td>
+<td>Creed 7.6</td>
+<td>7.6 &gt; 8.1; όχι</td>
+<td>Rocky</td>
+</tr>
+</tbody></table>
+<p>Σε κάθε γύρο κρατάς τον νικητή ως τώρα και τον συγκρίνεις με τον επόμενο. Επειδή δεν υπάρχει αρχική τιμή, οι γύροι είναι 2 και όχι 3: το reduce ξεκινάει από το 2ο στοιχείο.</p>
+<p>⚠️ Χωρίς αρχική τιμή, ένας <strong>άδειος</strong> πίνακας πετάει <code>TypeError</code>.</p>
 <h3>5. Ταξινόμηση με <code>sort</code> (προσοχή!)</h3>
 <p>Το <code>sort</code> <strong>αλλάζει</strong> τον αρχικό πίνακα. Γι&#39; αυτό κάνε πρώτα αντίγραφο με spread:</p>
 <pre><code class="hljs language-js"><span class="hljs-keyword">const</span> byRating = [...movies].<span class="hljs-title function_">sort</span>(<span class="hljs-function">(<span class="hljs-params">a, b</span>) =&gt;</span> {
