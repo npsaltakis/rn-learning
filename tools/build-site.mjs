@@ -44,6 +44,7 @@ const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <link rel="stylesheet" href="${rootRel}tools/site.css">
+<script src="${rootRel}tools/theme.js"></script>
 <script src="${rootRel}tools/progress.js" defer></script>
 </head>
 <body>
@@ -223,6 +224,7 @@ const dashboard = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>React Native · Η πορεία μου</title>
 <link rel="stylesheet" href="tools/site.css">
+<script src="tools/theme.js"></script>
 <link rel="stylesheet" href="tools/dashboard.css">
 <script src="tools/progress.js" defer></script>
 </head>
@@ -275,6 +277,7 @@ const glossary = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Λεξικό όρων · React Native</title>
 <link rel="stylesheet" href="tools/site.css">
+<script src="tools/theme.js"></script>
 <link rel="stylesheet" href="tools/glossary.css">
 </head>
 <body>

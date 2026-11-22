@@ -10,8 +10,18 @@
   --code-bg: #0d1117;
   --inline-bg: #eef1f4;
 }
+:root[data-theme="dark"] {
+    --bg: #0f1115;
+    --card: #161a21;
+    --text: #e6edf3;
+    --muted: #9198a1;
+    --accent: #4aa3ff;
+    --border: #2d333b;
+    --code-bg: #0d1117;
+    --inline-bg: #262c36;
+  }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f1115;
     --card: #161a21;
     --text: #e6edf3;
@@ -95,3 +105,12 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
 .lesson-done { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
 .lesson-done .done-box { font-weight: 600; font-size: 1.05rem; padding: 10px 16px; border: 2px solid var(--border); border-radius: 10px; }
 .lesson-done .done-box.is-done { border-color: #2da44e; color: #2da44e; }
+
+/* Κουμπί dark / light */
+.theme-toggle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--card);
+  font-size: 20px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.theme-toggle:hover { transform: scale(1.08); }
