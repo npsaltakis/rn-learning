@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 15 – Μέρα 2: withSpring, interpolate, sequences</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week15/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week15/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 15 – Μέρα 2: <code>withSpring</code>, <code>interpolate</code>, sequences</h1>
+<p>Τα animations με <strong>ελατήριο</strong> μοιάζουν πιο φυσικά από τα «χρονομετρημένα». Και με το <code>interpolate</code> ένα animation μπορεί να οδηγεί πολλά πράγματα μαζί.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>withSpring</code></h3>
+<p>Αντί για διάρκεια, ορίζεις τη «φυσική» του ελατηρίου:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { withSpring } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
+
+scale.<span class="hljs-property">value</span> = <span class="hljs-title function_">withSpring</span>(<span class="hljs-number">1.2</span>);                                   <span class="hljs-comment">// προεπιλογές</span>
+scale.<span class="hljs-property">value</span> = <span class="hljs-title function_">withSpring</span>(<span class="hljs-number">1</span>, { <span class="hljs-attr">damping</span>: <span class="hljs-number">12</span>, <span class="hljs-attr">stiffness</span>: <span class="hljs-number">180</span> });    <span class="hljs-comment">// πιο «νευρικό»</span>
+</code></pre><ul>
+<li><code>stiffness</code>: πόσο σκληρό (μεγαλύτερο = πιο γρήγορο)</li>
+<li><code>damping</code>: πόσο «φρενάρει» (μικρότερο = περισσότερα σκαμπανεβάσματα)</li>
+<li><code>mass</code>: βάρος</li>
+</ul>
+<p>Για πατήματα, καρδιές, κάρτες που «πηδάνε»: spring. Για fade και αλλαγές οθόνης: timing.</p>
+<h3>2. Το κλασικό «πάτημα που βουλιάζει»</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> scale = <span class="hljs-title function_">useSharedValue</span>(<span class="hljs-number">1</span>);
+<span class="hljs-keyword">const</span> style = <span class="hljs-title function_">useAnimatedStyle</span>(<span class="hljs-function">() =&gt;</span> ({ <span class="hljs-attr">transform</span>: [{ <span class="hljs-attr">scale</span>: scale.<span class="hljs-property">value</span> }] }));
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span>
+  <span class="hljs-attr">onPressIn</span>=<span class="hljs-string">{()</span> =&gt;</span> (scale.value = withSpring(0.95))}
+  onPressOut={() =&gt; (scale.value = withSpring(1))}
+  onPress={onPress}
+&gt;
+  <span class="hljs-tag">&lt;<span class="hljs-name">Animated.View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{[styles.card,</span> <span class="hljs-attr">style</span>]}&gt;</span>...<span class="hljs-tag">&lt;/<span class="hljs-name">Animated.View</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>
+</code></pre><p>Με αυτό μόνο, κάθε κάρτα της app σου «νιώθει» πολύ πιο ποιοτική.</p>
+<h3>3. Sequences, delays, repeats</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { withSequence, withDelay, withRepeat } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
+
+<span class="hljs-comment">// «παλμός» της καρδιάς: μεγάλη → κανονική</span>
+scale.<span class="hljs-property">value</span> = <span class="hljs-title function_">withSequence</span>(<span class="hljs-title function_">withSpring</span>(<span class="hljs-number">1.4</span>), <span class="hljs-title function_">withSpring</span>(<span class="hljs-number">1</span>));
+
+<span class="hljs-comment">// «κούνημα» (π.χ. λάθος κωδικός)</span>
+x.<span class="hljs-property">value</span> = <span class="hljs-title function_">withSequence</span>(
+  <span class="hljs-title function_">withTiming</span>(-<span class="hljs-number">10</span>, { <span class="hljs-attr">duration</span>: <span class="hljs-number">50</span> }),
+  <span class="hljs-title function_">withRepeat</span>(<span class="hljs-title function_">withTiming</span>(<span class="hljs-number">10</span>, { <span class="hljs-attr">duration</span>: <span class="hljs-number">100</span> }), <span class="hljs-number">4</span>, <span class="hljs-literal">true</span>), <span class="hljs-comment">// 4 φορές, πάει-έρχεται</span>
+  <span class="hljs-title function_">withTiming</span>(<span class="hljs-number">0</span>, { <span class="hljs-attr">duration</span>: <span class="hljs-number">50</span> })
+);
+
+<span class="hljs-comment">// ξεκινάει μετά από 300ms</span>
+opacity.<span class="hljs-property">value</span> = <span class="hljs-title function_">withDelay</span>(<span class="hljs-number">300</span>, <span class="hljs-title function_">withTiming</span>(<span class="hljs-number">1</span>));
+
+<span class="hljs-comment">// για πάντα (π.χ. skeleton που «αναπνέει&quot;)</span>
+opacity.<span class="hljs-property">value</span> = <span class="hljs-title function_">withRepeat</span>(<span class="hljs-title function_">withTiming</span>(<span class="hljs-number">0.4</span>, { <span class="hljs-attr">duration</span>: <span class="hljs-number">800</span> }), -<span class="hljs-number">1</span>, <span class="hljs-literal">true</span>);
+</code></pre><h3>4. <code>interpolate</code>: μία τιμή → πολλά αποτελέσματα</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { interpolate, <span class="hljs-title class_">Extrapolation</span>, interpolateColor } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
+
+<span class="hljs-keyword">const</span> progress = <span class="hljs-title function_">useSharedValue</span>(<span class="hljs-number">0</span>); <span class="hljs-comment">// 0 → 1</span>
+
+<span class="hljs-keyword">const</span> style = <span class="hljs-title function_">useAnimatedStyle</span>(<span class="hljs-function">() =&gt;</span> ({
+  <span class="hljs-attr">opacity</span>: <span class="hljs-title function_">interpolate</span>(progress.<span class="hljs-property">value</span>, [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], [<span class="hljs-number">0.3</span>, <span class="hljs-number">1</span>]),
+  <span class="hljs-attr">transform</span>: [
+    { <span class="hljs-attr">translateY</span>: <span class="hljs-title function_">interpolate</span>(progress.<span class="hljs-property">value</span>, [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], [<span class="hljs-number">50</span>, <span class="hljs-number">0</span>]) },
+    { <span class="hljs-attr">rotate</span>: <span class="hljs-title function_">interpolate</span>(progress.<span class="hljs-property">value</span>, [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], [-<span class="hljs-number">10</span>, <span class="hljs-number">0</span>]) + <span class="hljs-string">&quot;deg&quot;</span> },
+  ],
+  <span class="hljs-attr">backgroundColor</span>: <span class="hljs-title function_">interpolateColor</span>(progress.<span class="hljs-property">value</span>, [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], [<span class="hljs-string">&quot;#333&quot;</span>, <span class="hljs-string">&quot;#e50914&quot;</span>]),
+}));
+</code></pre><p>«Όταν το <code>progress</code> πάει από 0 σε 1, το <code>translateY</code> πάει από 50 σε 0». Με <code>Extrapolation.CLAMP</code> δεν βγαίνει έξω από τα όρια.</p>
+<h3>5. Animation με βάση το scroll</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useAnimatedScrollHandler } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
+
+<span class="hljs-keyword">const</span> scrollY = <span class="hljs-title function_">useSharedValue</span>(<span class="hljs-number">0</span>);
+<span class="hljs-keyword">const</span> onScroll = <span class="hljs-title function_">useAnimatedScrollHandler</span>(<span class="hljs-function">(<span class="hljs-params">e</span>) =&gt;</span> {
+  scrollY.<span class="hljs-property">value</span> = e.<span class="hljs-property">contentOffset</span>.<span class="hljs-property">y</span>;
+});
+
+<span class="hljs-keyword">const</span> headerStyle = <span class="hljs-title function_">useAnimatedStyle</span>(<span class="hljs-function">() =&gt;</span> ({
+  <span class="hljs-attr">opacity</span>: <span class="hljs-title function_">interpolate</span>(scrollY.<span class="hljs-property">value</span>, [<span class="hljs-number">0</span>, <span class="hljs-number">150</span>], [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], <span class="hljs-title class_">Extrapolation</span>.<span class="hljs-property">CLAMP</span>),
+}));
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Animated.ScrollView</span> <span class="hljs-attr">onScroll</span>=<span class="hljs-string">{onScroll}</span> <span class="hljs-attr">scrollEventThrottle</span>=<span class="hljs-string">{16}</span>&gt;</span>...<span class="hljs-tag">&lt;/<span class="hljs-name">Animated.ScrollView</span>&gt;</span></span>
+</code></pre><p>Έτσι γίνεται το εφέ «η κεφαλίδα εμφανίζεται όσο κάνεις scroll» στις σελίδες ταινιών.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Φτιάξε ένα <code>PressableScale</code> component (Pressable + scale spring στο πάτημα) και τύλιξε με αυτό τις κάρτες ταινιών.</li>
+<li>Η καρδιά των αγαπημένων κάνει «παλμό» (<code>withSequence</code>) όταν γίνεται αγαπημένη.</li>
+<li>Στη φόρμα σύνδεσης, αν ο κωδικός είναι λάθος, η φόρμα κάνει «κούνημα».</li>
+<li>Το <code>Skeleton</code> σου «αναπνέει» (<code>withRepeat</code> στο opacity).</li>
+<li>Στις λεπτομέρειες ταινίας: το backdrop κάνει <strong>parallax</strong> (κινείται πιο αργά από το scroll: <code>translateY: scrollY * 0.5</code>) και μεγαλώνει όταν τραβάς προς τα κάτω. Υπόδειξη: <code>interpolate(scrollY.value, [-200, 0], [1.5, 1], Extrapolation.CLAMP)</code> για το scale.</li>
+<li><strong>Bonus:</strong> μια μικρή κεφαλίδα με τον τίτλο που εμφανίζεται (fade) όταν το backdrop έχει φύγει από την οθόνη.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 15 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week15/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week15/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

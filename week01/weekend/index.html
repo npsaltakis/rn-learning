@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 1 – Σαββατοκύριακο: Show Finder 🔎</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week01/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week02/day01/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 1 – Σαββατοκύριακο: Show Finder 🔎</h1>
+<p>Μικρό project που ενώνει <strong>όλα</strong> όσα έμαθες την εβδομάδα: <code>const</code>/<code>let</code>, arrow functions, template strings, destructuring, spread, <code>map</code>/<code>filter</code>/<code>find</code>/<code>reduce</code>, <code>async/await</code>, <code>fetch</code>.</p>
+<p><strong>Χρόνος:</strong> 1 ώρα. Αν δεν τελειώσεις, συνέχισε την άλλη μέρα.</p>
+<h2>Τι φτιάχνεις</h2>
+<p>Ένα script που ψάχνει σειρές στο TVmaze και τυπώνει μια όμορφη αναφορά στο terminal.</p>
+<p>API: <code>https://api.tvmaze.com/search/shows?q=ΛΕΞΗ</code></p>
+<h2>Βήματα</h2>
+<p>Στο <code>week01/weekend/index.js</code>:</p>
+<ol>
+<li><strong>Αναζήτηση:</strong> μια <code>async</code> function <code>search(query)</code> που επιστρέφει τα αποτελέσματα, με <code>try/catch</code> και έλεγχο <code>response.ok</code>.</li>
+<li><strong>Καθάρισμα:</strong> με <code>map</code> και destructuring μετάτρεψε κάθε αποτέλεσμα σε απλό object <code>{ name, year, rating, genres }</code>.<ul>
+<li><code>year</code>: από το <code>show.premiered</code>, που είναι π.χ. <code>&quot;2008-01-20&quot;</code>. Υπόδειξη: <code>premiered?.slice(0, 4)</code>.</li>
+<li><code>rating</code>: <code>show.rating?.average ?? 0</code></li>
+</ul>
+</li>
+<li><strong>Φίλτρο:</strong> κράτα μόνο όσες έχουν <code>rating &gt; 0</code>.</li>
+<li><strong>Ταξινόμηση:</strong> κατά rating, φθίνουσα (σε αντίγραφο!).</li>
+<li><strong>Εκτύπωση:</strong> κάθε σειρά σε μια γραμμή:<pre><code class="hljs">1. Breaking Bad (2008) ⭐ 9.2 – Drama, Crime, Thriller
+</code></pre>Υπόδειξη: <code>genres.join(&quot;, &quot;)</code>. Για τον αριθμό: το <code>map</code> δίνει και δεύτερο όρισμα, τη θέση: <code>.map((show, index) =&gt; ...)</code>.</li>
+<li><strong>Στατιστικά</strong> με <code>reduce</code>: μέσος όρος rating και η καλύτερη σειρά.</li>
+<li><strong>Bonus:</strong> πάρε τη λέξη αναζήτησης από το terminal:<pre><code class="hljs language-js"><span class="hljs-keyword">const</span> query = process.<span class="hljs-property">argv</span>[<span class="hljs-number">2</span>] ?? <span class="hljs-string">&quot;rocky&quot;</span>;
+</code></pre>και τρέξε:<pre><code class="hljs">node week01/weekend/index.js &quot;the office&quot;
+</code></pre></li>
+</ol>
+<h2>Κλείσιμο</h2>
+<p>Τσέκαρε το Σ/Κ στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 1 – Show Finder&quot;</code>, <code>git push</code>. 🎉 Τελείωσε η πρώτη εβδομάδα!</p>
+</main>
+<footer class="bottom"><a href="../../week01/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week02/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

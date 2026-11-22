@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 6 – Μέρα 2: View, Text, Image</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week06/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 6 – Μέρα 2: <code>View</code>, <code>Text</code>, <code>Image</code></h1>
+<p>Τα τρία βασικά «τουβλάκια» κάθε οθόνης.</p>
+<p>Ξεκίνα: <code>cd projects/rn-lab</code> και <code>npx expo start</code>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>View</code>: το «κουτί»</h3>
+<p>Σαν το <code>&lt;div&gt;</code>. Ομαδοποιεί και δίνει διάταξη.</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">View</span> style={{ <span class="hljs-attr">padding</span>: <span class="hljs-number">16</span>, <span class="hljs-attr">backgroundColor</span>: <span class="hljs-string">&quot;#1e1e1e&quot;</span>, <span class="hljs-attr">borderRadius</span>: <span class="hljs-number">12</span> }}&gt;
+  ...
+&lt;/<span class="hljs-title class_">View</span>&gt;
+</code></pre><h3>2. <code>Text</code>: κάθε κείμενο</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Text</span> style={{ <span class="hljs-attr">fontSize</span>: <span class="hljs-number">24</span>, <span class="hljs-attr">fontWeight</span>: <span class="hljs-string">&quot;bold&quot;</span>, <span class="hljs-attr">color</span>: <span class="hljs-string">&quot;white&quot;</span> }}&gt;<span class="hljs-title class_">Rocky</span>&lt;/<span class="hljs-title class_">Text</span>&gt;
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">numberOfLines</span>=<span class="hljs-string">{2}</span>&gt;</span>Μια πολύ μεγάλη περιγραφή που κόβεται μετά από 2 γραμμές…<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>
+</code></pre><ul>
+<li>Το στυλ κειμένου (<code>fontSize</code>, <code>color</code>, <code>fontWeight</code>) μπαίνει <strong>μόνο</strong> σε <code>&lt;Text&gt;</code>, όχι σε <code>&lt;View&gt;</code>.</li>
+<li>Ένθετο <code>&lt;Text&gt;</code> μέσα σε <code>&lt;Text&gt;</code> για έντονα κομμάτια:</li>
+</ul>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Text</span>&gt;Σκηνοθεσία: <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">fontWeight:</span> &quot;<span class="hljs-attr">bold</span>&quot; }}&gt;</span>John G. Avildsen<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>&lt;/<span class="hljs-title class_">Text</span>&gt;
+</code></pre><h3>3. Μονάδες</h3>
+<p>Χωρίς <code>px</code>: σκέτοι αριθμοί (<code>padding: 16</code>). Είναι «ανεξάρτητα pixel» και φαίνονται ίδια σε όλες τις οθόνες. Ποσοστά ως string: <code>width: &quot;50%&quot;</code>.</p>
+<h3>4. <code>Image</code></h3>
+<p>Στο Expo χρησιμοποιούμε το <strong><code>expo-image</code></strong> (πιο γρήγορο, με cache). Εγκατάσταση:</p>
+<pre><code class="hljs">npx expo install expo-image
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Image</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-image&quot;</span>;
+
+<span class="hljs-comment">// από το internet: ΠΡΕΠΕΙ να δώσεις διαστάσεις</span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Image</span>
+  <span class="hljs-attr">source</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">uri:</span> &quot;<span class="hljs-attr">https:</span>//<span class="hljs-attr">static.tvmaze.com</span>/<span class="hljs-attr">uploads</span>/<span class="hljs-attr">images</span>/<span class="hljs-attr">medium_portrait</span>/<span class="hljs-attr">0</span>/<span class="hljs-attr">2400.jpg</span>&quot; }}
+  <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">width:</span> <span class="hljs-attr">120</span>, <span class="hljs-attr">height:</span> <span class="hljs-attr">180</span>, <span class="hljs-attr">borderRadius:</span> <span class="hljs-attr">8</span> }}
+  <span class="hljs-attr">contentFit</span>=<span class="hljs-string">&quot;cover&quot;</span>
+/&gt;</span></span>
+
+<span class="hljs-comment">// τοπική εικόνα από το assets/</span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Image</span> <span class="hljs-attr">source</span>=<span class="hljs-string">{require(</span>&quot;@/<span class="hljs-attr">assets</span>/<span class="hljs-attr">images</span>/<span class="hljs-attr">icon.png</span>&quot;)} <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">width:</span> <span class="hljs-attr">64</span>, <span class="hljs-attr">height:</span> <span class="hljs-attr">64</span> }} /&gt;</span></span>
+</code></pre><ul>
+<li>Χωρίς <code>width</code>/<code>height</code> η εικόνα από internet <strong>δεν φαίνεται</strong>.</li>
+<li><code>contentFit</code>: <code>&quot;cover&quot;</code> (γεμίζει και κόβει) ή <code>&quot;contain&quot;</code> (χωράει ολόκληρη).</li>
+<li>💡 Το <code>npx expo install</code> (αντί για <code>npm install</code>) διαλέγει την έκδοση που ταιριάζει με το Expo σου. Χρησιμοποίησέ το <strong>πάντα</strong> για πακέτα React Native.</li>
+</ul>
+<h3>5. Components σε ξεχωριστά αρχεία</h3>
+<p>Φτιάξε φάκελο <code>components/</code> στη ρίζα του <code>rn-lab</code>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// components/MovieCard.tsx</span>
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Text</span>, <span class="hljs-title class_">View</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Props</span> = { <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span> };
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">MovieCard</span>(<span class="hljs-params">{ title, year }: <span class="hljs-title class_">Props</span></span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{title} ({year})<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  );
+}
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-comment">// app/index.tsx</span>
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">MovieCard</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@/components/MovieCard&quot;</span>;
+</code></pre><p>Το <code>@/</code> σημαίνει «από τη ρίζα του project». Είναι ρυθμισμένο στο <code>tsconfig.json</code>.</p>
+<h3>6. Λίστα με <code>map</code> (για λίγα στοιχεία)</h3>
+<pre><code class="hljs language-tsx">{movies.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieCard</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{m.id}</span> <span class="hljs-attr">title</span>=<span class="hljs-string">{m.title}</span> <span class="hljs-attr">year</span>=<span class="hljs-string">{m.year}</span> /&gt;</span></span>)}
+</code></pre><p>Για πολλά στοιχεία υπάρχει το <code>FlatList</code> (εβδ. 7).</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Φτιάξε το <code>components/MovieCard.tsx</code> που δείχνει: αφίσα (εικόνα από URL), τίτλο (μεγάλα, έντονα), χρονιά και σκηνοθέτη (με έντονο μόνο το όνομα).</li>
+<li>Σκούρο φόντο στην κάρτα, στρογγυλεμένες γωνίες, padding, άσπρα γράμματα.</li>
+<li>Στο <code>app/index.tsx</code> δείξε 3 κάρτες με <code>map</code>. Για αφίσες, πάρε URL εικόνων από το TVmaze API (πεδίο <code>image.medium</code>).</li>
+<li>Βάλε περιγραφή με <code>numberOfLines={2}</code>.</li>
+<li>Δοκίμασε να βγάλεις το <code>width</code> από την εικόνα: τι γίνεται;</li>
+<li><strong>Bonus:</strong> αν η 3η κάρτα δεν χωράει στην οθόνη, δεν μπορείς να κάνεις scroll. Τύλιξε τις κάρτες σε <code>&lt;ScrollView&gt;</code> (import από <code>react-native</code>) και δες τη διαφορά.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 6 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week06/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

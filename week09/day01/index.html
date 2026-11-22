@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 9 – Μέρα 1: Image picker και κάμερα 📷</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week08/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 9 – Μέρα 1: Image picker και κάμερα 📷</h1>
+<p>Οι δυνατότητες του <strong>κινητού</strong> που δεν έχει ο browser. Σήμερα: φωτογραφίες από τη συλλογή και την κάμερα.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Εγκατάσταση</h3>
+<pre><code class="hljs">npx expo install expo-image-picker
+</code></pre><h3>2. Επιλογή από τη συλλογή</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">ImagePicker</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-image-picker&quot;</span>;
+
+<span class="hljs-keyword">const</span> [image, setImage] = useState&lt;<span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">pickImage</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> result = <span class="hljs-keyword">await</span> <span class="hljs-title class_">ImagePicker</span>.<span class="hljs-title function_">launchImageLibraryAsync</span>({
+    <span class="hljs-attr">mediaTypes</span>: [<span class="hljs-string">&quot;images&quot;</span>],
+    <span class="hljs-attr">allowsEditing</span>: <span class="hljs-literal">true</span>, <span class="hljs-comment">// περικοπή</span>
+    <span class="hljs-attr">aspect</span>: [<span class="hljs-number">1</span>, <span class="hljs-number">1</span>],      <span class="hljs-comment">// τετράγωνη</span>
+    <span class="hljs-attr">quality</span>: <span class="hljs-number">0.8</span>,
+  });
+
+  <span class="hljs-keyword">if</span> (!result.<span class="hljs-property">canceled</span>) {
+    <span class="hljs-title function_">setImage</span>(result.<span class="hljs-property">assets</span>[<span class="hljs-number">0</span>].<span class="hljs-property">uri</span>);
+  }
+};
+
+{image &amp;&amp; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Image</span> <span class="hljs-attr">source</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">uri:</span> <span class="hljs-attr">image</span> }} <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">width:</span> <span class="hljs-attr">200</span>, <span class="hljs-attr">height:</span> <span class="hljs-attr">200</span>, <span class="hljs-attr">borderRadius:</span> <span class="hljs-attr">100</span> }} /&gt;</span></span>}
+</code></pre><ul>
+<li>Το <code>result.canceled</code> είναι <code>true</code> αν ο χρήστης πάτησε «Άκυρο».</li>
+<li>Το <code>uri</code> είναι ένα τοπικό αρχείο στο κινητό. Το δίνεις κατευθείαν στο <code>&lt;Image&gt;</code>.</li>
+</ul>
+<h3>3. Φωτογραφία από την κάμερα</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">takePhoto</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> permission = <span class="hljs-keyword">await</span> <span class="hljs-title class_">ImagePicker</span>.<span class="hljs-title function_">requestCameraPermissionsAsync</span>();
+  <span class="hljs-keyword">if</span> (!permission.<span class="hljs-property">granted</span>) {
+    <span class="hljs-title class_">Alert</span>.<span class="hljs-title function_">alert</span>(<span class="hljs-string">&quot;Χρειάζεται άδεια&quot;</span>, <span class="hljs-string">&quot;Δώσε πρόσβαση στην κάμερα από τις ρυθμίσεις.&quot;</span>);
+    <span class="hljs-keyword">return</span>;
+  }
+
+  <span class="hljs-keyword">const</span> result = <span class="hljs-keyword">await</span> <span class="hljs-title class_">ImagePicker</span>.<span class="hljs-title function_">launchCameraAsync</span>({ <span class="hljs-attr">allowsEditing</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">aspect</span>: [<span class="hljs-number">1</span>, <span class="hljs-number">1</span>], <span class="hljs-attr">quality</span>: <span class="hljs-number">0.8</span> });
+  <span class="hljs-keyword">if</span> (!result.<span class="hljs-property">canceled</span>) {
+    <span class="hljs-title function_">setImage</span>(result.<span class="hljs-property">assets</span>[<span class="hljs-number">0</span>].<span class="hljs-property">uri</span>);
+  }
+};
+</code></pre><h3>4. Άδειες (permissions)</h3>
+<p>Για κάμερα, τοποθεσία, ειδοποιήσεις κ.λπ., το κινητό <strong>ρωτάει</strong> τον χρήστη. Πάντα:</p>
+<ol>
+<li>Ζητάς την άδεια <strong>τη στιγμή που τη χρειάζεσαι</strong> (όχι μόλις ανοίξει η app).</li>
+<li>Ελέγχεις το <code>granted</code>.</li>
+<li>Αν ο χρήστης πει «όχι», η app <strong>δεν</strong> κρασάρει: εξηγείς και συνεχίζεις.</li>
+</ol>
+<p>Για την τελική app, τα κείμενα που βλέπει ο χρήστης στο παράθυρο άδειας μπαίνουν στο <code>app.json</code>:</p>
+<pre><code class="hljs language-json"><span class="hljs-attr">&quot;plugins&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;expo-image-picker&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;cameraPermission&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Η εφαρμογή χρειάζεται την κάμερα για τη φωτογραφία προφίλ.&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">]</span>
+</code></pre><h3>5. Ολόκληρη κάμερα μέσα στην app</h3>
+<p>Αν θες δική σου οθόνη κάμερας (σαν το Instagram), υπάρχει το <code>expo-camera</code> με το component <code>&lt;CameraView&gt;</code>. Για «βγάλε μια φωτογραφία», το image picker αρκεί.</p>
+<h3>6. Αποθήκευση της επιλογής</h3>
+<p>Το <code>uri</code> είναι string, οπότε μπαίνει κανονικά σε Zustand με persist. (Αν σβηστεί η φωτογραφία από το κινητό, το <code>uri</code> παύει να δουλεύει. Για πραγματική αποθήκευση, ανεβάζεις την εικόνα σε server, όπως στο Supabase Storage.)</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Νέο tab «Προφίλ» (ή στο <code>rn-lab</code> αν προτιμάς).</li>
+<li>Στρογγυλό avatar με placeholder εικονίδιο (<code>Ionicons name=&quot;person-circle&quot;</code>) όταν δεν υπάρχει φωτογραφία.</li>
+<li>Πατώντας το avatar ανοίγει επιλογή: <code>Alert.alert(&quot;Φωτογραφία προφίλ&quot;, &quot;&quot;, [{ text: &quot;Κάμερα&quot;, ... }, { text: &quot;Συλλογή&quot;, ... }, { text: &quot;Άκυρο&quot;, style: &quot;cancel&quot; }])</code>.</li>
+<li>Υλοποίησε και τα δύο, με έλεγχο άδειας για την κάμερα.</li>
+<li>Αποθήκευσε το <code>uri</code> σε ένα Zustand store <code>useProfile</code> με persist, ώστε να μένει μετά το κλείσιμο.</li>
+<li>Αρνήσου την άδεια της κάμερας και έλεγξε ότι η app δείχνει μήνυμα και δεν κρασάρει. (Για να ξαναρωτηθείς: Ρυθμίσεις κινητού → Expo Go → Άδειες.)</li>
+<li><strong>Bonus:</strong> κουμπί «Αφαίρεση φωτογραφίας» που επιστρέφει στο placeholder.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 9 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week08/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

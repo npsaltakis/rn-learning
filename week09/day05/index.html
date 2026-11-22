@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 9 – Μέρα 5: Protected routes</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week09/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 9 – Μέρα 5: Protected routes</h1>
+<p>Κάποιες οθόνες είναι <strong>μόνο για συνδεδεμένους</strong>. Αν δεν έχεις συνδεθεί, η app σε στέλνει στη σύνδεση. Αν έχεις συνδεθεί, δεν βλέπεις ξανά την οθόνη σύνδεσης.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>Stack.Protected</code></h3>
+<p>Το Expo Router έχει έτοιμο τρόπο: οθόνες που υπάρχουν <strong>μόνο</strong> όταν ισχύει μια συνθήκη (<code>guard</code>).</p>
+<p><code>app/_layout.tsx</code>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Stack</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-router&quot;</span>;
+<span class="hljs-keyword">import</span> { useAuth } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@/stores/auth&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">RootLayout</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> session = <span class="hljs-title function_">useAuth</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">session</span>);
+  <span class="hljs-keyword">const</span> initialized = <span class="hljs-title function_">useAuth</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">initialized</span>);
+
+  <span class="hljs-keyword">if</span> (!initialized) {
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>; <span class="hljs-comment">// ή ένα splash/ActivityIndicator όσο διαβάζει τη session</span>
+  }
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">QueryClientProvider</span> <span class="hljs-attr">client</span>=<span class="hljs-string">{queryClient}</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Stack</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Protected</span> <span class="hljs-attr">guard</span>=<span class="hljs-string">{!!session}</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;(tabs)&quot;</span> <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">headerShown:</span> <span class="hljs-attr">false</span> }} /&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;movie/[id]&quot;</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">Stack.Protected</span>&gt;</span>
+
+        <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Protected</span> <span class="hljs-attr">guard</span>=<span class="hljs-string">{!session}</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;login&quot;</span> <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">headerShown:</span> <span class="hljs-attr">false</span> }} /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">Stack.Protected</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">Stack</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">QueryClientProvider</span>&gt;</span></span>
+  );
+}
+</code></pre><ul>
+<li>Συνδεδεμένος: υπάρχουν μόνο τα tabs και οι λεπτομέρειες. Το <code>login</code> «δεν υπάρχει».</li>
+<li>Αποσυνδεδεμένος: υπάρχει μόνο το <code>login</code>.</li>
+<li>Μόλις αλλάξει η session (σύνδεση ή αποσύνδεση), το Expo Router σε μεταφέρει <strong>μόνο του</strong> στη σωστή οθόνη. Δεν χρειάζεσαι <code>router.replace</code>.</li>
+</ul>
+<p>Το <code>!!session</code> μετατρέπει το object σε <code>true</code>/<code>false</code>.</p>
+<h3>2. Εναλλακτικό μοντέλο: «μερικώς» προστατευμένη app</h3>
+<p>Μπορεί να θες η αρχική και η αναζήτηση να είναι ανοιχτές σε όλους, και μόνο τα αγαπημένα να θέλουν σύνδεση. Τότε δεν κλειδώνεις όλη την app, αλλά μέσα στο tab:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">Favorites</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> session = <span class="hljs-title function_">useAuth</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">session</span>);
+  <span class="hljs-keyword">if</span> (!session) {
+    <span class="hljs-keyword">return</span> (
+      <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Συνδέσου για να βλέπεις τα αγαπημένα σου<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">Link</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/login&quot;</span>&gt;</span>Σύνδεση<span class="hljs-tag">&lt;/<span class="hljs-name">Link</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+    );
+  }
+  ...
+}
+</code></pre><p><strong>Εσύ αποφασίζεις</strong> ποιο μοντέλο ταιριάζει στην app σου.</p>
+<h3>3. Δεδομένα ανά χρήστη με TanStack Query</h3>
+<p>Βάλε το id του χρήστη στο <code>queryKey</code>. Έτσι, αν αλλάξει χρήστης, δεν βλέπει τα δεδομένα του προηγούμενου από την cache:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> userId = <span class="hljs-title function_">useAuth</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">session</span>?.<span class="hljs-property">user</span>.<span class="hljs-property">id</span>);
+
+<span class="hljs-title function_">useQuery</span>({
+  <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;favorites&quot;</span>, userId],
+  <span class="hljs-attr">queryFn</span>: <span class="hljs-title function_">async</span> () =&gt; {
+    <span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;favorites&quot;</span>).<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;*&quot;</span>).<span class="hljs-title function_">order</span>(<span class="hljs-string">&quot;created_at&quot;</span>, { <span class="hljs-attr">ascending</span>: <span class="hljs-literal">false</span> });
+    <span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">throw</span> error;
+    <span class="hljs-keyword">return</span> data;
+  },
+  <span class="hljs-attr">enabled</span>: !!userId,
+});
+</code></pre><p>Και στην αποσύνδεση, καθάρισε την cache:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">await</span> supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">signOut</span>();
+queryClient.<span class="hljs-title function_">clear</span>();
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Διάλεξε μοντέλο: <strong>όλη η app κλειδωμένη</strong> ή <strong>μόνο τα αγαπημένα</strong>. Γράψε σε ένα σχόλιο στο <code>_layout.tsx</code> γιατί το διάλεξες.</li>
+<li>Υλοποίησέ το με <code>Stack.Protected</code> (ή με τον έλεγχο μέσα στο tab).</li>
+<li>Όσο διαβάζεται η session στην αρχή, δείξε ένα <code>ActivityIndicator</code> στο κέντρο, όχι κενή οθόνη.</li>
+<li>Δοκίμασε τη ροή: αποσύνδεση → login → σύνδεση → tabs → κλείσιμο app → άνοιγμα (πρέπει να πάει κατευθείαν στα tabs).</li>
+<li>Στην αποσύνδεση: <code>queryClient.clear()</code>.</li>
+<li><strong>Bonus:</strong> συνδέσου με τον δεύτερο λογαριασμό και βεβαιώσου ότι δεν βλέπεις τίποτα από τον πρώτο.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 9 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week09/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 11 – Μέρα 4: Map, Set, immutability, deep copy</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week11/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 11 – Μέρα 4: <code>Map</code>, <code>Set</code>, immutability, deep copy</h1>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>Set</code>: λίστα χωρίς διπλότυπα</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> genres = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>&lt;<span class="hljs-built_in">string</span>&gt;();
+genres.<span class="hljs-title function_">add</span>(<span class="hljs-string">&quot;drama&quot;</span>);
+genres.<span class="hljs-title function_">add</span>(<span class="hljs-string">&quot;action&quot;</span>);
+genres.<span class="hljs-title function_">add</span>(<span class="hljs-string">&quot;drama&quot;</span>);     <span class="hljs-comment">// αγνοείται</span>
+genres.<span class="hljs-property">size</span>;             <span class="hljs-comment">// 2</span>
+genres.<span class="hljs-title function_">has</span>(<span class="hljs-string">&quot;action&quot;</span>);    <span class="hljs-comment">// true (πολύ γρήγορο)</span>
+genres.<span class="hljs-title function_">delete</span>(<span class="hljs-string">&quot;action&quot;</span>);
+
+<span class="hljs-keyword">const</span> unique = [...<span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>([<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-string">&quot;b&quot;</span>, <span class="hljs-string">&quot;a&quot;</span>])]; <span class="hljs-comment">// [&quot;a&quot;, &quot;b&quot;]</span>
+</code></pre><p>💡 Για «είναι αγαπημένο;» σε μεγάλη λίστα, το <code>set.has(id)</code> είναι πολύ πιο γρήγορο από το <code>array.includes(id)</code>.</p>
+<h3>2. <code>Map</code>: λεξικό με οποιοδήποτε κλειδί</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> ratings = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">number</span>, <span class="hljs-built_in">number</span>&gt;(); <span class="hljs-comment">// movieId → αστέρια</span>
+ratings.<span class="hljs-title function_">set</span>(<span class="hljs-number">1366</span>, <span class="hljs-number">5</span>);
+ratings.<span class="hljs-title function_">set</span>(<span class="hljs-number">1367</span>, <span class="hljs-number">4</span>);
+ratings.<span class="hljs-title function_">get</span>(<span class="hljs-number">1366</span>);     <span class="hljs-comment">// 5</span>
+ratings.<span class="hljs-title function_">has</span>(<span class="hljs-number">999</span>);      <span class="hljs-comment">// false</span>
+ratings.<span class="hljs-property">size</span>;          <span class="hljs-comment">// 2</span>
+
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [id, stars] <span class="hljs-keyword">of</span> ratings) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(id, stars);
+}
+</code></pre><p><strong>Map ή object;</strong></p>
+<ul>
+<li>Object (<code>Record&lt;string, number&gt;</code>): για δεδομένα που γίνονται JSON (API, AsyncStorage, state).</li>
+<li>Map: για δομές στη μνήμη με πολλές προσθήκες/αφαιρέσεις, ή κλειδιά που δεν είναι string.</li>
+</ul>
+<p>⚠️ Τα <code>Map</code>/<code>Set</code> <strong>δεν</strong> γίνονται JSON με <code>JSON.stringify</code> (βγαίνει <code>{}</code>). Μετατροπή: <code>Object.fromEntries(map)</code> και <code>new Map(Object.entries(obj))</code>.</p>
+<h3>3. Immutability: γιατί το React το απαιτεί</h3>
+<p>Το React ελέγχει αν άλλαξε κάτι με <strong>σύγκριση αναφοράς</strong> (<code>===</code>):</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> a = { <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span> };
+<span class="hljs-keyword">const</span> b = a;           <span class="hljs-comment">// ΙΔΙΟ object, δύο ονόματα</span>
+b.<span class="hljs-property">title</span> = <span class="hljs-string">&quot;Rambo&quot;</span>;
+a.<span class="hljs-property">title</span>;               <span class="hljs-comment">// &quot;Rambo&quot; 😱</span>
+a === b;               <span class="hljs-comment">// true, άρα για το React «δεν άλλαξε τίποτα»</span>
+
+<span class="hljs-keyword">const</span> c = { ...a, <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Creed&quot;</span> }; <span class="hljs-comment">// ΝΕΟ object</span>
+a === c;               <span class="hljs-comment">// false, άρα το React ξέρει ότι άλλαξε</span>
+</code></pre><h3>4. Η παγίδα: το spread είναι «ρηχό» (shallow)</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> movie = { <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-attr">cast</span>: [<span class="hljs-string">&quot;Stallone&quot;</span>, <span class="hljs-string">&quot;Shire&quot;</span>] };
+<span class="hljs-keyword">const</span> copy = { ...movie };
+copy.<span class="hljs-property">cast</span>.<span class="hljs-title function_">push</span>(<span class="hljs-string">&quot;Weathers&quot;</span>);
+movie.<span class="hljs-property">cast</span>; <span class="hljs-comment">// [&quot;Stallone&quot;, &quot;Shire&quot;, &quot;Weathers&quot;] 😱 ο πίνακας είναι ΚΟΙΝΟΣ</span>
+</code></pre><p>Σωστά, αντιγράφεις και το εσωτερικό επίπεδο:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> copy = { ...movie, <span class="hljs-attr">cast</span>: [...movie.<span class="hljs-property">cast</span>, <span class="hljs-string">&quot;Weathers&quot;</span>] };
+</code></pre><h3>5. Deep copy</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> deep = <span class="hljs-title function_">structuredClone</span>(movie); <span class="hljs-comment">// πλήρες, ανεξάρτητο αντίγραφο</span>
+</code></pre><p>Χρήσιμο, αλλά στο state συνήθως αρκεί το spread στα επίπεδα που αλλάζεις.</p>
+<h3>6. Ενημέρωση σε βάθος</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> user = { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Nick&quot;</span>, <span class="hljs-attr">settings</span>: { <span class="hljs-attr">theme</span>: <span class="hljs-string">&quot;dark&quot;</span>, <span class="hljs-attr">notifications</span>: { <span class="hljs-attr">daily</span>: <span class="hljs-literal">true</span> } } };
+
+<span class="hljs-keyword">const</span> updated = {
+  ...user,
+  <span class="hljs-attr">settings</span>: {
+    ...user.<span class="hljs-property">settings</span>,
+    <span class="hljs-attr">notifications</span>: { ...user.<span class="hljs-property">settings</span>.<span class="hljs-property">notifications</span>, <span class="hljs-attr">daily</span>: <span class="hljs-literal">false</span> },
+  },
+};
+</code></pre><p>Γίνεται κουραστικό. Γι&#39; αυτό: κράτα το state <strong>επίπεδο</strong> (flat) όσο μπορείς. Υπάρχει και η βιβλιοθήκη <strong>Immer</strong>, που σε αφήνει να γράφεις «σαν να αλλάζεις» και φτιάχνει αντίγραφο από κάτω. Το Zustand την υποστηρίζει.</p>
+<h3>7. <code>Object.freeze</code></h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> config = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">freeze</span>({ <span class="hljs-attr">api</span>: <span class="hljs-string">&quot;https://...&quot;</span> });
+config.<span class="hljs-property">api</span> = <span class="hljs-string">&quot;x&quot;</span>; <span class="hljs-comment">// αγνοείται (ή σφάλμα σε strict mode)</span>
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>week11/day04/index.ts</code>:</p>
+<ol>
+<li>Από έναν πίνακα 10 ταινιών με <code>genres: string[]</code>, βγάλε όλα τα <strong>μοναδικά</strong> είδη με <code>Set</code>.</li>
+<li>Με <code>Map&lt;string, number&gt;</code> μέτρα πόσες ταινίες έχει κάθε είδος. Τύπωσέ τα ταξινομημένα από το πιο συχνό.</li>
+<li>Μετέτρεψε το Map σε object με <code>Object.fromEntries</code>, κάνε <code>JSON.stringify</code>, και μετά πάλι πίσω σε Map.</li>
+<li>Αναπαράγαγε την παγίδα του shallow copy με το <code>cast</code>. Μετά διόρθωσέ τη με σωστό spread, και ξανά με <code>structuredClone</code>.</li>
+<li>Γράψε <code>toggleInSet(set, value)</code> που επιστρέφει <strong>νέο</strong> <code>Set</code> (όχι αλλαγμένο το παλιό). Δείξε με <code>===</code> ότι είναι διαφορετικό object.</li>
+<li><strong>Bonus:</strong> γράψε την ενημέρωση του <code>user.settings.notifications.daily</code> της θεωρίας μόνος σου, και επιβεβαίωσε ότι <code>user.settings !== updated.settings</code>, αλλά το <code>user.name</code> είναι ίδιο.</li>
+</ol>
+<pre><code class="hljs">node week11/day04/index.ts
+</code></pre><h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 11 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week11/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

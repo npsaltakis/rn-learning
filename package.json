@@ -1,0 +1,16 @@
+{
+  "name": "rn-learning",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "site": "node tools/build-site.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "highlight.js": "^11.11.0",
+    "marked": "^16.0.0",
+    "marked-highlight": "^2.2.0",
+    "typescript": "^5.9.0"
+  }
+}

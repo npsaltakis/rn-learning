@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 11 – Μέρα 1: Scope και closures</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week10/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 11 – Μέρα 1: Scope και closures</h1>
+<p>Καλώς ήρθες στο <strong>Μέρος 2</strong>. 🎉 Ξέρεις να φτιάχνεις apps. Τώρα μαθαίνεις <strong>γιατί</strong> δουλεύουν όπως δουλεύουν. Οι ασκήσεις αυτής της εβδομάδας γράφονται σε <code>week11/dayXX/index.ts</code> και τρέχουν με <code>node</code>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Scope: πού «φαίνεται» μια μεταβλητή</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> app = <span class="hljs-string">&quot;CineList&quot;</span>;          <span class="hljs-comment">// global: φαίνεται παντού</span>
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">show</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> title = <span class="hljs-string">&quot;Rocky&quot;</span>;         <span class="hljs-comment">// function scope: μόνο μέσα στη show</span>
+  <span class="hljs-keyword">if</span> (<span class="hljs-literal">true</span>) {
+    <span class="hljs-keyword">const</span> year = <span class="hljs-number">1976</span>;           <span class="hljs-comment">// block scope: μόνο μέσα στα { }</span>
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(app, title, year); <span class="hljs-comment">// ✅ βλέπει όλα τα «από πάνω»</span>
+  }
+  <span class="hljs-comment">// console.log(year);          // ❌ δεν υπάρχει εδώ</span>
+};
+</code></pre><p>Κανόνας: ο κώδικας βλέπει <strong>προς τα έξω</strong> (στους «γονείς»), ποτέ προς τα μέσα.</p>
+<h3>2. Closure: η function «θυμάται»</h3>
+<p>Μια function θυμάται τις μεταβλητές του σημείου όπου <strong>δημιουργήθηκε</strong>, ακόμα κι αφού αυτό τελειώσει.</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">makeCounter</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">let</span> count = <span class="hljs-number">0</span>;            <span class="hljs-comment">// «ιδιωτική» μεταβλητή</span>
+  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> {
+    count = count + <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">return</span> count;
+  };
+};
+
+<span class="hljs-keyword">const</span> next = <span class="hljs-title function_">makeCounter</span>();
+<span class="hljs-title function_">next</span>(); <span class="hljs-comment">// 1</span>
+<span class="hljs-title function_">next</span>(); <span class="hljs-comment">// 2</span>
+<span class="hljs-title function_">next</span>(); <span class="hljs-comment">// 3</span>
+
+<span class="hljs-keyword">const</span> other = <span class="hljs-title function_">makeCounter</span>(); <span class="hljs-comment">// νέος, ανεξάρτητος μετρητής</span>
+<span class="hljs-title function_">other</span>(); <span class="hljs-comment">// 1</span>
+</code></pre><p>Το <code>count</code> δεν φαίνεται από έξω. Μόνο η function που επιστράφηκε μπορεί να το αλλάξει.</p>
+<h3>3. Πού τα έχεις ήδη χρησιμοποιήσει</h3>
+<ul>
+<li><strong>Κάθε event handler στο React</strong> είναι closure: το <code>onPress={() =&gt; toggle(movie.id)}</code> θυμάται το <code>movie</code> της συγκεκριμένης κάρτας.</li>
+<li>Το <code>ignore</code> στο <code>useEffect</code> (εβδ. 4) δούλευε χάρη σε closure.</li>
+<li>Τα <code>create((set) =&gt; ...)</code> του Zustand.</li>
+</ul>
+<h3>4. Η παγίδα: «παλιές» τιμές (stale closures)</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [count, setCount] = <span class="hljs-title function_">useState</span>(<span class="hljs-number">0</span>);
+
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> id = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(count);        <span class="hljs-comment">// πάντα 0!</span>
+    <span class="hljs-title function_">setCount</span>(count + <span class="hljs-number">1</span>);       <span class="hljs-comment">// πάντα 0 + 1</span>
+  }, <span class="hljs-number">1000</span>);
+  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">clearInterval</span>(id);
+}, []);
+</code></pre><p>Η function του interval δημιουργήθηκε στην πρώτη ζωγραφική, όταν <code>count = 0</code>, και το «θυμάται» για πάντα. Λύση: <code>setCount((c) =&gt; c + 1)</code>. Τώρα καταλαβαίνεις <strong>γιατί</strong> σου έλεγα να χρησιμοποιείς <code>prev</code>.</p>
+<h3>5. Function factories</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">multiplier</span> = (<span class="hljs-params"><span class="hljs-attr">factor</span>: <span class="hljs-built_in">number</span></span>) =&gt; <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">n</span>: <span class="hljs-built_in">number</span></span>) =&gt;</span> n * factor;
+
+<span class="hljs-keyword">const</span> double = <span class="hljs-title function_">multiplier</span>(<span class="hljs-number">2</span>);
+<span class="hljs-keyword">const</span> triple = <span class="hljs-title function_">multiplier</span>(<span class="hljs-number">3</span>);
+<span class="hljs-title function_">double</span>(<span class="hljs-number">5</span>); <span class="hljs-comment">// 10</span>
+<span class="hljs-title function_">triple</span>(<span class="hljs-number">5</span>); <span class="hljs-comment">// 15</span>
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>week11/day01/index.ts</code>:</p>
+<ol>
+<li>Γράψε <code>makeCounter(start = 0)</code> που επιστρέφει <strong>object</strong> με τρεις functions: <code>increment()</code>, <code>decrement()</code>, <code>value()</code>. Φτιάξε δύο μετρητές και δείξε ότι είναι ανεξάρτητοι.</li>
+<li>Γράψε <code>once(fn)</code>: επιστρέφει function που τρέχει το <code>fn</code> <strong>μόνο την πρώτη φορά</strong>. Στις επόμενες κλήσεις επιστρέφει το ίδιο αποτέλεσμα χωρίς να το ξανατρέξει.</li>
+<li>Γράψε <code>memoize(fn)</code> για functions με ένα όρισμα αριθμό: κρατάει τα αποτελέσματα σε object (closure!) και δεν ξαναϋπολογίζει. Δοκίμασέ το με μια «αργή» function που τυπώνει «υπολογίζω…».</li>
+<li>Γράψε <code>createLogger(prefix)</code> που επιστρέφει <code>log(msg)</code>, το οποίο τυπώνει <code>[prefix] msg</code>. Φτιάξε <code>apiLog</code> και <code>uiLog</code>.</li>
+<li>Ξαναδιάβασε το παράδειγμα της παγίδας και γράψε σε σχόλιο, με δικά σου λόγια, γιατί τυπώνει πάντα 0.</li>
+<li><strong>Bonus:</strong> γράψε <code>debounce(fn, ms)</code> με closure και <code>setTimeout</code>. Αυτό χρησιμοποίησες στην αναζήτηση της εβδ. 8!</li>
+</ol>
+<pre><code class="hljs">node week11/day01/index.ts
+</code></pre><h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 11 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week10/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

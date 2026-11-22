@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 5 – Μέρα 5: Επανάληψη React</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week05/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 5 – Μέρα 5: Επανάληψη React</h1>
+<p>Σήμερα δεν μαθαίνεις κάτι καινούργιο. Ελέγχεις ότι τα 3 εβδομάδες React «κάθισαν». Από Δευτέρα πας σε React Native, και ό,τι δεν κατάλαβες εδώ θα σε δυσκολέψει εκεί.</p>
+<h2>Μέρος 1: Ερωτήσεις (15&#39;)</h2>
+<p>Απάντησε <strong>με δικά σου λόγια</strong>, γραπτά, στο <code>week05/day05/answers.md</code>. Αν κολλήσεις σε κάποια, ξαναδιάβασε τη μέρα της.</p>
+<ol>
+<li>Τι είναι ένα component; Γιατί το όνομα ξεκινάει με κεφαλαίο;</li>
+<li>Ποια η διαφορά props και state;</li>
+<li>Γιατί γράφουμε <code>setMovies([...movies, m])</code> και όχι <code>movies.push(m)</code>;</li>
+<li>Τι κάνει το <code>key</code> σε μια λίστα; Γιατί όχι <code>Math.random()</code>;</li>
+<li>Τι σημαίνει «τα δεδομένα κατεβαίνουν, τα events ανεβαίνουν»;</li>
+<li>Πότε τρέχει <code>useEffect(fn, [])</code>, πότε <code>useEffect(fn, [x])</code>;</li>
+<li>Δώσε ένα παράδειγμα όπου <strong>δεν</strong> χρειάζεται <code>useEffect</code>.</li>
+<li>Ποια η διαφορά <code>useState</code> και <code>useRef</code>;</li>
+<li>Τι είναι ένα custom hook; Μοιράζεται το state ανάμεσα σε components;</li>
+<li>Τι λύνει το Context; Πότε <strong>δεν</strong> το χρησιμοποιείς;</li>
+<li>Γιατί <code>count &gt; 0 &amp;&amp; ...</code> και όχι <code>count &amp;&amp; ...</code>;</li>
+<li>Τι κάνει το <code>e.preventDefault()</code> σε μια φόρμα;</li>
+</ol>
+<h2>Μέρος 2: Βρες τα λάθη (15&#39;)</h2>
+<p>Στον κώδικα παρακάτω υπάρχουν <strong>7 λάθη</strong>. Βρες τα και γράψε στο <code>answers.md</code> πώς διορθώνονται.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useState, useEffect } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">movieList</span> = (<span class="hljs-params">{ movies }</span>) =&gt; {
+  <span class="hljs-keyword">const</span> [favorites, setFavorites] = <span class="hljs-title function_">useState</span>([]);
+  <span class="hljs-keyword">const</span> [count, setCount] = <span class="hljs-title function_">useState</span>(<span class="hljs-number">0</span>);
+
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-title function_">setCount</span>(favorites.<span class="hljs-property">length</span>);
+  }, [favorites]);
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">add</span> = (<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt; {
+    favorites.<span class="hljs-title function_">push</span>(id);
+    <span class="hljs-title function_">setFavorites</span>(favorites);
+  };
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
+      {count &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>{count} αγαπημένα<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>}
+      {movies.map((m) =&gt; (
+        <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
+          {m.title}
+          <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{add(m.id)}</span>&gt;</span>❤️<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+      ))}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+  );
+};
+</code></pre><details>
+<summary>Υπόδειξη (άνοιξέ το μόνο αν κολλήσεις)</summary>
+
+<p>Κοίτα: το όνομα του component, τους τύπους των props, τον τύπο του <code>useState([])</code>, ένα <code>useEffect</code> που δεν χρειάζεται, πώς αλλάζει ο πίνακας, το <code>&amp;&amp;</code>, το <code>key</code>, και το <code>onClick</code>.</p>
+</details>
+
+<h2>Μέρος 3: Γράψε από το μηδέν (30&#39;)</h2>
+<p>Χωρίς να κοιτάξεις παλιό κώδικα, στο <code>src/lessons/w05d05/</code>, φτιάξε ένα <strong>Quiz</strong> με 5 ερωτήσεις για ταινίες:</p>
+<ul>
+<li>Μία ερώτηση τη φορά, με 3–4 απαντήσεις σε κουμπιά.</li>
+<li>Όταν διαλέγεις: πράσινο αν είναι σωστή, κόκκινο αν είναι λάθος, και κουμπί «Επόμενη».</li>
+<li>Στο τέλος: «Βρήκες 4/5!» και κουμπί «Ξανά».</li>
+</ul>
+<p>Αν κολλήσεις, κοίτα τον παλιό σου κώδικα. Αυτό είναι κανονική δουλειά, όχι αντιγραφή.</p>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 5 – Επανάληψη&quot;</code>, <code>git push</code>.
+💬 Στείλε μου τις απαντήσεις και τα λάθη που βρήκες για να τα δούμε μαζί.</p>
+</main>
+<footer class="bottom"><a href="../../week05/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

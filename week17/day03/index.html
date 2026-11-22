@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 17 – Μέρα 3: Realtime ⚡</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week17/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 17 – Μέρα 3: Realtime ⚡</h1>
+<p>Γράφει κάποιος κριτική από άλλο κινητό και εμφανίζεται <strong>αμέσως</strong> στο δικό σου, χωρίς ανανέωση. Το Supabase Realtime στέλνει αλλαγές της βάσης σε όσους «ακούνε».</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Ενεργοποίηση για έναν πίνακα</h3>
+<p>Στο Supabase: <strong>Database → Publications → supabase_realtime</strong> και ενεργοποίησε τον πίνακα <code>reviews</code>. (Ή στο SQL Editor: <code>alter publication supabase_realtime add table reviews;</code>)</p>
+<p>Η RLS ισχύει και στο realtime: ο χρήστης λαμβάνει μόνο αλλαγές σε γραμμές που επιτρέπεται να δει.</p>
+<h3>2. «Άκου» για αλλαγές</h3>
+<pre><code class="hljs language-ts"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> channel = supabase
+    .<span class="hljs-title function_">channel</span>(<span class="hljs-string">`reviews-<span class="hljs-subst">${movieId}</span>`</span>)
+    .<span class="hljs-title function_">on</span>(
+      <span class="hljs-string">&quot;postgres_changes&quot;</span>,
+      { <span class="hljs-attr">event</span>: <span class="hljs-string">&quot;*&quot;</span>, <span class="hljs-attr">schema</span>: <span class="hljs-string">&quot;public&quot;</span>, <span class="hljs-attr">table</span>: <span class="hljs-string">&quot;reviews&quot;</span>, <span class="hljs-attr">filter</span>: <span class="hljs-string">`movie_id=eq.<span class="hljs-subst">${movieId}</span>`</span> },
+      <span class="hljs-function">(<span class="hljs-params">payload</span>) =&gt;</span> {
+        <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(payload.<span class="hljs-property">eventType</span>, payload.<span class="hljs-property">new</span>, payload.<span class="hljs-property">old</span>);
+        <span class="hljs-comment">// &quot;INSERT&quot; | &quot;UPDATE&quot; | &quot;DELETE&quot;</span>
+      }
+    )
+    .<span class="hljs-title function_">subscribe</span>();
+
+  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> {
+    supabase.<span class="hljs-title function_">removeChannel</span>(channel); <span class="hljs-comment">// ΠΑΝΤΑ cleanup!</span>
+  };
+}, [movieId]);
+</code></pre><ul>
+<li><code>event</code>: <code>&quot;INSERT&quot;</code>, <code>&quot;UPDATE&quot;</code>, <code>&quot;DELETE&quot;</code> ή <code>&quot;*&quot;</code> για όλα.</li>
+<li><code>filter</code>: μόνο για αυτή την ταινία.</li>
+<li>Χωρίς cleanup, κάθε φορά που ανοίγεις την οθόνη ανοίγει νέα σύνδεση και τα μηνύματα διπλασιάζονται.</li>
+</ul>
+<h3>3. Μαζί με το TanStack Query: ο απλός τρόπος</h3>
+<p>Δεν χρειάζεται να «χειρουργείς» τα δεδομένα με το χέρι. Λες απλώς «άλλαξαν, ξαναφέρ&#39; τα»:</p>
+<pre><code class="hljs language-ts">(payload) =&gt; {
+  queryClient.<span class="hljs-title function_">invalidateQueries</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;reviews&quot;</span>, movieId] });
+}
+</code></pre><p>Ο πιο γρήγορος τρόπος (χωρίς νέα κλήση), για INSERT:</p>
+<pre><code class="hljs language-ts">queryClient.<span class="hljs-property">setQueryData</span>&lt;<span class="hljs-title class_">Review</span>[]&gt;([<span class="hljs-string">&quot;reviews&quot;</span>, movieId], <span class="hljs-function">(<span class="hljs-params">old = []</span>) =&gt;</span> [payload.<span class="hljs-property">new</span> <span class="hljs-keyword">as</span> <span class="hljs-title class_">Review</span>, ...old]);
+</code></pre><p>⚠️ Το <code>payload.new</code> έχει <strong>μόνο</strong> τις στήλες του πίνακα, όχι το join με το <code>profiles</code>. Γι&#39; αυτό το <code>invalidateQueries</code> είναι συχνά η καλύτερη επιλογή.</p>
+<h3>4. Presence: «ποιος είναι εδώ;»</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> channel = supabase.<span class="hljs-title function_">channel</span>(<span class="hljs-string">`movie-<span class="hljs-subst">${movieId}</span>`</span>, { <span class="hljs-attr">config</span>: { <span class="hljs-attr">presence</span>: { <span class="hljs-attr">key</span>: userId } } });
+
+channel
+  .<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;presence&quot;</span>, { <span class="hljs-attr">event</span>: <span class="hljs-string">&quot;sync&quot;</span> }, <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">const</span> state = channel.<span class="hljs-title function_">presenceState</span>();
+    <span class="hljs-title function_">setViewers</span>(<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">keys</span>(state).<span class="hljs-property">length</span>);
+  })
+  .<span class="hljs-title function_">subscribe</span>(<span class="hljs-title function_">async</span> (status) =&gt; {
+    <span class="hljs-keyword">if</span> (status === <span class="hljs-string">&quot;SUBSCRIBED&quot;</span>) <span class="hljs-keyword">await</span> channel.<span class="hljs-title function_">track</span>({ <span class="hljs-attr">online_at</span>: <span class="hljs-keyword">new</span> <span class="hljs-title class_">Date</span>().<span class="hljs-title function_">toISOString</span>() });
+  });
+</code></pre><p>«👀 3 άτομα βλέπουν αυτή την ταινία τώρα».</p>
+<h3>5. Broadcast: μηνύματα χωρίς βάση</h3>
+<p>Για πράγματα που δεν χρειάζεται να σωθούν (π.χ. «ο Νίκος γράφει…»):</p>
+<pre><code class="hljs language-ts">channel.<span class="hljs-title function_">send</span>({ <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;broadcast&quot;</span>, <span class="hljs-attr">event</span>: <span class="hljs-string">&quot;typing&quot;</span>, <span class="hljs-attr">payload</span>: { <span class="hljs-attr">user</span>: <span class="hljs-string">&quot;Nick&quot;</span> } });
+channel.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;broadcast&quot;</span>, { <span class="hljs-attr">event</span>: <span class="hljs-string">&quot;typing&quot;</span> }, <span class="hljs-function">(<span class="hljs-params">{ payload }</span>) =&gt;</span> { ... });
+</code></pre><h3>6. Σύνδεση και μπαταρία</h3>
+<p>Κάθε κανάλι κρατάει ανοιχτή σύνδεση. Άνοιγε κανάλια μόνο στις οθόνες που τα χρειάζονται, και κλείνε τα όταν φεύγεις.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Ενεργοποίησε το realtime στον πίνακα <code>reviews</code>.</li>
+<li>Στις λεπτομέρειες ταινίας, άκου για αλλαγές στις κριτικές της ταινίας και κάνε <code>invalidateQueries</code>.</li>
+<li>Δοκιμή με <strong>δύο κινητά</strong> (ή κινητό + web: <code>w</code> στο terminal του Expo ανοίγει την app στον browser), με δύο λογαριασμούς: γράψε κριτική από το ένα και δες την να εμφανίζεται στο άλλο.</li>
+<li>Οι νέες κριτικές μπαίνουν με animation (<code>FadeInDown</code>).</li>
+<li>Presence: «👀 Χ άτομα βλέπουν τώρα» στην κορυφή των κριτικών.</li>
+<li>Έλεγξε το cleanup: μπες/βγες 5 φορές από μια ταινία και βεβαιώσου ότι δεν βλέπεις διπλά μηνύματα στο console.</li>
+<li><strong>Bonus:</strong> broadcast «✍️ κάποιος γράφει κριτική…» όσο κάποιος γράφει στη φόρμα (με debounce).</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 17 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week17/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

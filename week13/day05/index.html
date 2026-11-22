@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 13 – Μέρα 5: React 19: useOptimistic, useActionState, use</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week13/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 13 – Μέρα 5: React 19: <code>useOptimistic</code>, <code>useActionState</code>, <code>use</code></h1>
+<p>Το React 19 έφερε νέα hooks για πράγματα που μέχρι τώρα έκανες με πολύ κώδικα: «αισιόδοξες» ενημερώσεις, κατάσταση φόρμας, ανάγνωση Promise και context. Το React Native στις νεότερες εκδόσεις του Expo τρέχει React 19, οπότε τα έχεις διαθέσιμα.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>useOptimistic</code>: δείξε το αποτέλεσμα πριν απαντήσει ο server</h3>
+<p>Πατάς ❤️ και η καρδιά γεμίζει <strong>αμέσως</strong>. Αν ο server αποτύχει, επιστρέφει πίσω.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useOptimistic, startTransition } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">FavoriteButton</span>(<span class="hljs-params">{ isFav, onToggle }: { isFav: <span class="hljs-built_in">boolean</span>; onToggle: () =&gt; <span class="hljs-built_in">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt; }</span>) {
+  <span class="hljs-keyword">const</span> [optimisticFav, setOptimisticFav] = <span class="hljs-title function_">useOptimistic</span>(isFav);
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">press</span> = (<span class="hljs-params"></span>) =&gt; {
+    <span class="hljs-title function_">startTransition</span>(<span class="hljs-title function_">async</span> () =&gt; {
+      <span class="hljs-title function_">setOptimisticFav</span>(!optimisticFav); <span class="hljs-comment">// αμέσως στην οθόνη</span>
+      <span class="hljs-keyword">await</span> <span class="hljs-title function_">onToggle</span>();                 <span class="hljs-comment">// στον server</span>
+    });
+  };
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{press}</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Ionicons</span> <span class="hljs-attr">name</span>=<span class="hljs-string">{optimisticFav</span> ? &quot;<span class="hljs-attr">heart</span>&quot; <span class="hljs-attr">:</span> &quot;<span class="hljs-attr">heart-outline</span>&quot;} <span class="hljs-attr">size</span>=<span class="hljs-string">{28}</span> <span class="hljs-attr">color</span>=<span class="hljs-string">&quot;red&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>
+  );
+}
+</code></pre><ul>
+<li>Όσο τρέχει το «transition», φαίνεται η αισιόδοξη τιμή.</li>
+<li>Όταν τελειώσει, επιστρέφει στην πραγματική (<code>isFav</code>), που θα έχει ενημερωθεί αν πέτυχε.</li>
+</ul>
+<h3>2. <code>useTransition</code>: «αυτή η αλλαγή δεν είναι επείγουσα»</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [isPending, startTransition] = <span class="hljs-title function_">useTransition</span>();
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">onChangeText</span> = (<span class="hljs-params"><span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span></span>) =&gt; {
+  <span class="hljs-title function_">setQuery</span>(text);                              <span class="hljs-comment">// επείγον: το input απαντάει αμέσως</span>
+  <span class="hljs-title function_">startTransition</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">setFilterText</span>(text));  <span class="hljs-comment">// μπορεί να περιμένει: το βαρύ φίλτρο</span>
+};
+</code></pre><p>Το <code>isPending</code> είναι <code>true</code> όσο τρέχει η μη επείγουσα αλλαγή.</p>
+<h3>3. <code>useActionState</code>: κατάσταση μιας «ενέργειας»</h3>
+<p>Για φόρμες και κουμπιά που καλούν server: κρατάει το αποτέλεσμα, το σφάλμα και το «περίμενε» μαζί.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useActionState } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">State</span> = { <span class="hljs-attr">error</span>: <span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span>; <span class="hljs-attr">ok</span>: <span class="hljs-built_in">boolean</span> };
+
+<span class="hljs-keyword">const</span> [state, submit, isPending] = useActionState&lt;<span class="hljs-title class_">State</span>, { <span class="hljs-attr">email</span>: <span class="hljs-built_in">string</span> }&gt;(
+  <span class="hljs-title function_">async</span> (_prev, { email }) =&gt; {
+    <span class="hljs-keyword">const</span> { error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">resetPasswordForEmail</span>(email);
+    <span class="hljs-keyword">return</span> error ? { <span class="hljs-attr">error</span>: error.<span class="hljs-property">message</span>, <span class="hljs-attr">ok</span>: <span class="hljs-literal">false</span> } : { <span class="hljs-attr">error</span>: <span class="hljs-literal">null</span>, <span class="hljs-attr">ok</span>: <span class="hljs-literal">true</span> };
+  },
+  { <span class="hljs-attr">error</span>: <span class="hljs-literal">null</span>, <span class="hljs-attr">ok</span>: <span class="hljs-literal">false</span> }
+);
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">AppButton</span>
+  <span class="hljs-attr">title</span>=<span class="hljs-string">{isPending</span> ? &quot;<span class="hljs-attr">Αποστολή</span>…&quot; <span class="hljs-attr">:</span> &quot;<span class="hljs-attr">Στείλε</span> <span class="hljs-attr">link</span>&quot;}
+  <span class="hljs-attr">disabled</span>=<span class="hljs-string">{isPending}</span>
+  <span class="hljs-attr">onPress</span>=<span class="hljs-string">{()</span> =&gt;</span> startTransition(() =&gt; submit({ email }))}
+/&gt;</span>
+{state.<span class="hljs-property">error</span> &amp;&amp; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">color:</span> &quot;<span class="hljs-attr">red</span>&quot; }}&gt;</span>{state.error}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>}
+{state.<span class="hljs-property">ok</span> &amp;&amp; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Έλεγξε το email σου ✉️<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>}
+</code></pre><p>Στον browser (React DOM) δένεται κατευθείαν σε <code>&lt;form action={submit}&gt;</code>. Στο React Native, που δεν έχει <code>&lt;form&gt;</code>, το καλείς μέσα σε <code>startTransition</code>.</p>
+<h3>4. <code>use</code>: διάβασε ένα Promise ή context</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { use } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">const</span> theme = <span class="hljs-title function_">use</span>(<span class="hljs-title class_">ThemeContext</span>); <span class="hljs-comment">// σαν useContext, αλλά επιτρέπεται και μέσα σε if!</span>
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">MovieTitle</span>(<span class="hljs-params">{ moviePromise }: { moviePromise: <span class="hljs-built_in">Promise</span>&lt;Movie&gt; }</span>) {
+  <span class="hljs-keyword">const</span> movie = <span class="hljs-title function_">use</span>(moviePromise); <span class="hljs-comment">// «περιμένει» με Suspense</span>
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{movie.title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>;
+}
+</code></pre><p>⚠️ Το Promise <strong>δεν</strong> πρέπει να φτιάχνεται μέσα στο ίδιο component (θα ξαναφτιαχνόταν σε κάθε render). Έρχεται από πάνω, ή από cache. Για δεδομένα από API, το TanStack Query παραμένει η καλύτερη επιλογή.</p>
+<h3>5. Τι να κρατήσεις</h3>
+<table>
+<thead>
+<tr>
+<th>Ανάγκη</th>
+<th>Εργαλείο</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Δεδομένα από API</td>
+<td>TanStack Query</td>
+</tr>
+<tr>
+<td>Άμεση απόκριση σε ❤️, «μου αρέσει», σχόλιο</td>
+<td><code>useOptimistic</code> (ή optimistic update του TanStack Query)</td>
+</tr>
+<tr>
+<td>Βαρύ φίλτρο ενώ γράφεις</td>
+<td><code>useTransition</code> / <code>useDeferredValue</code></td>
+</tr>
+<tr>
+<td>Κουμπί/φόρμα με pending + error</td>
+<td><code>useActionState</code></td>
+</tr>
+</tbody></table>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Ξαναγράψε την καρδιά των αγαπημένων με <code>useOptimistic</code>. Δοκίμασε να βάλεις ψεύτικη καθυστέρηση 2 δευτερολέπτων στο <code>onToggle</code>: η καρδιά πρέπει να αλλάζει αμέσως.</li>
+<li>Κάνε το <code>onToggle</code> να αποτυγχάνει τυχαία (<code>if (Math.random() &lt; 0.5) throw ...</code>) και δες την καρδιά να επιστρέφει. Πρόσθεσε ένα <code>Alert</code> στην αποτυχία.</li>
+<li>Στην αναζήτηση με 500+ στοιχεία, χρησιμοποίησε <code>useTransition</code> (ή <code>useDeferredValue(query)</code>) για το φίλτρο, και δείξε ένα μικρό spinner όσο <code>isPending</code>.</li>
+<li>Φτιάξε οθόνη «Ξέχασα τον κωδικό» με <code>useActionState</code> και <code>supabase.auth.resetPasswordForEmail</code>.</li>
+<li>Αντικατέστησε ένα <code>useContext(ThemeContext)</code> με <code>use(ThemeContext)</code>.</li>
+<li><strong>Bonus:</strong> σύγκρινε το <code>useOptimistic</code> με το optimistic update του TanStack Query (<code>onMutate</code>). Γράψε σε σχόλιο πότε θα διάλεγες το καθένα.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 13 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week13/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

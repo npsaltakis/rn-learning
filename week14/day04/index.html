@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 14 – Μέρα 4: Πληκτρολόγιο και UX σε φόρμες</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week14/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week14/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 14 – Μέρα 4: Πληκτρολόγιο και UX σε φόρμες</h1>
+<p>Οι φόρμες στο κινητό είναι το σημείο όπου οι περισσότερες apps φαίνονται «ερασιτεχνικές»: πληκτρολόγιο που κρύβει το κουμπί, Enter που δεν κάνει τίποτα, λάθος είδος πληκτρολογίου. Σήμερα τα φτιάχνεις όλα.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Το σωστό πληκτρολόγιο και οι σωστές ρυθμίσεις</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">TextInput</span>
+  keyboardType=<span class="hljs-string">&quot;email-address&quot;</span>
+  autoCapitalize=<span class="hljs-string">&quot;none&quot;</span>
+  autoCorrect={<span class="hljs-literal">false</span>}
+  autoComplete=<span class="hljs-string">&quot;email&quot;</span>          <span class="hljs-comment">// συμπλήρωση από το κινητό</span>
+  textContentType=<span class="hljs-string">&quot;emailAddress&quot;</span> <span class="hljs-comment">// iOS: προτάσεις email/κωδικών</span>
+  returnKeyType=<span class="hljs-string">&quot;next&quot;</span>
+/&gt;
+</code></pre><table>
+<thead>
+<tr>
+<th>Πεδίο</th>
+<th>Ρυθμίσεις</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Email</td>
+<td><code>keyboardType=&quot;email-address&quot;</code>, <code>autoCapitalize=&quot;none&quot;</code>, <code>autoComplete=&quot;email&quot;</code></td>
+</tr>
+<tr>
+<td>Κωδικός</td>
+<td><code>secureTextEntry</code>, <code>autoComplete=&quot;password&quot;</code> (ή <code>&quot;new-password&quot;</code> στην εγγραφή)</td>
+</tr>
+<tr>
+<td>Τηλέφωνο</td>
+<td><code>keyboardType=&quot;phone-pad&quot;</code>, <code>autoComplete=&quot;tel&quot;</code></td>
+</tr>
+<tr>
+<td>Αριθμός</td>
+<td><code>keyboardType=&quot;number-pad&quot;</code> ή <code>&quot;decimal-pad&quot;</code></td>
+</tr>
+<tr>
+<td>Αναζήτηση</td>
+<td><code>returnKeyType=&quot;search&quot;</code>, <code>clearButtonMode=&quot;while-editing&quot;</code> (iOS)</td>
+</tr>
+</tbody></table>
+<h3>2. «Επόμενο» πεδίο με το Enter</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> passwordRef = useRef&lt;<span class="hljs-title class_">TextInput</span>&gt;(<span class="hljs-literal">null</span>);
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">TextInput</span> <span class="hljs-attr">returnKeyType</span>=<span class="hljs-string">&quot;next&quot;</span> <span class="hljs-attr">onSubmitEditing</span>=<span class="hljs-string">{()</span> =&gt;</span> passwordRef.current?.focus()} submitBehavior=&quot;submit&quot; /&gt;</span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">TextInput</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">{passwordRef}</span> <span class="hljs-attr">returnKeyType</span>=<span class="hljs-string">&quot;done&quot;</span> <span class="hljs-attr">onSubmitEditing</span>=<span class="hljs-string">{handleSubmit(onSubmit)}</span> /&gt;</span></span>
+</code></pre><p>Το <code>submitBehavior=&quot;submit&quot;</code> κρατάει το πληκτρολόγιο ανοιχτό όταν πηγαίνεις στο επόμενο πεδίο.</p>
+<h3>3. Να μην κρύβει το πληκτρολόγιο τα πεδία</h3>
+<p>Το <code>KeyboardAvoidingView</code> (εβδ. 6) δουλεύει, αλλά συχνά «κολλάει». Η βιβλιοθήκη που χρησιμοποιούν οι περισσότεροι σήμερα:</p>
+<pre><code class="hljs">npx expo install react-native-keyboard-controller
+</code></pre><p>⚠️ Δεν δουλεύει στο Expo Go: χρειάζεται development build (εβδ. 19). Μέχρι τότε, χρησιμοποίησε:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">KeyboardAvoidingView</span> behavior={<span class="hljs-title class_">Platform</span>.<span class="hljs-property">OS</span> === <span class="hljs-string">&quot;ios&quot;</span> ? <span class="hljs-string">&quot;padding&quot;</span> : <span class="hljs-string">&quot;height&quot;</span>} style={{ <span class="hljs-attr">flex</span>: <span class="hljs-number">1</span> }}&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ScrollView</span> <span class="hljs-attr">keyboardShouldPersistTaps</span>=<span class="hljs-string">&quot;handled&quot;</span> <span class="hljs-attr">contentContainerStyle</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">padding:</span> <span class="hljs-attr">16</span>, <span class="hljs-attr">gap:</span> <span class="hljs-attr">12</span> }}&gt;</span>
+    ...πεδία...
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ScrollView</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">KeyboardAvoidingView</span>&gt;
+</code></pre><p>Το <code>keyboardShouldPersistTaps=&quot;handled&quot;</code> κάνει τα κουμπιά να πατιούνται με την <strong>πρώτη</strong> αφή, ενώ το πληκτρολόγιο είναι ανοιχτό.</p>
+<h3>4. Κλείσιμο πληκτρολογίου</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Keyboard</span>, <span class="hljs-title class_">TouchableWithoutFeedback</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">TouchableWithoutFeedback</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{Keyboard.dismiss}</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span> }}&gt;</span>...<span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">TouchableWithoutFeedback</span>&gt;</span></span>
+</code></pre><p>Σε <code>ScrollView</code>/<code>FlatList</code>: <code>keyboardDismissMode=&quot;on-drag&quot;</code> (κλείνει όταν κάνεις scroll).</p>
+<h3>5. Μικρές λεπτομέρειες που κάνουν τη διαφορά</h3>
+<ul>
+<li><strong>Label</strong> πάνω από κάθε πεδίο (όχι μόνο placeholder, που εξαφανίζεται όταν γράφεις).</li>
+<li>Μήνυμα λάθους <strong>κάτω</strong> από το πεδίο, όταν φύγει ο χρήστης από αυτό (<code>onBlur</code>), όχι σε κάθε πλήκτρο. Με React Hook Form: <code>mode: &quot;onTouched&quot;</code>.</li>
+<li>Το κουμπί δείχνει «Περίμενε…» και είναι <code>disabled</code> όσο στέλνει.</li>
+<li>👁️ Κουμπί εμφάνισης/απόκρυψης κωδικού.</li>
+<li>Μεγάλη περιοχή αφής: <code>hitSlop={8}</code> σε μικρά κουμπιά, ύψος πεδίων τουλάχιστον 44–48.</li>
+<li>Όταν ανοίγει η οθόνη, <code>autoFocus</code> στο πρώτο πεδίο (όχι πάντα, μόνο όταν η οθόνη υπάρχει <strong>για</strong> να γράψεις).</li>
+</ul>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>, πάρε την οθόνη σύνδεσης/εγγραφής και κάν&#39; τη «επαγγελματική»:</p>
+<ol>
+<li>Σωστά <code>keyboardType</code>, <code>autoComplete</code>, <code>textContentType</code>, <code>autoCapitalize</code> σε όλα τα πεδία.</li>
+<li>Enter στο email → πάει στον κωδικό. Enter στον κωδικό → submit.</li>
+<li><code>KeyboardAvoidingView</code> + <code>ScrollView</code> με <code>keyboardShouldPersistTaps=&quot;handled&quot;</code>. Δοκίμασε σε μικρή οθόνη ή σε οριζόντιο προσανατολισμό ότι φαίνεται το κουμπί.</li>
+<li>Πάτημα έξω από τα πεδία κλείνει το πληκτρολόγιο.</li>
+<li>👁️ για εμφάνιση του κωδικού.</li>
+<li>Λάθη με <code>mode: &quot;onTouched&quot;</code> του React Hook Form.</li>
+<li>Φτιάξε ένα ξαναχρησιμοποιήσιμο <code>FormField</code> (label + input + error + θέμα) και χρησιμοποίησέ το παντού.</li>
+<li><strong>Bonus:</strong> στην αναζήτηση, <code>returnKeyType=&quot;search&quot;</code> και <code>keyboardDismissMode=&quot;on-drag&quot;</code> στη λίστα αποτελεσμάτων.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 14 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week14/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week14/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

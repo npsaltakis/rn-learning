@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 17 – Μέρα 4: SQL functions (RPC) και triggers ⚙️</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week17/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 17 – Μέρα 4: SQL functions (RPC) και triggers ⚙️</h1>
+<p>Κάποια πράγματα γίνονται καλύτερα <strong>μέσα στη βάση</strong>: υπολογισμοί σε χιλιάδες γραμμές, ενέργειες που πρέπει να γίνονται <strong>πάντα</strong> (όποια app κι αν αλλάξει τα δεδομένα), λογική που δεν θες να εμπιστευτείς στο κινητό.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. SQL function: υπολογισμός στον server</h3>
+<p>Μέσος όρος και πλήθος κριτικών για μια ταινία:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create</span> <span class="hljs-keyword">or</span> replace <span class="hljs-keyword">function</span> movie_rating(p_movie_id <span class="hljs-type">bigint</span>)
+<span class="hljs-keyword">returns</span> <span class="hljs-keyword">table</span> (avg_rating <span class="hljs-type">numeric</span>, review_count <span class="hljs-type">bigint</span>)
+<span class="hljs-keyword">language</span> <span class="hljs-keyword">sql</span>
+stable
+<span class="hljs-keyword">as</span> $$
+  <span class="hljs-keyword">select</span> round(<span class="hljs-built_in">avg</span>(rating)::<span class="hljs-type">numeric</span>, <span class="hljs-number">1</span>), <span class="hljs-built_in">count</span>(<span class="hljs-operator">*</span>)
+  <span class="hljs-keyword">from</span> reviews
+  <span class="hljs-keyword">where</span> movie_id <span class="hljs-operator">=</span> p_movie_id;
+$$;
+</code></pre><p>Από την app, με <strong>RPC</strong> (remote procedure call):</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">rpc</span>(<span class="hljs-string">&quot;movie_rating&quot;</span>, { <span class="hljs-attr">p_movie_id</span>: movieId });
+<span class="hljs-comment">// data: [{ avg_rating: 4.2, review_count: 17 }]</span>
+</code></pre><p>Αντί να φέρεις 1.000 κριτικές για να βγάλεις μέσο όρο στο κινητό, φέρνεις <strong>έναν αριθμό</strong>.</p>
+<h3>2. Top ταινίες της κοινότητας</h3>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create</span> <span class="hljs-keyword">or</span> replace <span class="hljs-keyword">function</span> top_movies(p_limit <span class="hljs-type">int</span> <span class="hljs-keyword">default</span> <span class="hljs-number">10</span>)
+<span class="hljs-keyword">returns</span> <span class="hljs-keyword">table</span> (movie_id <span class="hljs-type">bigint</span>, avg_rating <span class="hljs-type">numeric</span>, review_count <span class="hljs-type">bigint</span>)
+<span class="hljs-keyword">language</span> <span class="hljs-keyword">sql</span> stable
+<span class="hljs-keyword">as</span> $$
+  <span class="hljs-keyword">select</span> movie_id, round(<span class="hljs-built_in">avg</span>(rating)::<span class="hljs-type">numeric</span>, <span class="hljs-number">1</span>), <span class="hljs-built_in">count</span>(<span class="hljs-operator">*</span>)
+  <span class="hljs-keyword">from</span> reviews
+  <span class="hljs-keyword">group</span> <span class="hljs-keyword">by</span> movie_id
+  <span class="hljs-keyword">having</span> <span class="hljs-built_in">count</span>(<span class="hljs-operator">*</span>) <span class="hljs-operator">&gt;=</span> <span class="hljs-number">2</span>
+  <span class="hljs-keyword">order</span> <span class="hljs-keyword">by</span> <span class="hljs-built_in">avg</span>(rating) <span class="hljs-keyword">desc</span>, <span class="hljs-built_in">count</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">desc</span>
+  limit p_limit;
+$$;
+</code></pre><h3>3. Triggers: «κάθε φορά που συμβαίνει Χ, κάνε Υ»</h3>
+<p>Το κλασικό: <strong>αυτόματο profile</strong> σε κάθε νέα εγγραφή (αντί να το φτιάχνει η app):</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create</span> <span class="hljs-keyword">or</span> replace <span class="hljs-keyword">function</span> handle_new_user()
+<span class="hljs-keyword">returns</span> <span class="hljs-keyword">trigger</span>
+<span class="hljs-keyword">language</span> plpgsql
+security definer <span class="hljs-keyword">set</span> search_path <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;&#x27;</span>
+<span class="hljs-keyword">as</span> $$
+<span class="hljs-keyword">begin</span>
+  <span class="hljs-keyword">insert into</span> public.profiles (id, username)
+  <span class="hljs-keyword">values</span> (new.id, split_part(new.email, <span class="hljs-string">&#x27;@&#x27;</span>, <span class="hljs-number">1</span>));
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span>;
+<span class="hljs-keyword">end</span>;
+$$;
+
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">trigger</span> on_auth_user_created
+  after <span class="hljs-keyword">insert</span> <span class="hljs-keyword">on</span> auth.users
+  <span class="hljs-keyword">for</span> <span class="hljs-keyword">each</span> <span class="hljs-type">row</span> <span class="hljs-keyword">execute</span> <span class="hljs-keyword">function</span> handle_new_user();
+</code></pre><ul>
+<li><code>new</code>: η γραμμή που μόλις μπήκε.</li>
+<li><code>security definer</code>: τρέχει με δικαιώματα του δημιουργού της function (χρειάζεται για να γράψει στο <code>profiles</code>).</li>
+<li>Τώρα το profile υπάρχει <strong>πάντα</strong>, ακόμα κι αν η app κρασάρει τη στιγμή της εγγραφής.</li>
+</ul>
+<h3>4. Trigger για <code>updated_at</code></h3>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">alter table</span> reviews <span class="hljs-keyword">add</span> <span class="hljs-keyword">column</span> updated_at timestamptz <span class="hljs-keyword">default</span> now();
+
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">or</span> replace <span class="hljs-keyword">function</span> set_updated_at()
+<span class="hljs-keyword">returns</span> <span class="hljs-keyword">trigger</span> <span class="hljs-keyword">language</span> plpgsql <span class="hljs-keyword">as</span> $$
+<span class="hljs-keyword">begin</span>
+  new.updated_at <span class="hljs-operator">=</span> now();
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span>;
+<span class="hljs-keyword">end</span>;
+$$;
+
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">trigger</span> reviews_updated_at
+  before <span class="hljs-keyword">update</span> <span class="hljs-keyword">on</span> reviews
+  <span class="hljs-keyword">for</span> <span class="hljs-keyword">each</span> <span class="hljs-type">row</span> <span class="hljs-keyword">execute</span> <span class="hljs-keyword">function</span> set_updated_at();
+</code></pre><h3>5. Views</h3>
+<p>Μια «αποθηκευμένη ερώτηση» που τη διαβάζεις σαν πίνακα:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create</span> <span class="hljs-keyword">view</span> movie_stats <span class="hljs-keyword">with</span> (security_invoker <span class="hljs-operator">=</span> <span class="hljs-keyword">on</span>) <span class="hljs-keyword">as</span>
+  <span class="hljs-keyword">select</span> movie_id, round(<span class="hljs-built_in">avg</span>(rating)::<span class="hljs-type">numeric</span>, <span class="hljs-number">1</span>) <span class="hljs-keyword">as</span> avg_rating, <span class="hljs-built_in">count</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">as</span> review_count
+  <span class="hljs-keyword">from</span> reviews <span class="hljs-keyword">group</span> <span class="hljs-keyword">by</span> movie_id;
+</code></pre><pre><code class="hljs language-ts">supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;movie_stats&quot;</span>).<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;*&quot;</span>).<span class="hljs-title function_">eq</span>(<span class="hljs-string">&quot;movie_id&quot;</span>, id).<span class="hljs-title function_">maybeSingle</span>();
+</code></pre><p>Το <code>security_invoker = on</code> κάνει τη view να σέβεται την RLS του χρήστη που τη διαβάζει.</p>
+<h3>6. Πού γράφεις SQL</h3>
+<p>Για μάθηση: SQL Editor του Supabase. Για σοβαρά projects: <strong>migrations</strong> (αρχεία SQL στο repo, με <code>supabase migration new</code> στο Supabase CLI), ώστε η βάση να έχει ιστορικό όπως ο κώδικας.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Φτιάξε τη <code>movie_rating</code> και δείξε στις λεπτομέρειες «★ 4.2 (17 κριτικές) από την κοινότητα», δίπλα στη βαθμολογία του TMDB.</li>
+<li>Φτιάξε τη <code>top_movies</code> και ένα νέο section στην αρχική: «🏆 Αγαπημένες της κοινότητας» (φέρνεις τα ids από τη βάση και τις λεπτομέρειες από το TMDB).</li>
+<li>Φτιάξε τον trigger <code>handle_new_user</code> και <strong>σβήσε</strong> τον κώδικα της app που έφτιαχνε profile στην εγγραφή. Κάνε έναν νέο λογαριασμό και έλεγξε ότι το profile δημιουργήθηκε.</li>
+<li>Πρόσθεσε <code>updated_at</code> με trigger, και δείξε «(επεξεργασμένη)» στις κριτικές που άλλαξαν.</li>
+<li>Ξαναβγάλε τους τύπους: το <code>supabase.rpc(&quot;movie_rating&quot;, ...)</code> πρέπει να έχει πλέον τύπους.</li>
+<li><strong>Bonus:</strong> βάλε τα SQL της εβδομάδας σε ένα αρχείο <code>projects/movies-app/supabase/schema.sql</code> στο repo, για να μπορείς να ξαναστήσεις τη βάση από την αρχή.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 17 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week17/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 19 – Μέρα 2: Push notifications 📲</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week19/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week19/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 19 – Μέρα 2: Push notifications 📲</h1>
+<p>Στην εβδ. 9 έκανες <strong>τοπικές</strong> ειδοποιήσεις. Τώρα, με development build, κάνεις <strong>push</strong>: ο server στέλνει ειδοποίηση σε έναν χρήστη, π.χ. «Ο Γιώργος απάντησε στην κριτική σου».</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Πώς δουλεύει</h3>
+<pre><code class="hljs">[ app ] ──1. «δώσε μου token»──► [ Expo Push Service ] ◄──► [ Apple APNs / Google FCM ]
+   │                                       ▲
+   └──2. σώζει το token στη βάση           │
+                                           │
+[ δικός σου server / Edge Function ] ──3. «στείλε στο token Χ»
+</code></pre><ol>
+<li>Η app ζητάει άδεια και παίρνει ένα <strong>Expo push token</strong> (<code>ExponentPushToken[xxxx]</code>).</li>
+<li>Το σώζει στη βάση σου, μαζί με το id του χρήστη.</li>
+<li>Όταν θες να ειδοποιήσεις τον χρήστη, ο server στέλνει μήνυμα στο Expo Push Service με αυτό το token. Το Expo το προωθεί στην Apple ή στη Google.</li>
+</ol>
+<h3>2. Ρυθμίσεις (μία φορά)</h3>
+<ul>
+<li><strong>Android:</strong> χρειάζεται project στο <strong>Firebase</strong> και το αρχείο <code>google-services.json</code>, και ανέβασμα των στοιχείων FCM στο EAS. Ο οδηγός του Expo («Push notifications → FCM credentials») τα εξηγεί βήμα βήμα.</li>
+<li><strong>iOS:</strong> λογαριασμός Apple Developer. Το EAS φτιάχνει μόνο του το κλειδί APNs στο πρώτο build.</li>
+<li>Στο <code>app.json</code>, το plugin <code>expo-notifications</code>.</li>
+<li>Νέο development build μετά από αυτές τις αλλαγές.</li>
+</ul>
+<h3>3. Το token στην app</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">Notifications</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-notifications&quot;</span>;
+<span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">Device</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-device&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">Constants</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-constants&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">registerForPush</span>(<span class="hljs-params"></span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span>&gt; {
+  <span class="hljs-keyword">if</span> (!<span class="hljs-title class_">Device</span>.<span class="hljs-property">isDevice</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>; <span class="hljs-comment">// όχι σε emulator</span>
+
+  <span class="hljs-keyword">const</span> { status } = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">requestPermissionsAsync</span>();
+  <span class="hljs-keyword">if</span> (status !== <span class="hljs-string">&quot;granted&quot;</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+
+  <span class="hljs-keyword">const</span> projectId = <span class="hljs-title class_">Constants</span>.<span class="hljs-property">expoConfig</span>?.<span class="hljs-property">extra</span>?.<span class="hljs-property">eas</span>?.<span class="hljs-property">projectId</span>;
+  <span class="hljs-keyword">const</span> { <span class="hljs-attr">data</span>: token } = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">getExpoPushTokenAsync</span>({ projectId });
+  <span class="hljs-keyword">return</span> token;
+}
+</code></pre><p>Και το σώζεις:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create table</span> push_tokens (
+  user_id uuid <span class="hljs-keyword">references</span> profiles(id) <span class="hljs-keyword">on</span> <span class="hljs-keyword">delete</span> cascade <span class="hljs-keyword">default</span> auth.uid(),
+  token text <span class="hljs-keyword">not null</span>,
+  updated_at timestamptz <span class="hljs-keyword">default</span> now(),
+  <span class="hljs-keyword">primary key</span> (user_id, token)
+);
+<span class="hljs-comment">-- + RLS: κάθε χρήστης γράφει/σβήνει μόνο τα δικά του</span>
+</code></pre><pre><code class="hljs language-ts"><span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;push_tokens&quot;</span>).<span class="hljs-title function_">upsert</span>({ token });
+</code></pre><h3>4. Δοκιμή χωρίς server</h3>
+<p>Το Expo έχει εργαλείο: <a href="https://expo.dev/notifications">expo.dev/notifications</a>. Βάζεις το token σου, τίτλο, κείμενο, και πατάς «Send».</p>
+<h3>5. Αποστολή από Edge Function</h3>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// supabase/functions/notify/index.ts</span>
+<span class="hljs-title class_">Deno</span>.<span class="hljs-title function_">serve</span>(<span class="hljs-title function_">async</span> (req) =&gt; {
+  <span class="hljs-keyword">const</span> { tokens, title, body, data } = <span class="hljs-keyword">await</span> req.<span class="hljs-title function_">json</span>();
+  <span class="hljs-keyword">const</span> messages = tokens.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">to</span>: <span class="hljs-built_in">string</span></span>) =&gt;</span> ({ to, title, body, data, <span class="hljs-attr">sound</span>: <span class="hljs-string">&quot;default&quot;</span> }));
+
+  <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&quot;https://exp.host/--/api/v2/push/send&quot;</span>, {
+    <span class="hljs-attr">method</span>: <span class="hljs-string">&quot;POST&quot;</span>,
+    <span class="hljs-attr">headers</span>: { <span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span> },
+    <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(messages),
+  });
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Response</span>(<span class="hljs-keyword">await</span> res.<span class="hljs-title function_">text</span>(), { <span class="hljs-attr">headers</span>: { <span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span> } });
+});
+</code></pre><p>Και με ένα <strong>Database Webhook</strong> του Supabase (Database → Webhooks), μπορείς να καλείς αυτή τη function <strong>αυτόματα</strong> σε κάθε νέα γραμμή ενός πίνακα (π.χ. νέα απάντηση σε κριτική).</p>
+<h3>6. Καλοί τρόποι</h3>
+<ul>
+<li>Ζήτα άδεια <strong>όταν</strong> ο χρήστης καταλαβαίνει γιατί (π.χ. αφού γράψει την πρώτη του κριτική: «Θες να σε ειδοποιούμε όταν κάποιος απαντήσει;»), όχι μόλις ανοίξει η app.</li>
+<li>Ρυθμίσεις στο Προφίλ για το <strong>τι</strong> ειδοποιήσεις θέλει.</li>
+<li>Στην αποσύνδεση, σβήσε το token από τη βάση.</li>
+<li>Μην στέλνεις spam: οι χρήστες απενεργοποιούν όλες τις ειδοποιήσεις (ή σβήνουν την app).</li>
+</ul>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Κάνε τις ρυθμίσεις FCM (Android) ακολουθώντας τον οδηγό του Expo, και νέο development build.</li>
+<li>Φτιάξε τον πίνακα <code>push_tokens</code> με RLS.</li>
+<li>Μετά τη σύνδεση (και μόνο αν ο χρήστης το δεχτεί από μια δική σου οθόνη-εξήγηση), πάρε το token και σώσ&#39; το.</li>
+<li>Στείλε δοκιμαστική ειδοποίηση από το <a href="https://expo.dev/notifications">expo.dev/notifications</a>. Πάτημα στην ειδοποίηση → ανοίγει μια ταινία (με <code>data.url</code> και deep link της εβδ. 16).</li>
+<li>Φτιάξε την Edge Function <code>notify</code> και κάλεσέ τη χειροκίνητα (π.χ. με ένα κρυφό κουμπί στην οθόνη <code>dev/ui</code>).</li>
+<li>Στην αποσύνδεση, σβήσε το token.</li>
+<li><strong>Bonus:</strong> Database Webhook στον πίνακα <code>reviews</code>: όταν κάποιος γράφει κριτική σε ταινία που έχεις στα αγαπημένα, παίρνεις ειδοποίηση.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 19 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week19/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week19/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

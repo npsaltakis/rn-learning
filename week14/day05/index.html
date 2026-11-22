@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 14 – Μέρα 5: Accessibility (προσβασιμότητα) ♿</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week14/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week14/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 14 – Μέρα 5: Accessibility (προσβασιμότητα) ♿</h1>
+<p>Εκατομμύρια άνθρωποι χρησιμοποιούν το κινητό με <strong>αναγνώστη οθόνης</strong> (VoiceOver στο iOS, TalkBack στο Android), μεγάλα γράμματα ή χωρίς να ξεχωρίζουν χρώματα. Μια προσβάσιμη app είναι καλύτερη <strong>για όλους</strong>, και τα stores το εκτιμούν.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Ο αναγνώστης οθόνης</h3>
+<p>Διαβάζει δυνατά ό,τι υπάρχει στην οθόνη. Ο χρήστης σέρνει το δάχτυλο για να πάει στο επόμενο στοιχείο και πατάει δύο φορές για να το «πατήσει».</p>
+<p>Ενεργοποίηση για δοκιμή:</p>
+<ul>
+<li><strong>iOS:</strong> Ρυθμίσεις → Προσβασιμότητα → VoiceOver</li>
+<li><strong>Android:</strong> Ρυθμίσεις → Προσβασιμότητα → TalkBack</li>
+</ul>
+<p>💡 Ρύθμισε συντόμευση (τριπλό πάτημα στο πλαϊνό κουμπί) για να το ανοιγοκλείνεις γρήγορα.</p>
+<h3>2. Τα βασικά props</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Pressable</span>
+  onPress={toggle}
+  accessibilityRole=<span class="hljs-string">&quot;button&quot;</span>
+  accessibilityLabel={isFav ? <span class="hljs-string">&quot;Αφαίρεση από τα αγαπημένα&quot;</span> : <span class="hljs-string">&quot;Προσθήκη στα αγαπημένα&quot;</span>}
+  accessibilityHint=<span class="hljs-string">&quot;Αποθηκεύει την ταινία στη λίστα σου&quot;</span>
+  accessibilityState={{ <span class="hljs-attr">selected</span>: isFav }}
+&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Ionicons</span> <span class="hljs-attr">name</span>=<span class="hljs-string">{isFav</span> ? &quot;<span class="hljs-attr">heart</span>&quot; <span class="hljs-attr">:</span> &quot;<span class="hljs-attr">heart-outline</span>&quot;} <span class="hljs-attr">size</span>=<span class="hljs-string">{24}</span> /&gt;</span></span>
+&lt;/<span class="hljs-title class_">Pressable</span>&gt;
+</code></pre><table>
+<thead>
+<tr>
+<th>Prop</th>
+<th>Τι κάνει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>accessibilityLabel</code></td>
+<td>τι <strong>διαβάζει</strong> (απαραίτητο για κουμπιά με μόνο εικονίδιο!)</td>
+</tr>
+<tr>
+<td><code>accessibilityRole</code></td>
+<td>τι <strong>είναι</strong>: <code>button</code>, <code>link</code>, <code>header</code>, <code>image</code>, <code>switch</code>, <code>tab</code>…</td>
+</tr>
+<tr>
+<td><code>accessibilityHint</code></td>
+<td>τι <strong>θα γίνει</strong> αν το πατήσεις (προαιρετικό)</td>
+</tr>
+<tr>
+<td><code>accessibilityState</code></td>
+<td><code>{ disabled, selected, checked, expanded }</code></td>
+</tr>
+<tr>
+<td><code>accessible</code></td>
+<td>ομαδοποιεί τα παιδιά σε <strong>ένα</strong> στοιχείο</td>
+</tr>
+</tbody></table>
+<p>Χωρίς label, ένα κουμπί-καρδιά διαβάζεται ως «κουμπί». Ο χρήστης δεν ξέρει τι κάνει.</p>
+<h3>3. Ομαδοποίηση</h3>
+<p>Μια κάρτα ταινίας με 4 <code>Text</code> = 4 «στάσεις» για τον αναγνώστη. Καλύτερα μία:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Pressable</span>
+  accessible
+  accessibilityRole=<span class="hljs-string">&quot;button&quot;</span>
+  accessibilityLabel={<span class="hljs-string">`<span class="hljs-subst">${movie.title}</span>, <span class="hljs-subst">${movie.year}</span>, βαθμολογία <span class="hljs-subst">${movie.rating.toFixed(<span class="hljs-number">1</span>)}</span>`</span>}
+  onPress={open}
+&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Image</span> <span class="hljs-attr">...</span> /&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{movie.title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{movie.year}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">Pressable</span>&gt;
+</code></pre><h3>4. Εικόνες</h3>
+<ul>
+<li>Διακοσμητικές: <code>accessibilityElementsHidden</code> (iOS) / <code>importantForAccessibility=&quot;no-hide-descendants&quot;</code> (Android), ή μέσα σε ομάδα με label.</li>
+<li>Με νόημα (αφίσα χωρίς τίτλο δίπλα): <code>accessibilityLabel={\</code>Αφίσα της ταινίας ${title}`}`.</li>
+</ul>
+<h3>5. Επικεφαλίδες</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">AppText</span> variant=<span class="hljs-string">&quot;title&quot;</span> accessibilityRole=<span class="hljs-string">&quot;header&quot;</span>&gt;Δημοφιλείς&lt;/<span class="hljs-title class_">AppText</span>&gt;
+</code></pre><p>Οι χρήστες αναγνώστη μπορούν να «πηδάνε» από επικεφαλίδα σε επικεφαλίδα.</p>
+<h3>6. Μεγάλα γράμματα</h3>
+<p>Ο χρήστης μπορεί να μεγαλώσει τη γραμματοσειρά του συστήματος. Το <code>Text</code> του React Native το ακολουθεί <strong>αυτόματα</strong>. Πρόσεξε:</p>
+<ul>
+<li>Μην βάζεις σταθερό <code>height</code> σε στοιχεία με κείμενο (θα κοπεί).</li>
+<li>Αν κάπου πραγματικά δεν χωράει: <code>maxFontSizeMultiplier={1.5}</code>, όχι <code>allowFontScaling={false}</code>.</li>
+</ul>
+<h3>7. Χρώμα και αντίθεση</h3>
+<ul>
+<li>Αντίθεση κειμένου/φόντου τουλάχιστον <strong>4.5:1</strong> (έλεγχος: <a href="https://webaim.org/resources/contrastchecker/">webaim.org/resources/contrastchecker</a>).</li>
+<li>Μην δείχνεις κάτι <strong>μόνο</strong> με χρώμα (π.χ. σφάλμα μόνο με κόκκινο περίγραμμα). Πρόσθεσε κείμενο ή εικονίδιο.</li>
+</ul>
+<h3>8. Μέγεθος αφής</h3>
+<p>Τουλάχιστον <strong>44×44</strong> σημεία. Για μικρά εικονίδια: <code>hitSlop={10}</code>.</p>
+<h3>9. Μείωση κίνησης</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">AccessibilityInfo</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+<span class="hljs-keyword">const</span> reduce = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AccessibilityInfo</span>.<span class="hljs-title function_">isReduceMotionEnabled</span>();
+</code></pre><p>Αν είναι ενεργό, κάνε τα animations πιο ήπια (η Reanimated έχει και <code>useReducedMotion()</code>).</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Ενεργοποίησε VoiceOver ή TalkBack και προσπάθησε να προσθέσεις μια ταινία στα αγαπημένα <strong>με κλειστά μάτια</strong>. Σημείωσε τι σε δυσκόλεψε.</li>
+<li>Βάλε <code>accessibilityLabel</code> και <code>accessibilityRole</code> σε <strong>όλα</strong> τα κουμπιά με εικονίδιο (καρδιά, κοινοποίηση, πίσω, ＋, φίλτρα).</li>
+<li>Ομαδοποίησε τις κάρτες ταινιών σε ένα στοιχείο με περιγραφικό label.</li>
+<li><code>accessibilityRole=&quot;header&quot;</code> στους τίτλους ενοτήτων.</li>
+<li>Μεγάλωσε τη γραμματοσειρά του κινητού στο μέγιστο και έλεγξε ότι δεν κόβεται τίποτα σημαντικό.</li>
+<li>Έλεγξε την αντίθεση των 3 βασικών χρωμάτων κειμένου του θέματός σου (σε ανοιχτό <strong>και</strong> σκούρο).</li>
+<li><strong>Bonus:</strong> επανέλαβε το βήμα 1 και δες πόσο πιο εύκολο έγινε.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 14 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week14/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week14/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

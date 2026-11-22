@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 4 – Σαββατοκύριακο: Todo App ✅</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week04/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/day01/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 4 – Σαββατοκύριακο: Todo App ✅</h1>
+<p>Το κλασικό πρώτο project κάθε React developer. Θα το μεταφέρεις αργότερα σε React Native (εβδ. 7), οπότε φτιάξ&#39; το καθαρά.</p>
+<p><strong>Χρόνος:</strong> 1 ώρα (και λίγο ακόμα την άλλη μέρα αν χρειαστεί).</p>
+<h2>Μία φορά: νέο project</h2>
+<p>Από τον φάκελο του repo:</p>
+<pre><code class="hljs">npm create vite@latest projects/todo-web -- --template react-ts
+</code></pre><pre><code class="hljs">cd projects/todo-web
+</code></pre><pre><code class="hljs">npm install
+</code></pre><pre><code class="hljs">npm run dev
+</code></pre><p>Καθάρισε το <code>App.tsx</code>, το <code>App.css</code> και το <code>index.css</code> όπως στο react-lab.</p>
+<h2>Λειτουργίες</h2>
+<ol>
+<li>Προσθήκη εργασίας (φόρμα, όχι κενά).</li>
+<li>Σημείωση ως ολοκληρωμένη (checkbox, <del>διαγραμμένο κείμενο</del>).</li>
+<li>Διαγραφή.</li>
+<li>Φίλτρα: <strong>Όλες / Ενεργές / Ολοκληρωμένες</strong> (3 κουμπιά, το ενεργό να ξεχωρίζει).</li>
+<li>Μετρητής: «Απομένουν 3».</li>
+<li>Κουμπί «Καθάρισε τις ολοκληρωμένες».</li>
+<li>Αποθήκευση στο <code>localStorage</code> (με <code>useEffect</code>).</li>
+<li><strong>Bonus:</strong> διπλό κλικ σε μια εργασία για επεξεργασία του κειμένου.</li>
+</ol>
+<h2>Προτεινόμενη δομή</h2>
+<pre><code class="hljs">src/
+├── types.ts          ← type Todo = { id: string; text: string; done: boolean }
+│                       type Filter = &quot;all&quot; | &quot;active&quot; | &quot;done&quot;
+├── App.tsx           ← όλο το state εδώ (todos, filter)
+└── components/
+    ├── TodoForm.tsx  ← onAdd(text)
+    ├── TodoItem.tsx  ← todo, onToggle, onDelete
+    ├── TodoList.tsx
+    └── FilterBar.tsx ← filter, onChange
+</code></pre><p>Θυμήσου: τα δεδομένα κατεβαίνουν με props, τα events ανεβαίνουν με <code>on...</code> functions.</p>
+<h2>Κλείσιμο</h2>
+<p>Τσέκαρε το Σ/Κ στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 4 – Todo app&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week04/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

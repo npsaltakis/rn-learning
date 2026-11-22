@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 4 – Μέρα 2: Lifting state up</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week04/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 4 – Μέρα 2: Lifting state up</h1>
+<p>Στο Movie Picker είδες το πρόβλημα: κάθε <code>LikeButton</code> έχει κλειδωμένο το state του, οπότε ο γονιός δεν μπορεί να μετρήσει τα αγαπημένα. Η λύση: <strong>ανεβάζεις το state στον γονιό</strong> και το δίνεις στα παιδιά με props.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Ο κανόνας</h3>
+<p>Αν δύο components χρειάζονται το <strong>ίδιο</strong> state, αυτό ζει στον <strong>πιο κοντινό κοινό γονιό</strong>.</p>
+<pre><code class="hljs">        MoviePicker   ← εδώ ζει το state (ποιες είναι αγαπημένες)
+        /    |    \
+  MovieRow MovieRow MovieRow   ← παίρνουν props, δεν έχουν δικό τους state
+</code></pre><h3>2. Τα δεδομένα κατεβαίνουν, τα events ανεβαίνουν</h3>
+<ul>
+<li>Ο γονιός δίνει στο παιδί <strong>την τιμή</strong> (π.χ. <code>isFavorite</code>).</li>
+<li>Ο γονιός δίνει στο παιδί <strong>μια function</strong> (π.χ. <code>onToggle</code>) που το παιδί καλεί όταν πατηθεί κάτι.</li>
+</ul>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">type</span> <span class="hljs-title class_">MovieRowProps</span> = {
+  <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">isFavorite</span>: <span class="hljs-built_in">boolean</span>;
+  <span class="hljs-attr">onToggle</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span>; <span class="hljs-comment">// function που δεν παίρνει τίποτα και δεν επιστρέφει τίποτα</span>
+};
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">MovieRow</span> = (<span class="hljs-params">{ title, isFavorite, onToggle }: <span class="hljs-title class_">MovieRowProps</span></span>) =&gt; {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
+      {title}
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{onToggle}</span>&gt;</span>{isFavorite ? &quot;❤️&quot; : &quot;🤍&quot;}<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+  );
+};
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">MoviePicker</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> [favorites, setFavorites] = useState&lt;<span class="hljs-built_in">number</span>[]&gt;([]); <span class="hljs-comment">// ids αγαπημένων</span>
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">toggle</span> = (<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt; {
+    <span class="hljs-title function_">setFavorites</span>(<span class="hljs-function">(<span class="hljs-params">prev</span>) =&gt;</span>
+      prev.<span class="hljs-title function_">includes</span>(id) ? prev.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">f</span>) =&gt;</span> f !== id) : [...prev, id]
+    );
+  };
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>❤️ Αγαπημένα: {favorites.length}<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
+      {movies.map((m) =&gt; (
+        <span class="hljs-tag">&lt;<span class="hljs-name">MovieRow</span>
+          <span class="hljs-attr">key</span>=<span class="hljs-string">{m.id}</span>
+          <span class="hljs-attr">title</span>=<span class="hljs-string">{m.title}</span>
+          <span class="hljs-attr">isFavorite</span>=<span class="hljs-string">{favorites.includes(m.id)}</span>
+          <span class="hljs-attr">onToggle</span>=<span class="hljs-string">{()</span> =&gt;</span> toggle(m.id)}
+        /&gt;
+      ))}
+    <span class="hljs-tag">&lt;/&gt;</span></span>
+  );
+};
+</code></pre><h3>3. Ονόματα</h3>
+<p>Σύμβαση: props-functions ξεκινάνε με <code>on</code> (<code>onToggle</code>, <code>onDelete</code>, <code>onChange</code>), και οι functions του γονιού με <code>handle</code> (<code>handleDelete</code>).</p>
+<h3>4. Τύποι για functions</h3>
+<pre><code class="hljs language-ts"><span class="hljs-attr">onToggle</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span>;               <span class="hljs-comment">// χωρίς ορίσματα</span>
+<span class="hljs-attr">onDelete</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt;</span> <span class="hljs-built_in">void</span>;     <span class="hljs-comment">// με όρισμα</span>
+<span class="hljs-attr">onRate</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">stars</span>: <span class="hljs-built_in">number</span></span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+</code></pre><h3>5. «Υπολογισμένες» τιμές: όχι στο state</h3>
+<p>Το «πόσα αγαπημένα» <strong>δεν</strong> το βάζεις σε δικό του state. Το υπολογίζεις: <code>favorites.length</code>. Κανόνας: αν κάτι μπορεί να υπολογιστεί από υπάρχον state ή props, <strong>δεν</strong> είναι state.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>src/lessons/w04d02/</code>:</p>
+<ol>
+<li>Ξαναφτιάξε το Movie Picker του Σαββατοκύριακου με το state των αγαπημένων στον γονιό. Το <code>MovieRow</code> να μην έχει <strong>κανένα</strong> <code>useState</code>.</li>
+<li>Δείξε στην κορυφή «❤️ Αγαπημένα: Χ».</li>
+<li>Κάνε το ίδιο για τη βαθμολογία: το <code>StarRating</code> να παίρνει <code>value</code> και <code>onChange(stars)</code> από τον γονιό. Ο γονιός κρατάει <code>useState&lt;Record&lt;number, number&gt;&gt;({})</code> (id → αστέρια).
+Υπόδειξη για την αλλαγή: <code>setRatings((prev) =&gt; ({ ...prev, [id]: stars }))</code></li>
+<li>Δείξε στην κορυφή τον μέσο όρο των βαθμολογιών που έχεις δώσει.</li>
+<li><strong>Bonus:</strong> checkbox «Μόνο αγαπημένα» που φιλτράρει τη λίστα. Θα χρειαστείς ένα ακόμα state στον γονιό.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 4 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week04/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

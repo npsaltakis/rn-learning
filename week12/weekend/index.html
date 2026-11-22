@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 12 – Σαββατοκύριακο: Strict TypeScript στο Movies App 🛡️</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week12/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/day01/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 12 – Σαββατοκύριακο: Strict TypeScript στο Movies App 🛡️</h1>
+<p>Περνάς όλο το <code>movies-app</code> από «έλεγχο ποιότητας» TypeScript: αυστηρότερες ρυθμίσεις, τύποι από τη βάση, έλεγχος δεδομένων από το API.</p>
+<p><strong>Χρόνος:</strong> 1 ώρα.</p>
+<h2>Βήματα</h2>
+<h3>1. Αυστηρότερο <code>tsconfig.json</code></h3>
+<p>Στο <code>projects/movies-app/tsconfig.json</code>, μέσα στο <code>compilerOptions</code>, πρόσθεσε:</p>
+<pre><code class="hljs language-json"><span class="hljs-attr">&quot;strict&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+<span class="hljs-attr">&quot;noUncheckedIndexedAccess&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+<span class="hljs-attr">&quot;noImplicitReturns&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+<span class="hljs-attr">&quot;noFallthroughCasesInSwitch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+</code></pre><p>Το <code>noUncheckedIndexedAccess</code> κάνει το <code>movies[0]</code> να είναι <code>Movie | undefined</code>, γιατί στ&#39; αλήθεια μπορεί να μην υπάρχει!</p>
+<p>Τρέξε:</p>
+<pre><code class="hljs">npx tsc --noEmit
+</code></pre><p>και διόρθωσε <strong>όλα</strong> τα σφάλματα. Μην τα «κλείσεις» με <code>as any</code> ή <code>!</code>. Βρες τη σωστή λύση (narrowing, <code>?.</code>, <code>??</code>, type guards).</p>
+<h3>2. Τύποι από τη βάση του Supabase</h3>
+<p>Αντί να γράφεις με το χέρι τους τύπους των πινάκων:</p>
+<pre><code class="hljs">npx supabase login
+</code></pre><pre><code class="hljs">npx supabase gen types typescript --project-id ΤΟ_PROJECT_ID &gt; types/database.ts
+</code></pre><p>(Το project id είναι στο URL: <code>https://ΤΟ_PROJECT_ID.supabase.co</code>.)</p>
+<p>Και στο <code>lib/supabase.ts</code>:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">Database</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@/types/database&quot;</span>;
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> supabase = createClient&lt;<span class="hljs-title class_">Database</span>&gt;(url, key, { ... });
+</code></pre><p>Τώρα το <code>supabase.from(&quot;favorites&quot;).select(&quot;*&quot;)</code> ξέρει ακριβώς τα πεδία, και το <code>.from(&quot;favorits&quot;)</code> βγάζει σφάλμα. Βολικοί τύποι:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Favorite</span> = <span class="hljs-title class_">Database</span>[<span class="hljs-string">&quot;public&quot;</span>][<span class="hljs-string">&quot;Tables&quot;</span>][<span class="hljs-string">&quot;favorites&quot;</span>][<span class="hljs-string">&quot;Row&quot;</span>];
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">NewFavorite</span> = <span class="hljs-title class_">Database</span>[<span class="hljs-string">&quot;public&quot;</span>][<span class="hljs-string">&quot;Tables&quot;</span>][<span class="hljs-string">&quot;favorites&quot;</span>][<span class="hljs-string">&quot;Insert&quot;</span>];
+</code></pre><h3>3. Έλεγχος δεδομένων TMDB με Zod</h3>
+<p>Στο <code>api/tmdb.ts</code>, για τις 2 πιο σημαντικές κλήσεις (λίστα ταινιών, λεπτομέρειες), φτιάξε Zod schemas και κάνε <code>.parse()</code> στην απάντηση. Βγάλε τον τύπο με <code>z.infer</code> και σβήσε τον χειροποίητο.</p>
+<h3>4. Ένα <code>npm</code> script</h3>
+<p>Στο <code>package.json</code> του movies-app:</p>
+<pre><code class="hljs language-json"><span class="hljs-attr">&quot;scripts&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;typecheck&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;tsc --noEmit&quot;</span> <span class="hljs-punctuation">}</span>
+</code></pre><h3>5. Bonus</h3>
+<p>Βάλε <code>as const satisfies</code> στο αρχείο με τα χρώματα/θέμα της app.</p>
+<h2>Κλείσιμο</h2>
+<p>Τσέκαρε το Σ/Κ στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 12 – Strict TS&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week12/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

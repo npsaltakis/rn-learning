@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 8 – Σαββατοκύριακο: Movies App 🎬 (το μεγάλο project)</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week08/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day01/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 8 – Σαββατοκύριακο: Movies App 🎬 (το μεγάλο project)</h1>
+<p>Από σήμερα μέχρι το τέλος του προγράμματος χτίζεις <strong>μία</strong> πραγματική εφαρμογή, που στο τέλος θα την έχεις εγκατεστημένη στο κινητό σου. Ταινίες από το <strong>TMDB</strong>, τη μεγαλύτερη δωρεάν βάση ταινιών.</p>
+<p><strong>Χρόνος:</strong> 1 ώρα (και ό,τι μείνει, την άλλη μέρα).</p>
+<h2>1. Κλειδί TMDB (μία φορά, 5&#39;)</h2>
+<ol>
+<li>Κάνε λογαριασμό στο <a href="https://www.themoviedb.org/signup">themoviedb.org</a> (δωρεάν).</li>
+<li><strong>Settings → API</strong> → ζήτα κλειδί (επιλογή «Developer»).</li>
+<li>Αντέγραψε το <strong>API Read Access Token</strong> (το μεγάλο, που ξεκινάει με <code>eyJ...</code>).</li>
+</ol>
+<h2>2. Νέο project</h2>
+<p>Από τον φάκελο του repo:</p>
+<pre><code class="hljs">npx create-expo-app@latest projects/movies-app
+</code></pre><pre><code class="hljs">cd projects/movies-app
+</code></pre><pre><code class="hljs">npm run reset-project
+</code></pre><pre><code class="hljs">npm install @tanstack/react-query zustand
+</code></pre><pre><code class="hljs">npx expo install @react-native-async-storage/async-storage expo-image
+</code></pre><p>Φτιάξε το αρχείο <code>projects/movies-app/.env</code>:</p>
+<pre><code class="hljs">EXPO_PUBLIC_TMDB_TOKEN=eyJ...το_token_σου...
+</code></pre><ul>
+<li>Το <code>.env</code> <strong>δεν</strong> ανεβαίνει στο GitHub (είναι στο <code>.gitignore</code>). Στη δουλειά φτιάξ&#39; το ξανά με το χέρι.</li>
+<li>Το πρόθεμα <code>EXPO_PUBLIC_</code> το κάνει διαθέσιμο στον κώδικα: <code>process.env.EXPO_PUBLIC_TMDB_TOKEN</code>.</li>
+<li>⚠️ Ό,τι έχει <code>EXPO_PUBLIC_</code> μπαίνει μέσα στην app και μπορεί να το βρει κάποιος. Για ένα δωρεάν read-only κλειδί σε app μάθησης είναι εντάξει. Σε πραγματική εμπορική app, οι κλήσεις περνάνε από δικό σου server.</li>
+</ul>
+<h2>3. Το API</h2>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// api/tmdb.ts</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">BASE</span> = <span class="hljs-string">&quot;https://api.themoviedb.org/3&quot;</span>;
+
+<span class="hljs-keyword">const</span> tmdb = <span class="hljs-keyword">async</span> &lt;T,&gt;(<span class="hljs-attr">path</span>: <span class="hljs-built_in">string</span>): <span class="hljs-title class_">Promise</span>&lt;T&gt; =&gt; {
+  <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`<span class="hljs-subst">${BASE}</span><span class="hljs-subst">${path}</span><span class="hljs-subst">${path.includes(<span class="hljs-string">&quot;?&quot;</span>) ? <span class="hljs-string">&quot;&amp;&quot;</span> : <span class="hljs-string">&quot;?&quot;</span>}</span>language=el-GR`</span>, {
+    <span class="hljs-attr">headers</span>: { <span class="hljs-title class_">Authorization</span>: <span class="hljs-string">`Bearer <span class="hljs-subst">${process.env.EXPO_PUBLIC_TMDB_TOKEN}</span>`</span> },
+  });
+  <span class="hljs-keyword">if</span> (!res.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`TMDB <span class="hljs-subst">${res.status}</span>`</span>);
+  <span class="hljs-keyword">return</span> res.<span class="hljs-title function_">json</span>();
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">posterUrl</span> = (<span class="hljs-params"><span class="hljs-attr">path</span>: <span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span>, size = <span class="hljs-string">&quot;w342&quot;</span></span>) =&gt;
+  path ? <span class="hljs-string">`https://image.tmdb.org/t/p/<span class="hljs-subst">${size}</span><span class="hljs-subst">${path}</span>`</span> : <span class="hljs-literal">null</span>;
+</code></pre><p>Χρήσιμα endpoints:</p>
+<ul>
+<li><code>/trending/movie/week</code>: δημοφιλείς της εβδομάδας</li>
+<li><code>/movie/popular?page=1</code>: δημοφιλείς</li>
+<li><code>/search/movie?query=rocky</code>: αναζήτηση</li>
+<li><code>/movie/{id}</code>: λεπτομέρειες</li>
+<li><code>/movie/{id}/credits</code>: ηθοποιοί</li>
+<li><code>/movie/{id}/similar</code>: παρόμοιες</li>
+</ul>
+<p>Το <code>language=el-GR</code> φέρνει τίτλους και περιγραφές στα ελληνικά, όπου υπάρχουν.</p>
+<h2>4. Οθόνες</h2>
+<pre><code class="hljs">app/
+├── _layout.tsx         ← QueryClientProvider + Stack
+├── (tabs)/
+│   ├── _layout.tsx     ← Tabs
+│   ├── index.tsx       ← «Αρχική»: Trending (οριζόντια) + Popular (κάθετη, infinite)
+│   ├── search.tsx      ← «Αναζήτηση» με debounce
+│   └── favorites.tsx   ← «Αγαπημένα» (Zustand + persist)
+└── movie/[id].tsx      ← λεπτομέρειες: backdrop, αφίσα, βαθμός, διάρκεια, περιγραφή, ηθοποιοί, παρόμοιες
+</code></pre><h2>5. Λίστα ελέγχου</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Τύποι για τις απαντήσεις του TMDB (<code>types/tmdb.ts</code>)</li>
+<li><input disabled="" type="checkbox"> Ένα hook ανά query (<code>useTrending</code>, <code>usePopular</code>, <code>useSearch</code>, <code>useMovie</code>)</li>
+<li><input disabled="" type="checkbox"> Loading / error / empty παντού</li>
+<li><input disabled="" type="checkbox"> SafeArea, σκούρο θέμα, σκιές</li>
+<li><input disabled="" type="checkbox"> Καρδιά αγαπημένων σε κάρτες και λεπτομέρειες</li>
+<li><input disabled="" type="checkbox"> <strong>Bonus:</strong> pull-to-refresh στην αρχική</li>
+</ul>
+<p>Δεν χρειάζεται να τα τελειώσεις όλα σήμερα. Την επόμενη εβδομάδα θα συνεχίσεις να χτίζεις πάνω σε αυτό.</p>
+<h2>Κλείσιμο</h2>
+<p>Τσέκαρε το Σ/Κ στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 8 – Movies App&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week08/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

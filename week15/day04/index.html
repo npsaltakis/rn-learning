@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 15 – Μέρα 4: Gesture Handler: tap, pan, pinch 👆</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week15/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week15/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 15 – Μέρα 4: Gesture Handler: tap, pan, pinch 👆</h1>
+<p>Οι <strong>χειρονομίες</strong> είναι αυτό που κάνει μια app να νιώθει «native»: σύρσιμο, τσίμπημα για zoom, διπλό πάτημα. Η <strong>react-native-gesture-handler</strong> τις αναγνωρίζει στο UI thread και δουλεύει πάντα μαζί με τη Reanimated.</p>
+<h2>Στήσιμο</h2>
+<p>Υπάρχει ήδη στο πρότυπο του Expo. Τύλιξε όλη την app <strong>μία φορά</strong> στο root layout (αν δεν το έκανες για το bottom sheet):</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">GestureHandlerRootView</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-gesture-handler&quot;</span>;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">GestureHandlerRootView</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span> }}&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">Stack</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">GestureHandlerRootView</span>&gt;</span></span>
+</code></pre><h2>Θεωρία (20&#39;)</h2>
+<h3>1. Η βασική μορφή</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Gesture</span>, <span class="hljs-title class_">GestureDetector</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-gesture-handler&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">Animated</span>, { useSharedValue, useAnimatedStyle, withSpring } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
+
+<span class="hljs-keyword">const</span> x = <span class="hljs-title function_">useSharedValue</span>(<span class="hljs-number">0</span>);
+<span class="hljs-keyword">const</span> y = <span class="hljs-title function_">useSharedValue</span>(<span class="hljs-number">0</span>);
+
+<span class="hljs-keyword">const</span> pan = <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Pan</span>()
+  .<span class="hljs-title function_">onUpdate</span>(<span class="hljs-function">(<span class="hljs-params">e</span>) =&gt;</span> {
+    x.<span class="hljs-property">value</span> = e.<span class="hljs-property">translationX</span>;   <span class="hljs-comment">// πόσο έχει μετακινηθεί το δάχτυλο από την αρχή</span>
+    y.<span class="hljs-property">value</span> = e.<span class="hljs-property">translationY</span>;
+  })
+  .<span class="hljs-title function_">onEnd</span>(<span class="hljs-function">() =&gt;</span> {
+    x.<span class="hljs-property">value</span> = <span class="hljs-title function_">withSpring</span>(<span class="hljs-number">0</span>);    <span class="hljs-comment">// όταν αφήσεις, επιστρέφει</span>
+    y.<span class="hljs-property">value</span> = <span class="hljs-title function_">withSpring</span>(<span class="hljs-number">0</span>);
+  });
+
+<span class="hljs-keyword">const</span> style = <span class="hljs-title function_">useAnimatedStyle</span>(<span class="hljs-function">() =&gt;</span> ({
+  <span class="hljs-attr">transform</span>: [{ <span class="hljs-attr">translateX</span>: x.<span class="hljs-property">value</span> }, { <span class="hljs-attr">translateY</span>: y.<span class="hljs-property">value</span> }],
+}));
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">GestureDetector</span> <span class="hljs-attr">gesture</span>=<span class="hljs-string">{pan}</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">Animated.View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{[styles.card,</span> <span class="hljs-attr">style</span>]} /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">GestureDetector</span>&gt;</span></span>
+</code></pre><p>Οι callbacks (<code>onUpdate</code>, <code>onEnd</code>) είναι worklets: τρέχουν στο UI thread.</p>
+<h3>2. Να θυμάται πού το άφησες</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> start = <span class="hljs-title function_">useSharedValue</span>({ <span class="hljs-attr">x</span>: <span class="hljs-number">0</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">0</span> });
+
+<span class="hljs-keyword">const</span> pan = <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Pan</span>()
+  .<span class="hljs-title function_">onStart</span>(<span class="hljs-function">() =&gt;</span> {
+    start.<span class="hljs-property">value</span> = { <span class="hljs-attr">x</span>: x.<span class="hljs-property">value</span>, <span class="hljs-attr">y</span>: y.<span class="hljs-property">value</span> };
+  })
+  .<span class="hljs-title function_">onUpdate</span>(<span class="hljs-function">(<span class="hljs-params">e</span>) =&gt;</span> {
+    x.<span class="hljs-property">value</span> = start.<span class="hljs-property">value</span>.<span class="hljs-property">x</span> + e.<span class="hljs-property">translationX</span>;
+    y.<span class="hljs-property">value</span> = start.<span class="hljs-property">value</span>.<span class="hljs-property">y</span> + e.<span class="hljs-property">translationY</span>;
+  });
+</code></pre><h3>3. Οι πιο χρήσιμες χειρονομίες</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Tap</span>().<span class="hljs-title function_">numberOfTaps</span>(<span class="hljs-number">2</span>).<span class="hljs-title function_">onEnd</span>(<span class="hljs-function">() =&gt;</span> { ... });   <span class="hljs-comment">// διπλό πάτημα</span>
+<span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">LongPress</span>().<span class="hljs-title function_">minDuration</span>(<span class="hljs-number">500</span>).<span class="hljs-title function_">onStart</span>(<span class="hljs-function">() =&gt;</span> { ... });
+<span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Pinch</span>().<span class="hljs-title function_">onUpdate</span>(<span class="hljs-function">(<span class="hljs-params">e</span>) =&gt;</span> { scale.<span class="hljs-property">value</span> = e.<span class="hljs-property">scale</span>; });   <span class="hljs-comment">// τσίμπημα</span>
+<span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Rotation</span>().<span class="hljs-title function_">onUpdate</span>(<span class="hljs-function">(<span class="hljs-params">e</span>) =&gt;</span> { angle.<span class="hljs-property">value</span> = e.<span class="hljs-property">rotation</span>; });
+<span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Fling</span>().<span class="hljs-title function_">direction</span>(<span class="hljs-title class_">Directions</span>.<span class="hljs-property">RIGHT</span>).<span class="hljs-title function_">onEnd</span>(<span class="hljs-function">() =&gt;</span> { ... });
+</code></pre><h3>4. Συνδυασμοί</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> pinch = <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Pinch</span>()...;
+<span class="hljs-keyword">const</span> pan = <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Pan</span>()...;
+
+<span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Simultaneous</span>(pinch, pan);   <span class="hljs-comment">// μαζί (zoom και μετακίνηση φωτογραφίας)</span>
+<span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Exclusive</span>(doubleTap, tap);  <span class="hljs-comment">// ή το ένα ή το άλλο (πρώτα ελέγχει το διπλό)</span>
+<span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Race</span>(pan, longPress);       <span class="hljs-comment">// όποιο αναγνωριστεί πρώτο</span>
+</code></pre><h3>5. Από worklet σε JavaScript</h3>
+<p>Για να καλέσεις κανονική function (π.χ. να βάλεις στα αγαπημένα) όταν τελειώσει μια χειρονομία:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> doubleTap = <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Tap</span>()
+  .<span class="hljs-title function_">numberOfTaps</span>(<span class="hljs-number">2</span>)
+  .<span class="hljs-title function_">runOnJS</span>(<span class="hljs-literal">true</span>)            <span class="hljs-comment">// οι callbacks τρέχουν στο JS thread</span>
+  .<span class="hljs-title function_">onEnd</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">toggleFavorite</span>(movie.<span class="hljs-property">id</span>));
+</code></pre><h3>6. Οριακές τιμές</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { clamp } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
+scale.<span class="hljs-property">value</span> = <span class="hljs-title function_">clamp</span>(e.<span class="hljs-property">scale</span>, <span class="hljs-number">1</span>, <span class="hljs-number">4</span>); <span class="hljs-comment">// ανάμεσα σε 1x και 4x</span>
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>rn-lab</code> (οθόνη <code>animations.tsx</code>) και στο <code>movies-app</code>:</p>
+<ol>
+<li>Μια κάρτα που σέρνεις οπουδήποτε και γυρίζει με spring στο κέντρο όταν την αφήνεις.</li>
+<li>Παραλλαγή: θυμάται τη θέση όπου την άφησες.</li>
+<li>Στη σελίδα λεπτομερειών: <strong>διπλό πάτημα στην αφίσα = αγαπημένο</strong> (όπως στο Instagram), με μια μεγάλη ❤️ που εμφανίζεται για λίγο στο κέντρο και σβήνει.</li>
+<li>Πλήρης οθόνη αφίσας (νέο modal route): pinch για zoom (1x–4x) και pan για μετακίνηση όταν έχει zoom, με <code>Gesture.Simultaneous</code>. Διπλό πάτημα επαναφέρει στο 1x.</li>
+<li><strong>Bonus:</strong> σύρσιμο προς τα κάτω στην οθόνη πλήρους αφίσας την κλείνει (<code>router.back()</code>) αν περάσει τα 150px, αλλιώς επιστρέφει. Το φόντο ξεθωριάζει όσο σέρνεις (<code>interpolate</code>).</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 15 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week15/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week15/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

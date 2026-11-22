@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 9 – Μέρα 4: Supabase: auth (σύνδεση χρηστών) 🔐</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week09/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 9 – Μέρα 4: Supabase: auth (σύνδεση χρηστών) 🔐</h1>
+<p>Εγγραφή, σύνδεση και αποσύνδεση με email και κωδικό. Το Supabase κάνει όλη τη δύσκολη δουλειά (ασφαλής αποθήκευση κωδικών, tokens, ανανέωση συνεδρίας).</p>
+<h2>Ρύθμιση για τη μάθηση (μία φορά)</h2>
+<p>Από προεπιλογή, το Supabase στέλνει email επιβεβαίωσης σε κάθε εγγραφή. Για να δοκιμάζεις γρήγορα:
+<strong>Authentication → Sign In / Providers → Email</strong> → απενεργοποίησε το <strong>Confirm email</strong>.
+(Σε πραγματική app το ξανανάβεις.)</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Εγγραφή</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">signUp</span>({
+  <span class="hljs-attr">email</span>: <span class="hljs-string">&quot;nick@example.com&quot;</span>,
+  <span class="hljs-attr">password</span>: <span class="hljs-string">&quot;τουλάχιστον6&quot;</span>,
+});
+<span class="hljs-keyword">if</span> (error) <span class="hljs-title class_">Alert</span>.<span class="hljs-title function_">alert</span>(<span class="hljs-string">&quot;Σφάλμα&quot;</span>, error.<span class="hljs-property">message</span>);
+</code></pre><h3>2. Σύνδεση</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> { error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">signInWithPassword</span>({ email, password });
+</code></pre><h3>3. Αποσύνδεση</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">await</span> supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">signOut</span>();
+</code></pre><h3>4. Η «συνεδρία» (session)</h3>
+<p>Όταν ο χρήστης συνδεθεί, το Supabase κρατάει μια <strong>session</strong> (με το <code>user</code> μέσα). Χάρη στο <code>persistSession</code> + AsyncStorage του client σου, μένει συνδεδεμένος και αφού κλείσει την app.</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> { <span class="hljs-attr">data</span>: { session } } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">getSession</span>();
+session?.<span class="hljs-property">user</span>.<span class="hljs-property">email</span>;
+session?.<span class="hljs-property">user</span>.<span class="hljs-property">id</span>; <span class="hljs-comment">// το μοναδικό id του χρήστη (uuid)</span>
+</code></pre><h3>5. Ενημέρωση όταν αλλάζει</h3>
+<pre><code class="hljs language-ts">supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">onAuthStateChange</span>(<span class="hljs-function">(<span class="hljs-params">event, session</span>) =&gt;</span> {
+  <span class="hljs-comment">// event: &quot;SIGNED_IN&quot;, &quot;SIGNED_OUT&quot;, &quot;TOKEN_REFRESHED&quot;…</span>
+});
+</code></pre><h3>6. Ένα store για τη session: <code>stores/auth.ts</code></h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">import</span> { create } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;zustand&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">Session</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@supabase/supabase-js&quot;</span>;
+<span class="hljs-keyword">import</span> { supabase } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@/lib/supabase&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">AuthState</span> = {
+  <span class="hljs-attr">session</span>: <span class="hljs-title class_">Session</span> | <span class="hljs-literal">null</span>;
+  <span class="hljs-attr">initialized</span>: <span class="hljs-built_in">boolean</span>;
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> useAuth = create&lt;<span class="hljs-title class_">AuthState</span>&gt;()(<span class="hljs-function">() =&gt;</span> ({ <span class="hljs-attr">session</span>: <span class="hljs-literal">null</span>, <span class="hljs-attr">initialized</span>: <span class="hljs-literal">false</span> }));
+
+<span class="hljs-comment">// μία φορά, όταν φορτώσει το αρχείο:</span>
+supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">getSession</span>().<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">{ data }</span>) =&gt;</span> {
+  useAuth.<span class="hljs-title function_">setState</span>({ <span class="hljs-attr">session</span>: data.<span class="hljs-property">session</span>, <span class="hljs-attr">initialized</span>: <span class="hljs-literal">true</span> });
+});
+
+supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">onAuthStateChange</span>(<span class="hljs-function">(<span class="hljs-params">_event, session</span>) =&gt;</span> {
+  useAuth.<span class="hljs-title function_">setState</span>({ session });
+});
+</code></pre><p>Οπουδήποτε στην app:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> session = <span class="hljs-title function_">useAuth</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">session</span>);
+<span class="hljs-keyword">const</span> user = session?.<span class="hljs-property">user</span>;
+</code></pre><h3>7. Ανανέωση token όταν η app επιστρέφει στο προσκήνιο</h3>
+<p>Το προτείνει η τεκμηρίωση του Supabase για React Native (βάλ&#39; το στο <code>lib/supabase.ts</code>):</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">AppState</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-title class_">AppState</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&quot;change&quot;</span>, <span class="hljs-function">(<span class="hljs-params">state</span>) =&gt;</span> {
+  <span class="hljs-keyword">if</span> (state === <span class="hljs-string">&quot;active&quot;</span>) supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">startAutoRefresh</span>();
+  <span class="hljs-keyword">else</span> supabase.<span class="hljs-property">auth</span>.<span class="hljs-title function_">stopAutoRefresh</span>();
+});
+</code></pre><h3>8. Κανόνες «μόνο τα δικά μου»</h3>
+<p>Τώρα που υπάρχουν χρήστες, φτιάξε πίνακα <code>favorites</code> (στήλες: <code>id</code>, <code>created_at</code>, <code>user_id</code> uuid με default <code>auth.uid()</code>, <code>movie_id</code> int8, <code>title</code> text, <code>poster_path</code> text), με RLS, και στο <strong>SQL Editor</strong>:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create</span> policy &quot;Βλέπω τα δικά μου&quot; <span class="hljs-keyword">on</span> favorites
+  <span class="hljs-keyword">for</span> <span class="hljs-keyword">select</span> <span class="hljs-keyword">using</span> (auth.uid() <span class="hljs-operator">=</span> user_id);
+
+<span class="hljs-keyword">create</span> policy &quot;Προσθέτω στα δικά μου&quot; <span class="hljs-keyword">on</span> favorites
+  <span class="hljs-keyword">for</span> <span class="hljs-keyword">insert</span> <span class="hljs-keyword">with</span> <span class="hljs-keyword">check</span> (auth.uid() <span class="hljs-operator">=</span> user_id);
+
+<span class="hljs-keyword">create</span> policy &quot;Σβήνω τα δικά μου&quot; <span class="hljs-keyword">on</span> favorites
+  <span class="hljs-keyword">for</span> <span class="hljs-keyword">delete</span> <span class="hljs-keyword">using</span> (auth.uid() <span class="hljs-operator">=</span> user_id);
+</code></pre><p>Τώρα ο καθένας βλέπει <strong>μόνο</strong> τα δικά του αγαπημένα, και δεν χρειάζεται καν <code>.eq(&quot;user_id&quot;, ...)</code> στα queries. Το φιλτράρισμα το κάνει η βάση.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Φτιάξε το <code>stores/auth.ts</code> και πρόσθεσε το <code>AppState</code> στο <code>lib/supabase.ts</code>.</li>
+<li>Οθόνη <code>app/login.tsx</code> με δύο λειτουργίες, «Σύνδεση» και «Εγγραφή» (εναλλαγή με κουμπί). Χρησιμοποίησε τη φόρμα <strong>React Hook Form + Zod</strong> της εβδ. 8.</li>
+<li>Μηνύματα λάθους από το Supabase με <code>Alert</code> (λάθος κωδικός, email που υπάρχει ήδη…).</li>
+<li>Όσο γίνεται η κλήση, το κουμπί δείχνει «Περίμενε…» και είναι <code>disabled</code>.</li>
+<li>Στο Προφίλ: «Συνδεδεμένος ως nick@…» και κουμπί «Αποσύνδεση». Αν δεν είναι συνδεδεμένος: κουμπί «Σύνδεση» που ανοίγει το <code>login</code>.</li>
+<li>Φτιάξε τον πίνακα <code>favorites</code> με τις 3 policies.</li>
+<li>Κλείσε εντελώς την app και άνοιξέ την ξανά: είσαι ακόμα συνδεδεμένος;</li>
+<li><strong>Bonus:</strong> στο Supabase, <strong>Authentication → Users</strong>: δες τον χρήστη σου. Φτιάξε και δεύτερο λογαριασμό.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 9 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week09/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

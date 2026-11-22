@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 7 – Μέρα 5: Routes με παράμετρο [id].tsx</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week07/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week07/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 7 – Μέρα 5: Routes με παράμετρο <code>[id].tsx</code></h1>
+<p>Πατάς μια ταινία και ανοίγει η <strong>δική της</strong> σελίδα λεπτομερειών. Δεν φτιάχνεις ένα αρχείο ανά ταινία: φτιάχνεις <strong>ένα</strong> αρχείο με παράμετρο.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Δυναμικό route</h3>
+<pre><code class="hljs">app/
+├── (tabs)/...
+└── movie/
+    └── [id].tsx     ← &quot;/movie/1&quot;, &quot;/movie/42&quot;, &quot;/movie/οτιδήποτε&quot;
+</code></pre><p>Οι αγκύλες σημαίνουν «εδώ μπαίνει μια τιμή, που λέγεται <code>id</code>».</p>
+<h3>2. Διαβάζεις την παράμετρο</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useLocalSearchParams, <span class="hljs-title class_">Stack</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-router&quot;</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Text</span>, <span class="hljs-title class_">View</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+<span class="hljs-keyword">import</span> { movies } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@/data/movies&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">MovieDetails</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> { id } = useLocalSearchParams&lt;{ <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span> }&gt;();
+  <span class="hljs-keyword">const</span> movie = movies.<span class="hljs-title function_">find</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> <span class="hljs-title class_">String</span>(m.<span class="hljs-property">id</span>) === id);
+
+  <span class="hljs-keyword">if</span> (!movie) {
+    <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Η ταινία δεν βρέθηκε<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>;
+  }
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">title:</span> <span class="hljs-attr">movie.title</span> }} /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{movie.title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  );
+}
+</code></pre><p>⚠️ Οι παράμετροι έρχονται <strong>πάντα ως string</strong>. Γι&#39; αυτό <code>String(m.id) === id</code> (ή <code>Number(id)</code>).</p>
+<h3>3. Πλοήγηση με παράμετρο</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Link</span> href={<span class="hljs-string">`/movie/<span class="hljs-subst">${movie.id}</span>`</span>}&gt;...&lt;/<span class="hljs-title class_">Link</span>&gt;
+
+<span class="hljs-comment">// ή, πιο ασφαλές για τους τύπους:</span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Link</span> <span class="hljs-attr">href</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">pathname:</span> &quot;/<span class="hljs-attr">movie</span>/[<span class="hljs-attr">id</span>]&quot;, <span class="hljs-attr">params:</span> { <span class="hljs-attr">id:</span> <span class="hljs-attr">movie.id</span> } }}&gt;</span>...<span class="hljs-tag">&lt;/<span class="hljs-name">Link</span>&gt;</span></span>
+
+<span class="hljs-comment">// από κώδικα:</span>
+router.<span class="hljs-title function_">push</span>(<span class="hljs-string">`/movie/<span class="hljs-subst">${movie.id}</span>`</span>);
+</code></pre><h3>4. Ολόκληρη η κάρτα πατιέται</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Link</span> href={<span class="hljs-string">`/movie/<span class="hljs-subst">${item.id}</span>`</span>} asChild&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">MovieCard</span> <span class="hljs-attr">movie</span>=<span class="hljs-string">{item}</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">Link</span>&gt;
+</code></pre><h3>5. Τι περνάς στην παράμετρο</h3>
+<p>Περνάς <strong>μόνο το id</strong>, όχι ολόκληρο το object. Η οθόνη λεπτομερειών βρίσκει τα δεδομένα μόνη της (από τον πίνακα, ή αργότερα από το API). Έτσι η οθόνη δουλεύει και αν ανοίξει από link ή ειδοποίηση.</p>
+<h3>6. Query params</h3>
+<pre><code class="hljs language-tsx">router.<span class="hljs-title function_">push</span>({ <span class="hljs-attr">pathname</span>: <span class="hljs-string">&quot;/search&quot;</span>, <span class="hljs-attr">params</span>: { <span class="hljs-attr">q</span>: <span class="hljs-string">&quot;rocky&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">1976</span> } });
+<span class="hljs-comment">// στην οθόνη: const { q, year } = useLocalSearchParams();</span>
+</code></pre><h3>7. Typed routes</h3>
+<p>Αν στο <code>app.json</code> υπάρχει <code>&quot;experiments&quot;: { &quot;typedRoutes&quot;: true }</code> (υπάρχει στο πρότυπο), η TS σου βγάζει λάθος αν γράψεις <code>href</code> που δεν αντιστοιχεί σε οθόνη.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Φτιάξε <code>app/movie/[id].tsx</code>. Στο root <code>_layout.tsx</code> δεν χρειάζεται να το δηλώσεις, αλλά μπορείς να του δώσεις επιλογές με <code>&lt;Stack.Screen name=&quot;movie/[id]&quot; ... /&gt;</code>.</li>
+<li>Στη λίστα, κάθε κάρτα πατιέται και ανοίγει τις λεπτομέρειες.</li>
+<li>Η σελίδα λεπτομερειών δείχνει: μεγάλη αφίσα (πλάτος οθόνης, <code>aspectRatio: 2 / 3</code>), τίτλο, χρονιά, σκηνοθέτη, είδη σε «χάπια», περιγραφή. Τύλιξέ τα σε <code>ScrollView</code>.</li>
+<li>Ο τίτλος της κεφαλίδας να είναι ο τίτλος της ταινίας.</li>
+<li>Αν το id δεν υπάρχει: «Η ταινία δεν βρέθηκε» και κουμπί «Πίσω».</li>
+<li>Στο κάτω μέρος: «Παρόμοιες ταινίες», μια οριζόντια λίστα με ταινίες του ίδιου είδους. Πατώντας μία, ανοίγουν οι δικές της λεπτομέρειες.</li>
+<li><strong>Bonus:</strong> κουμπί «Κοινοποίηση» με το ενσωματωμένο <code>Share</code> του <code>react-native</code>: <code>Share.share({ message: &quot;Δες το Rocky!&quot; })</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 7 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week07/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week07/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

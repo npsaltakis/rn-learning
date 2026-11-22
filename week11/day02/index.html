@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 11 – Μέρα 2: this, classes, κληρονομικότητα</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week11/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 11 – Μέρα 2: <code>this</code>, classes, κληρονομικότητα</h1>
+<p>Στο React γράφεις functions, όχι classes. Όμως <strong>πολλές βιβλιοθήκες</strong> χρησιμοποιούν classes (<code>new QueryClient()</code>, <code>new Error()</code>, <code>new Date()</code>, <code>new AbortController()</code>), και θα δεις classes σε παλιό κώδικα. Πρέπει να τις διαβάζεις άνετα.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Class: «καλούπι» για objects</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Movie</span> {
+  <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span>;
+
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span></span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">title</span> = title;
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">year</span> = year;
+  }
+
+  <span class="hljs-title function_">age</span>(): <span class="hljs-built_in">number</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Date</span>().<span class="hljs-title function_">getFullYear</span>() - <span class="hljs-variable language_">this</span>.<span class="hljs-property">year</span>;
+  }
+
+  <span class="hljs-title function_">describe</span>(): <span class="hljs-built_in">string</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-variable language_">this</span>.title}</span> (<span class="hljs-subst">${<span class="hljs-variable language_">this</span>.year}</span>) – <span class="hljs-subst">${<span class="hljs-variable language_">this</span>.age()}</span> χρόνια`</span>;
+  }
+}
+
+<span class="hljs-keyword">const</span> rocky = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Movie</span>(<span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-number">1976</span>);
+rocky.<span class="hljs-title function_">describe</span>();
+</code></pre><ul>
+<li><code>constructor</code>: τρέχει όταν κάνεις <code>new</code>.</li>
+<li><code>this</code>: «αυτό το συγκεκριμένο object».</li>
+</ul>
+<p>Θα δεις συχνά σε κώδικα και αυτή τη συντομία της TS:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Movie</span> {
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-keyword">public</span> <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>, <span class="hljs-keyword">public</span> <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span></span>) {}
+}
+</code></pre><p>⚠️ Εμείς τρέχουμε τα <code>.ts</code> κατευθείαν με <code>node</code>, που <strong>δεν</strong> υποστηρίζει αυτή τη μορφή (και το <code>tsconfig</code> μας τη χτυπάει). Γράψε τα πεδία κανονικά, όπως πάνω.</p>
+<h3>2. <code>private</code>, <code>readonly</code>, <code>#</code></h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Wallet</span> {
+  #balance = <span class="hljs-number">0</span>;                   <span class="hljs-comment">// πραγματικά ιδιωτικό (JS)</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">owner</span>: <span class="hljs-built_in">string</span>;
+
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">owner</span>: <span class="hljs-built_in">string</span></span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">owner</span> = owner;
+  }
+
+  <span class="hljs-title function_">deposit</span>(<span class="hljs-params"><span class="hljs-attr">amount</span>: <span class="hljs-built_in">number</span></span>) {
+    <span class="hljs-keyword">if</span> (amount &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Μόνο θετικά ποσά&quot;</span>);
+    <span class="hljs-variable language_">this</span>.#balance += amount;
+  }
+
+  <span class="hljs-keyword">get</span> <span class="hljs-title function_">balance</span>() {                 <span class="hljs-comment">// getter: διαβάζεται σαν πεδίο</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.#balance;
+  }
+}
+
+<span class="hljs-keyword">const</span> w = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Wallet</span>(<span class="hljs-string">&quot;Nick&quot;</span>);
+w.<span class="hljs-title function_">deposit</span>(<span class="hljs-number">10</span>);
+w.<span class="hljs-property">balance</span>;      <span class="hljs-comment">// 10</span>
+<span class="hljs-comment">// w.#balance;  // ❌</span>
+</code></pre><p>Η TS έχει και τη λέξη <code>private</code>, αλλά αυτή ελέγχεται μόνο από την TS. Το <code>#</code> είναι ιδιωτικό και όταν τρέχει ο κώδικας.</p>
+<h3>3. Κληρονομικότητα: <code>extends</code>, <code>super</code></h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Series</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">Movie</span> {
+  <span class="hljs-attr">seasons</span>: <span class="hljs-built_in">number</span>;
+
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">seasons</span>: <span class="hljs-built_in">number</span></span>) {
+    <span class="hljs-variable language_">super</span>(title, year);         <span class="hljs-comment">// καλεί τον constructor του Movie</span>
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">seasons</span> = seasons;
+  }
+
+  <span class="hljs-title function_">describe</span>(): <span class="hljs-built_in">string</span> {          <span class="hljs-comment">// «αντικαθιστά» τη μέθοδο του γονιού</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-variable language_">super</span>.describe()}</span> · <span class="hljs-subst">${<span class="hljs-variable language_">this</span>.seasons}</span> σεζόν`</span>;
+  }
+}
+</code></pre><h3>4. Η παγίδα του <code>this</code></h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> rocky = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Movie</span>(<span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-number">1976</span>);
+<span class="hljs-keyword">const</span> fn = rocky.<span class="hljs-property">describe</span>;
+<span class="hljs-title function_">fn</span>(); <span class="hljs-comment">// ❌ TypeError: το this είναι undefined</span>
+</code></pre><p>Όταν «αποσπάς» μια μέθοδο από το object της, χάνει το <code>this</code>. Γι&#39; αυτό σε παλιό React κώδικα με classes έβλεπες <code>this.handleClick = this.handleClick.bind(this)</code>.</p>
+<p>Οι <strong>arrow functions δεν έχουν δικό τους <code>this</code></strong>: παίρνουν το <code>this</code> του σημείου όπου γράφτηκαν. Αυτός είναι ένας λόγος που το σύγχρονο React (functions + arrows) είναι πιο απλό.</p>
+<h3>5. Custom errors: η πιο χρήσιμη class</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ApiError</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">Error</span> {
+  <span class="hljs-attr">status</span>: <span class="hljs-built_in">number</span>;
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">status</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">message</span>: <span class="hljs-built_in">string</span></span>) {
+    <span class="hljs-variable language_">super</span>(message);
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">name</span> = <span class="hljs-string">&quot;ApiError&quot;</span>;
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">status</span> = status;
+  }
+}
+
+<span class="hljs-keyword">try</span> {
+  <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ApiError</span>(<span class="hljs-number">404</span>, <span class="hljs-string">&quot;Δεν βρέθηκε&quot;</span>);
+} <span class="hljs-keyword">catch</span> (e) {
+  <span class="hljs-keyword">if</span> (e <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">ApiError</span> &amp;&amp; e.<span class="hljs-property">status</span> === <span class="hljs-number">404</span>) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;Εμφάνισε οθόνη «δεν βρέθηκε»&quot;</span>);
+  }
+}
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>week11/day02/index.ts</code>:</p>
+<ol>
+<li>Class <code>Movie</code> με <code>title</code>, <code>year</code>, <code>rating</code>, και μεθόδους <code>age()</code> και <code>describe()</code>.</li>
+<li>Class <code>Series extends Movie</code> με <code>seasons</code>, και <code>describe()</code> που προσθέτει τις σεζόν.</li>
+<li>Class <code>Watchlist</code> με ιδιωτικό πίνακα <code>#items</code>, και μεθόδους <code>add(movie)</code>, <code>remove(title)</code>, <code>get count()</code> και <code>best()</code> (η καλύτερη με βάση το rating). Το <code>add</code> πετάει σφάλμα αν η ταινία υπάρχει ήδη.</li>
+<li>Δοκίμασε την παγίδα του <code>this</code> (αποσπασμένη μέθοδος) και δες το σφάλμα. Μετά διόρθωσέ το με <code>.bind(...)</code>.</li>
+<li>Φτιάξε <code>class ApiError extends Error</code> με <code>status</code>. Γράψε μια <code>fetchJson(url)</code> που πετάει <code>ApiError</code> όταν <code>!res.ok</code>, και πιάσ&#39; το με <code>instanceof</code>.</li>
+<li><strong>Bonus:</strong> ξαναγράψε το <code>Watchlist</code> <strong>χωρίς</strong> class, με closure (όπως χθες). Ποιο σου φαίνεται πιο καθαρό;</li>
+</ol>
+<pre><code class="hljs">node week11/day02/index.ts
+</code></pre><h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 11 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week11/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

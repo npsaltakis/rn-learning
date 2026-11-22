@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 10 – Μέρα 5: Play Console: πώς ανεβαίνει μια app 🚀</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week10/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week10/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 10 – Μέρα 5: Play Console: πώς ανεβαίνει μια app 🚀</h1>
+<p>Σήμερα μαθαίνεις <strong>όλη τη διαδρομή</strong> μέχρι το Google Play. Δεν είναι υποχρεωτικό να τη δημοσιεύσεις, αλλά πρέπει να ξέρεις πώς γίνεται.</p>
+<h2>Θεωρία (30&#39;)</h2>
+<h3>1. Λογαριασμός developer</h3>
+<ul>
+<li><a href="https://play.google.com/console">play.google.com/console</a>: <strong>25 $ μία φορά</strong> (όχι κάθε χρόνο, όπως η Apple).</li>
+<li>Ζητάει επαλήθευση ταυτότητας, που μπορεί να πάρει λίγες μέρες.</li>
+</ul>
+<h3>2. ⚠️ Ο κανόνας των 12 δοκιμαστών</h3>
+<p>Για <strong>νέους προσωπικούς λογαριασμούς</strong>, η Google ζητάει πριν από τη δημόσια κυκλοφορία:</p>
+<ul>
+<li><strong>Closed testing</strong> με τουλάχιστον <strong>12 δοκιμαστές</strong></li>
+<li>για <strong>14 συνεχόμενες μέρες</strong></li>
+</ul>
+<p>Μόνο μετά μπορείς να ζητήσεις πρόσβαση στην παραγωγή (production). Ξεκίνα να μαζεύεις φίλους από νωρίς! (Οι εταιρικοί λογαριασμοί δεν έχουν αυτόν τον κανόνα.)</p>
+<h3>3. Τα «κανάλια» (tracks)</h3>
+<table>
+<thead>
+<tr>
+<th>Track</th>
+<th>Για</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Internal testing</strong></td>
+<td>έως 100 άτομα, χωρίς έλεγχο από τη Google, διαθέσιμο σε λίγα λεπτά</td>
+</tr>
+<tr>
+<td><strong>Closed testing</strong></td>
+<td>συγκεκριμένοι δοκιμαστές (εδώ μετράνε οι 12 × 14 μέρες)</td>
+</tr>
+<tr>
+<td><strong>Open testing</strong></td>
+<td>οποιοσδήποτε μπορεί να γίνει δοκιμαστής</td>
+</tr>
+<tr>
+<td><strong>Production</strong></td>
+<td>όλοι, στο Play Store</td>
+</tr>
+</tbody></table>
+<h3>4. Τι πρέπει να συμπληρώσεις</h3>
+<p>Η Google δεν δέχεται app χωρίς:</p>
+<ul>
+<li><strong>Store listing:</strong> όνομα, σύντομη περιγραφή (80 χαρακτήρες), πλήρης περιγραφή, εικονίδιο 512×512, feature graphic 1024×500, <strong>screenshots</strong> (τουλάχιστον 2)</li>
+<li><strong>Privacy policy:</strong> ένα URL με πολιτική απορρήτου. <strong>Υποχρεωτικό</strong>, ειδικά αφού έχεις login (Supabase). Μπορείς να τη φιλοξενήσεις δωρεάν, π.χ. σε GitHub Pages ή Notion.</li>
+<li><strong>Data safety:</strong> τι δεδομένα μαζεύεις (email για login, φωτογραφία προφίλ) και γιατί</li>
+<li><strong>Content rating:</strong> ερωτηματολόγιο για την ηλικιακή καταλληλότητα</li>
+<li><strong>Target audience:</strong> ηλικίες</li>
+<li><strong>App access:</strong> αν θέλει login, δίνεις στη Google έναν <strong>δοκιμαστικό λογαριασμό</strong> για τον έλεγχο</li>
+<li>Αν η app επιτρέπει δημιουργία λογαριασμού, πρέπει να υπάρχει και τρόπος <strong>διαγραφής</strong> λογαριασμού</li>
+</ul>
+<h3>5. Το αρχείο</h3>
+<p>Για το Play Store ανεβάζεις <strong>AAB</strong> (Android App Bundle), από το <code>production</code> profile:</p>
+<pre><code class="hljs">eas build -p android --profile production
+</code></pre><h3>6. Αποστολή</h3>
+<p><strong>Την πρώτη φορά</strong> ανεβάζεις το AAB <strong>με το χέρι</strong> στο Play Console (Internal testing → Create release → upload). Μετά, μπορείς να το κάνεις αυτόματα:</p>
+<pre><code class="hljs">eas submit -p android --latest
+</code></pre><p>Για το αυτόματο χρειάζεται ένα «service account key» από το Google Cloud. Ο οδηγός του Expo εξηγεί βήμα βήμα: ψάξε «EAS Submit Android» στο docs.expo.dev.</p>
+<h3>7. Ενημερώσεις</h3>
+<p>Κάθε νέα έκδοση: νέο build (με <code>autoIncrement</code>, ο αριθμός ανεβαίνει μόνος του) → submit → νέο release στο track που θες.</p>
+<h2>Άσκηση (30&#39;)</h2>
+<p>Ακόμα κι αν δεν δημοσιεύσεις τώρα, ετοίμασε <strong>τα υλικά</strong>, στον φάκελο <code>week10/day05/store/</code>:</p>
+<ol>
+<li><code>listing.md</code>: όνομα, σύντομη περιγραφή (≤ 80 χαρακτήρες), πλήρης περιγραφή (με λίστα λειτουργιών).</li>
+<li><code>privacy-policy.md</code>: μια απλή πολιτική απορρήτου. Τι μαζεύεις (email, αγαπημένα, φωτογραφία), πού αποθηκεύεται (Supabase, στο κινητό), πώς ζητάει κάποιος διαγραφή. (Μπορείς να ζητήσεις από ένα AI ένα πρώτο προσχέδιο και να το προσαρμόσεις.)</li>
+<li><strong>4 screenshots</strong> από την app στο κινητό: αρχική, λεπτομέρειες, αναζήτηση, αγαπημένα.</li>
+<li>Εικονίδιο 512×512 και feature graphic 1024×500.</li>
+<li>Λίστα με 12+ φίλους/συναδέλφους με Android που θα μπορούσαν να γίνουν δοκιμαστές.</li>
+<li><strong>Bonus:</strong> αν θες να προχωρήσεις, κάνε τον λογαριασμό και ανέβασε την app στο <strong>Internal testing</strong>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 10 – Υλικά Play Store&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week10/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week10/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 8 – Μέρα 5: Φόρμες με React Hook Form + Zod</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week08/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week08/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 8 – Μέρα 5: Φόρμες με React Hook Form + Zod</h1>
+<p>Για μια φόρμα με 2 πεδία αρκεί το <code>useState</code>. Για login, εγγραφή ή προφίλ με 6 πεδία, validation και μηνύματα λάθους, γίνεται χάος. Το <strong>React Hook Form</strong> κάνει τη διαχείριση και το <strong>Zod</strong> περιγράφει τους κανόνες.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Εγκατάσταση</h3>
+<pre><code class="hljs">npm install react-hook-form zod @hookform/resolvers
+</code></pre><h3>2. Κανόνες με Zod</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { z } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;zod&quot;</span>;
+
+<span class="hljs-keyword">const</span> movieSchema = z.<span class="hljs-title function_">object</span>({
+  <span class="hljs-attr">title</span>: z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">min</span>(<span class="hljs-number">2</span>, <span class="hljs-string">&quot;Τουλάχιστον 2 χαρακτήρες&quot;</span>),
+  <span class="hljs-attr">year</span>: z.<span class="hljs-property">coerce</span>
+    .<span class="hljs-title function_">number</span>({ <span class="hljs-attr">message</span>: <span class="hljs-string">&quot;Γράψε αριθμό&quot;</span> })
+    .<span class="hljs-title function_">int</span>()
+    .<span class="hljs-title function_">min</span>(<span class="hljs-number">1900</span>, <span class="hljs-string">&quot;Από το 1900 και μετά&quot;</span>)
+    .<span class="hljs-title function_">max</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Date</span>().<span class="hljs-title function_">getFullYear</span>(), <span class="hljs-string">&quot;Όχι στο μέλλον&quot;</span>),
+  <span class="hljs-attr">director</span>: z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">optional</span>(),
+});
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">MovieForm</span> = z.<span class="hljs-property">infer</span>&lt;<span class="hljs-keyword">typeof</span> movieSchema&gt;; <span class="hljs-comment">// ο τύπος βγαίνει ΑΥΤΟΜΑΤΑ από τους κανόνες</span>
+</code></pre><ul>
+<li><code>z.coerce.number()</code>: μετατρέπει το κείμενο του <code>TextInput</code> σε αριθμό.</li>
+<li><code>z.infer</code>: δεν γράφεις τον τύπο δύο φορές.</li>
+</ul>
+<h3>3. Η φόρμα</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useForm, <span class="hljs-title class_">Controller</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-hook-form&quot;</span>;
+<span class="hljs-keyword">import</span> { zodResolver } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@hookform/resolvers/zod&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">AddMovie</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> {
+    control,
+    handleSubmit,
+    reset,
+    <span class="hljs-attr">formState</span>: { errors, isSubmitting },
+  } = <span class="hljs-title function_">useForm</span>({
+    <span class="hljs-attr">resolver</span>: <span class="hljs-title function_">zodResolver</span>(movieSchema),
+    <span class="hljs-attr">defaultValues</span>: { <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-keyword">new</span> <span class="hljs-title class_">Date</span>().<span class="hljs-title function_">getFullYear</span>(), <span class="hljs-attr">director</span>: <span class="hljs-string">&quot;&quot;</span> },
+  });
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">onSubmit</span> = (<span class="hljs-params"><span class="hljs-attr">data</span>: <span class="hljs-title class_">MovieForm</span></span>) =&gt; {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(data); <span class="hljs-comment">// ΜΟΝΟ αν περάσουν όλοι οι κανόνες</span>
+    <span class="hljs-title function_">reset</span>();
+  };
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Controller</span>
+        <span class="hljs-attr">control</span>=<span class="hljs-string">{control}</span>
+        <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;title&quot;</span>
+        <span class="hljs-attr">render</span>=<span class="hljs-string">{({</span> <span class="hljs-attr">field:</span> { <span class="hljs-attr">value</span>, <span class="hljs-attr">onChange</span>, <span class="hljs-attr">onBlur</span> } }) =&gt;</span> (
+          <span class="hljs-tag">&lt;<span class="hljs-name">TextInput</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{value}</span> <span class="hljs-attr">onChangeText</span>=<span class="hljs-string">{onChange}</span> <span class="hljs-attr">onBlur</span>=<span class="hljs-string">{onBlur}</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{styles.input}</span> /&gt;</span>
+        )}
+      /&gt;
+      {errors.title &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{styles.error}</span>&gt;</span>{errors.title.message}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>}
+
+      <span class="hljs-tag">&lt;<span class="hljs-name">AppButton</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;Αποθήκευση&quot;</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{handleSubmit(onSubmit)}</span> <span class="hljs-attr">disabled</span>=<span class="hljs-string">{isSubmitting}</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  );
+}
+</code></pre><ul>
+<li>Στο React Native δεν υπάρχει <code>&lt;input&gt;</code>, γι&#39; αυτό κάθε πεδίο μπαίνει σε <code>Controller</code>.</li>
+<li>Το <code>handleSubmit(onSubmit)</code> ελέγχει όλους τους κανόνες. Αν κάτι είναι λάθος, γεμίζει το <code>errors</code> και <strong>δεν</strong> καλεί το <code>onSubmit</code>.</li>
+</ul>
+<h3>4. Ξαναχρησιμοποιήσιμο πεδίο</h3>
+<p>Για να μη γράφεις <code>Controller</code> + <code>TextInput</code> + error κάθε φορά, φτιάξε <code>components/FormInput.tsx</code> που τα ενώνει:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">FormInput</span> control={control} name=<span class="hljs-string">&quot;title&quot;</span> label=<span class="hljs-string">&quot;Τίτλος&quot;</span> error={errors.<span class="hljs-property">title</span>?.<span class="hljs-property">message</span>} /&gt;
+</code></pre><h3>5. Χρήσιμοι κανόνες Zod</h3>
+<pre><code class="hljs language-tsx">z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">email</span>(<span class="hljs-string">&quot;Μη έγκυρο email&quot;</span>)
+z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">min</span>(<span class="hljs-number">8</span>, <span class="hljs-string">&quot;Τουλάχιστον 8 χαρακτήρες&quot;</span>)
+z.<span class="hljs-title function_">enum</span>([<span class="hljs-string">&quot;drama&quot;</span>, <span class="hljs-string">&quot;action&quot;</span>, <span class="hljs-string">&quot;comedy&quot;</span>])
+z.<span class="hljs-title function_">boolean</span>()
+<span class="hljs-comment">// δύο πεδία που πρέπει να ταιριάζουν:</span>
+z.<span class="hljs-title function_">object</span>({ <span class="hljs-attr">password</span>: z.<span class="hljs-title function_">string</span>(), <span class="hljs-attr">confirm</span>: z.<span class="hljs-title function_">string</span>() })
+  .<span class="hljs-title function_">refine</span>(<span class="hljs-function">(<span class="hljs-params">d</span>) =&gt;</span> d.<span class="hljs-property">password</span> === d.<span class="hljs-property">confirm</span>, { <span class="hljs-attr">message</span>: <span class="hljs-string">&quot;Δεν ταιριάζουν&quot;</span>, <span class="hljs-attr">path</span>: [<span class="hljs-string">&quot;confirm&quot;</span>] })
+</code></pre><p>💡 Το Zod το χρησιμοποιείς και για έλεγχο δεδομένων από API: <code>showSchema.parse(await res.json())</code>. Θυμάσαι ότι η TS «σε εμπιστεύεται» στο <code>fetch</code>; Το Zod <strong>ελέγχει</strong> στ&#39; αλήθεια.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>rn-lab</code>:</p>
+<ol>
+<li>Ξαναγράψε το modal «Νέα ταινία» με React Hook Form + Zod: τίτλος (2+ χαρακτήρες), χρονιά (1900 έως σήμερα), σκηνοθέτης (προαιρετικό), είδος (<code>z.enum</code>, επιλογή με 3–4 κουμπιά-«χάπια»).</li>
+<li>Κόκκινα μηνύματα κάτω από κάθε πεδίο με λάθος.</li>
+<li>Με επιτυχία: <code>addMovie</code> στο Zustand store, <code>reset()</code>, <code>router.back()</code>.</li>
+<li>Φτιάξε το <code>components/FormInput.tsx</code> και χρησιμοποίησέ το για τα πεδία κειμένου.</li>
+<li>Φτιάξε μια οθόνη «Εγγραφή» (δεν συνδέεται ακόμα πουθενά): email, κωδικός (8+), επιβεβαίωση κωδικού (<code>refine</code>). Χρησιμοποίησε <code>secureTextEntry</code>, <code>autoCapitalize=&quot;none&quot;</code> και <code>keyboardType=&quot;email-address&quot;</code>. Την επόμενη εβδομάδα θα τη συνδέσουμε με το Supabase!</li>
+<li><strong>Bonus:</strong> με <code>showSchema.safeParse(data)</code> έλεγξε τα δεδομένα από το TVmaze. Αν το <code>success</code> είναι <code>false</code>, τύπωσε το <code>error</code> στο console.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 8 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week08/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week08/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

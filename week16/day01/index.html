@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 16 – Μέρα 1: Τοποθεσία και χάρτες 🗺️</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week15/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week16/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 16 – Μέρα 1: Τοποθεσία και χάρτες 🗺️</h1>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Εγκατάσταση</h3>
+<pre><code class="hljs">npx expo install expo-location react-native-maps
+</code></pre><p>Και τα δύο δουλεύουν στο Expo Go.</p>
+<h3>2. Η τοποθεσία του χρήστη</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">Location</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-location&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">getLocation</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> { status } = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Location</span>.<span class="hljs-title function_">requestForegroundPermissionsAsync</span>();
+  <span class="hljs-keyword">if</span> (status !== <span class="hljs-string">&quot;granted&quot;</span>) {
+    <span class="hljs-title class_">Alert</span>.<span class="hljs-title function_">alert</span>(<span class="hljs-string">&quot;Χωρίς τοποθεσία&quot;</span>, <span class="hljs-string">&quot;Μπορείς να ψάξεις πόλη με το χέρι.&quot;</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+  }
+  <span class="hljs-keyword">const</span> pos = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Location</span>.<span class="hljs-title function_">getCurrentPositionAsync</span>({ <span class="hljs-attr">accuracy</span>: <span class="hljs-title class_">Location</span>.<span class="hljs-property">Accuracy</span>.<span class="hljs-property">Balanced</span> });
+  <span class="hljs-keyword">return</span> { <span class="hljs-attr">lat</span>: pos.<span class="hljs-property">coords</span>.<span class="hljs-property">latitude</span>, <span class="hljs-attr">lng</span>: pos.<span class="hljs-property">coords</span>.<span class="hljs-property">longitude</span> };
+};
+</code></pre><ul>
+<li><strong>Foreground</strong>: μόνο όσο η app είναι ανοιχτή (σχεδόν πάντα αρκεί).</li>
+<li><strong>Background</strong>: και κλειστή. Θέλει ειδική άδεια και αυστηρό έλεγχο από τα stores. Απόφυγέ το αν δεν είναι απαραίτητο.</li>
+<li><code>Accuracy.Balanced</code> είναι αρκετό και πιο γρήγορο/οικονομικό από το <code>High</code>.</li>
+<li>Πιο γρήγορα, αλλά λιγότερο φρέσκα: <code>Location.getLastKnownPositionAsync()</code>.</li>
+</ul>
+<h3>3. Διεύθυνση ↔ συντεταγμένες</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [place] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Location</span>.<span class="hljs-title function_">reverseGeocodeAsync</span>({ latitude, longitude });
+place.<span class="hljs-property">city</span>;   <span class="hljs-comment">// &quot;Αθήνα&quot;</span>
+</code></pre><h3>4. Χάρτης</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> <span class="hljs-title class_">MapView</span>, { <span class="hljs-title class_">Marker</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-maps&quot;</span>;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MapView</span>
+  <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span> }}
+  <span class="hljs-attr">initialRegion</span>=<span class="hljs-string">{{</span>
+    <span class="hljs-attr">latitude:</span> <span class="hljs-attr">37.9838</span>,
+    <span class="hljs-attr">longitude:</span> <span class="hljs-attr">23.7275</span>,
+    <span class="hljs-attr">latitudeDelta:</span> <span class="hljs-attr">0.05</span>,   // <span class="hljs-attr">πόσο</span> «<span class="hljs-attr">ζουμ</span>» (<span class="hljs-attr">μικρότερο</span> = <span class="hljs-string">πιο</span> <span class="hljs-attr">κοντά</span>)
+    <span class="hljs-attr">longitudeDelta:</span> <span class="hljs-attr">0.05</span>,
+  }}
+  <span class="hljs-attr">showsUserLocation</span>
+&gt;</span>
+  {cinemas.map((c) =&gt; (
+    <span class="hljs-tag">&lt;<span class="hljs-name">Marker</span>
+      <span class="hljs-attr">key</span>=<span class="hljs-string">{c.id}</span>
+      <span class="hljs-attr">coordinate</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">latitude:</span> <span class="hljs-attr">c.lat</span>, <span class="hljs-attr">longitude:</span> <span class="hljs-attr">c.lng</span> }}
+      <span class="hljs-attr">title</span>=<span class="hljs-string">{c.name}</span>
+      <span class="hljs-attr">description</span>=<span class="hljs-string">{c.address}</span>
+      <span class="hljs-attr">onCalloutPress</span>=<span class="hljs-string">{()</span> =&gt;</span> router.push(`/cinema/${c.id}`)}
+    /&gt;
+  ))}
+<span class="hljs-tag">&lt;/<span class="hljs-name">MapView</span>&gt;</span></span>
+</code></pre><ul>
+<li>Στο iOS χρησιμοποιεί τους χάρτες της Apple, στο Android τους Google Maps.</li>
+<li>⚠️ Για το τελικό build στο Android χρειάζεσαι <strong>Google Maps API key</strong> (στο <code>app.json</code>, <code>android.config.googleMaps.apiKey</code>). Στο Expo Go δουλεύει χωρίς.</li>
+</ul>
+<h3>5. Κίνηση του χάρτη από κώδικα</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> mapRef = useRef&lt;<span class="hljs-title class_">MapView</span>&gt;(<span class="hljs-literal">null</span>);
+mapRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">animateToRegion</span>({ latitude, longitude, <span class="hljs-attr">latitudeDelta</span>: <span class="hljs-number">0.02</span>, <span class="hljs-attr">longitudeDelta</span>: <span class="hljs-number">0.02</span> }, <span class="hljs-number">500</span>);
+</code></pre><h3>6. Δεδομένα «κοντινών μερών» δωρεάν</h3>
+<p>Το <strong>OpenStreetMap</strong> έχει δωρεάν API (Overpass). Π.χ. σινεμά σε ακτίνα 5 χλμ.:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> query = <span class="hljs-string">`[out:json];node[&quot;amenity&quot;=&quot;cinema&quot;](around:5000,<span class="hljs-subst">${lat}</span>,<span class="hljs-subst">${lng}</span>);out;`</span>;
+<span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&quot;https://overpass-api.de/api/interpreter&quot;</span>, { <span class="hljs-attr">method</span>: <span class="hljs-string">&quot;POST&quot;</span>, <span class="hljs-attr">body</span>: query });
+<span class="hljs-keyword">const</span> data = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">json</span>(); <span class="hljs-comment">// data.elements: [{ id, lat, lon, tags: { name } }]</span>
+</code></pre><p>Είναι δωρεάν δημόσια υπηρεσία: μην τη «χτυπάς» συνέχεια. Κράτα τα αποτελέσματα στο cache του TanStack Query.</p>
+<h3>7. Απόσταση</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">distanceKm</span> = (<span class="hljs-params"><span class="hljs-attr">a</span>: <span class="hljs-title class_">LatLng</span>, <span class="hljs-attr">b</span>: <span class="hljs-title class_">LatLng</span></span>) =&gt; {
+  <span class="hljs-keyword">const</span> R = <span class="hljs-number">6371</span>;
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">toRad</span> = (<span class="hljs-params"><span class="hljs-attr">d</span>: <span class="hljs-built_in">number</span></span>) =&gt; (d * <span class="hljs-title class_">Math</span>.<span class="hljs-property">PI</span>) / <span class="hljs-number">180</span>;
+  <span class="hljs-keyword">const</span> dLat = <span class="hljs-title function_">toRad</span>(b.<span class="hljs-property">lat</span> - a.<span class="hljs-property">lat</span>);
+  <span class="hljs-keyword">const</span> dLng = <span class="hljs-title function_">toRad</span>(b.<span class="hljs-property">lng</span> - a.<span class="hljs-property">lng</span>);
+  <span class="hljs-keyword">const</span> h = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sin</span>(dLat / <span class="hljs-number">2</span>) ** <span class="hljs-number">2</span> + <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">cos</span>(<span class="hljs-title function_">toRad</span>(a.<span class="hljs-property">lat</span>)) * <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">cos</span>(<span class="hljs-title function_">toRad</span>(b.<span class="hljs-property">lat</span>)) * <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sin</span>(dLng / <span class="hljs-number">2</span>) ** <span class="hljs-number">2</span>;
+  <span class="hljs-keyword">return</span> <span class="hljs-number">2</span> * R * <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">asin</span>(<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sqrt</span>(h));
+};
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>rn-lab</code>:</p>
+<ol>
+<li>Οθόνη «Πού είμαι;»: κουμπί που ζητάει άδεια, παίρνει τη θέση και δείχνει συντεταγμένες και πόλη (reverse geocode).</li>
+<li>Αν ο χρήστης αρνηθεί: φιλικό μήνυμα και κουμπί «Άνοιγμα ρυθμίσεων» (<code>Linking.openSettings()</code>).</li>
+<li>Χάρτης γύρω από τη θέση σου με <code>showsUserLocation</code>.</li>
+<li>Φέρε από το Overpass τα σινεμά σε ακτίνα 5 χλμ. και δείξ&#39; τα ως markers.</li>
+<li>Κάτω από τον χάρτη, λίστα με τα σινεμά ταξινομημένα κατά απόσταση. Πάτημα σε ένα: ο χάρτης πηγαίνει εκεί με <code>animateToRegion</code>.</li>
+<li><strong>Bonus:</strong> κουμπί «📍» πάνω στον χάρτη που τον επαναφέρει στη θέση σου.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 16 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week15/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week16/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 3 – Μέρα 4: Λίστες και key</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week03/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week03/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 3 – Μέρα 4: Λίστες και <code>key</code></h1>
+<p>Εδώ ενώνεται ό,τι έμαθες: παίρνεις έναν <strong>πίνακα δεδομένων</strong> και τον κάνεις <strong>πίνακα components</strong> με το <code>map</code> της εβδομάδας 1.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>map</code> → JSX</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> movies = [
+  { <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">1976</span> },
+  { <span class="hljs-attr">id</span>: <span class="hljs-number">2</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rambo&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">1982</span> },
+  { <span class="hljs-attr">id</span>: <span class="hljs-number">3</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Creed&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">2015</span> },
+];
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">MovieList</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+      {movies.map((movie) =&gt; {
+        return <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{movie.id}</span>&gt;</span>{movie.title} ({movie.year})<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>;
+      })}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span></span>
+  );
+};
+</code></pre><h3>2. Το <code>key</code>: υποχρεωτικό</h3>
+<p>Κάθε στοιχείο μιας λίστας χρειάζεται ένα <strong>μοναδικό</strong> και <strong>σταθερό</strong> <code>key</code>. Έτσι το React ξέρει ποιο στοιχείο είναι ποιο όταν η λίστα αλλάζει (προσθήκη, διαγραφή, ταξινόμηση).</p>
+<ul>
+<li>✅ <code>key={movie.id}</code>: id από τα δεδομένα</li>
+<li>⚠️ <code>key={index}</code>: μόνο αν η λίστα δεν αλλάζει ποτέ</li>
+<li>❌ <code>key={Math.random()}</code>: ποτέ</li>
+</ul>
+<p>Αν το ξεχάσεις, θα δεις στο Console του browser (F12): <code>Each child in a list should have a unique &quot;key&quot; prop</code>.</p>
+<h3>3. Λίστα από components</h3>
+<pre><code class="hljs language-tsx">{movies.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">movie</span>) =&gt;</span> {
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieCard</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{movie.id}</span> <span class="hljs-attr">title</span>=<span class="hljs-string">{movie.title}</span> <span class="hljs-attr">year</span>=<span class="hljs-string">{movie.year}</span> /&gt;</span></span>;
+})}
+</code></pre><p>Το <code>key</code> μπαίνει στο <strong>εξωτερικό</strong> στοιχείο που επιστρέφει το <code>map</code>. Δεν είναι prop που διαβάζει το component.</p>
+<p>Συντομία με spread: <code>&lt;MovieCard key={movie.id} {...movie} /&gt;</code> (δίνει όλα τα πεδία σαν props).</p>
+<h3>4. Φίλτρο και ταξινόμηση πριν τη λίστα</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> goodMovies = movies.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> m.<span class="hljs-property">rating</span> &gt;= <span class="hljs-number">7.5</span>);
+
+<span class="hljs-keyword">return</span> (
+  <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>Καλές ταινίες ({goodMovies.length})<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
+    {goodMovies.map((m) =&gt; <span class="hljs-tag">&lt;<span class="hljs-name">MovieCard</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{m.id}</span> {<span class="hljs-attr">...m</span>} /&gt;</span>)}
+  <span class="hljs-tag">&lt;/&gt;</span></span>
+);
+</code></pre><h3>5. Άδεια λίστα</h3>
+<pre><code class="hljs language-tsx">{movies.<span class="hljs-property">length</span> === <span class="hljs-number">0</span> ? (
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Δεν υπάρχουν ταινίες<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>
+) : (
+  movies.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieCard</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{m.id}</span> {<span class="hljs-attr">...m</span>} /&gt;</span></span>)
+)}
+</code></pre><p>💡 Στο React Native θα χρησιμοποιείς το <code>FlatList</code> αντί για <code>map</code> σε μεγάλες λίστες. Το <code>key</code> όμως είναι ίδια ιδέα (<code>keyExtractor</code>).</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>src/lessons/w03d04/</code>:</p>
+<ol>
+<li>Φτιάξε <code>movies.ts</code> με <code>export type Movie</code> και <code>export const movies: Movie[]</code> (τουλάχιστον 6 ταινίες, με <code>id</code>, <code>title</code>, <code>year</code>, <code>rating</code>, <code>genre</code>).</li>
+<li>Φτιάξε <code>MovieList.tsx</code> που δείχνει όλες τις ταινίες με το <code>MovieCard</code> της προηγούμενης μέρας (ή αντίγραφό του).</li>
+<li>Πάνω από τη λίστα δείξε «Σύνολο: Χ ταινίες».</li>
+<li>Δείξε μια δεύτερη λίστα «Top 3» με τις 3 καλύτερες. Υπόδειξη: <code>[...movies].sort(...).slice(0, 3)</code>.</li>
+<li>Σβήσε επίτηδες το <code>key</code> και δες το μήνυμα στο Console (F12).</li>
+<li>Δείξε μέσο όρο βαθμολογίας με <code>reduce</code>.</li>
+<li><strong>Bonus:</strong> ομαδοποίησε ανά είδος: για κάθε είδος ένας τίτλος <code>&lt;h3&gt;</code> και από κάτω οι ταινίες του. Υπόδειξη: πρώτα βρες τα μοναδικά είδη με <code>[...new Set(movies.map((m) =&gt; m.genre))]</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 3 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week03/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week03/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

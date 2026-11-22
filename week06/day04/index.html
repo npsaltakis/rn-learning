@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 6 – Μέρα 4: StyleSheet και Flexbox</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week06/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 6 – Μέρα 4: <code>StyleSheet</code> και Flexbox</h1>
+<p>Στο React Native <strong>όλη</strong> η διάταξη γίνεται με Flexbox. Αν το μάθεις καλά, μπορείς να φτιάξεις οποιαδήποτε οθόνη.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>StyleSheet.create</code></h3>
+<p>Αντί για <code>style={{ }}</code> παντού, μαζεύεις τα στυλ στο τέλος του αρχείου:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">StyleSheet</span>, <span class="hljs-title class_">Text</span>, <span class="hljs-title class_">View</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">MovieCard</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{styles.card}</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{styles.title}</span>&gt;</span>Rocky<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  );
+}
+
+<span class="hljs-keyword">const</span> styles = <span class="hljs-title class_">StyleSheet</span>.<span class="hljs-title function_">create</span>({
+  <span class="hljs-attr">card</span>: { <span class="hljs-attr">padding</span>: <span class="hljs-number">16</span>, <span class="hljs-attr">backgroundColor</span>: <span class="hljs-string">&quot;#1e1e1e&quot;</span>, <span class="hljs-attr">borderRadius</span>: <span class="hljs-number">12</span> },
+  <span class="hljs-attr">title</span>: { <span class="hljs-attr">fontSize</span>: <span class="hljs-number">22</span>, <span class="hljs-attr">fontWeight</span>: <span class="hljs-string">&quot;bold&quot;</span>, <span class="hljs-attr">color</span>: <span class="hljs-string">&quot;white&quot;</span> },
+});
+</code></pre><p>Πιο καθαρό, με αυτόματη συμπλήρωση και έλεγχο λαθών.</p>
+<p>Πολλά στυλ μαζί (το τελευταίο κερδίζει):</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">View</span> style={[styles.<span class="hljs-property">card</span>, isFavorite &amp;&amp; styles.<span class="hljs-property">favorite</span>]} /&gt;
+</code></pre><h3>2. Flexbox: οι 4 ιδιότητες που χρειάζεσαι</h3>
+<p><strong><code>flexDirection</code></strong>: προς τα πού μπαίνουν τα παιδιά</p>
+<ul>
+<li><code>&quot;column&quot;</code> (<strong>προεπιλογή στο RN</strong>): το ένα κάτω από το άλλο</li>
+<li><code>&quot;row&quot;</code>: το ένα δίπλα στο άλλο</li>
+</ul>
+<p>⚠️ Στο web η προεπιλογή είναι <code>row</code>, στο RN είναι <code>column</code>.</p>
+<p><strong><code>justifyContent</code></strong>: στοίχιση στον <strong>κύριο</strong> άξονα (κάθετα αν column, οριζόντια αν row)</p>
+<ul>
+<li><code>&quot;flex-start&quot;</code>, <code>&quot;center&quot;</code>, <code>&quot;flex-end&quot;</code>, <code>&quot;space-between&quot;</code>, <code>&quot;space-around&quot;</code>, <code>&quot;space-evenly&quot;</code></li>
+</ul>
+<p><strong><code>alignItems</code></strong>: στοίχιση στον <strong>άλλο</strong> άξονα</p>
+<ul>
+<li><code>&quot;stretch&quot;</code> (προεπιλογή), <code>&quot;flex-start&quot;</code>, <code>&quot;center&quot;</code>, <code>&quot;flex-end&quot;</code></li>
+</ul>
+<p><strong><code>flex: 1</code></strong>: «πάρε όλο τον διαθέσιμο χώρο»</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">View</span> style={{ <span class="hljs-attr">flex</span>: <span class="hljs-number">1</span> }}&gt;         {<span class="hljs-comment">/* γεμίζει την οθόνη */</span>}
+&lt;<span class="hljs-title class_">View</span> style={{ <span class="hljs-attr">flexDirection</span>: <span class="hljs-string">&quot;row&quot;</span> }}&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span> }} /&gt;</span></span>     {<span class="hljs-comment">/* 1/3 */</span>}
+  &lt;<span class="hljs-title class_">View</span> style={{ <span class="hljs-attr">flex</span>: <span class="hljs-number">2</span> }} /&gt;     {<span class="hljs-comment">/* 2/3 */</span>}
+&lt;/<span class="hljs-title class_">View</span>&gt;
+</code></pre><h3>3. <code>gap</code>: κενό ανάμεσα στα παιδιά</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">View</span> style={{ <span class="hljs-attr">flexDirection</span>: <span class="hljs-string">&quot;row&quot;</span>, <span class="hljs-attr">gap</span>: <span class="hljs-number">12</span> }}&gt;
+</code></pre><p>Πολύ πιο εύκολο από margin σε κάθε παιδί.</p>
+<h3>4. Συχνά μοτίβα</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// στο κέντρο της οθόνης</span>
+{ <span class="hljs-attr">flex</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">justifyContent</span>: <span class="hljs-string">&quot;center&quot;</span>, <span class="hljs-attr">alignItems</span>: <span class="hljs-string">&quot;center&quot;</span> }
+
+<span class="hljs-comment">// γραμμή: εικόνα αριστερά, κείμενο δεξιά</span>
+{ <span class="hljs-attr">flexDirection</span>: <span class="hljs-string">&quot;row&quot;</span>, <span class="hljs-attr">alignItems</span>: <span class="hljs-string">&quot;center&quot;</span>, <span class="hljs-attr">gap</span>: <span class="hljs-number">12</span> }
+
+<span class="hljs-comment">// τίτλος αριστερά, κουμπί δεξιά</span>
+{ <span class="hljs-attr">flexDirection</span>: <span class="hljs-string">&quot;row&quot;</span>, <span class="hljs-attr">justifyContent</span>: <span class="hljs-string">&quot;space-between&quot;</span>, <span class="hljs-attr">alignItems</span>: <span class="hljs-string">&quot;center&quot;</span> }
+
+<span class="hljs-comment">// κείμενο που γεμίζει τον χώρο δίπλα σε εικόνα</span>
+&lt;<span class="hljs-title class_">View</span> style={{ <span class="hljs-attr">flexDirection</span>: <span class="hljs-string">&quot;row&quot;</span> }}&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Image</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">width:</span> <span class="hljs-attr">80</span>, <span class="hljs-attr">height:</span> <span class="hljs-attr">120</span> }} /&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span> }}&gt;</span>   {/* χωρίς αυτό το κείμενο βγαίνει έξω από την οθόνη */}
+    <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Μεγάλος τίτλος…<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">View</span>&gt;
+</code></pre><h3>5. Άλλα χρήσιμα</h3>
+<ul>
+<li><code>flexWrap: &quot;wrap&quot;</code>: αν δεν χωράνε σε μία γραμμή, πάνε στην επόμενη (π.χ. tags)</li>
+<li><code>position: &quot;absolute&quot;</code> με <code>top</code>/<code>right</code>: ένα badge πάνω από μια εικόνα</li>
+<li><code>alignSelf</code>: στοίχιση μόνο για ένα παιδί</li>
+</ul>
+<p>🎮 <strong>Παιχνίδι για εξάσκηση:</strong> <a href="https://flexboxfroggy.com/#el">flexboxfroggy.com</a>, στα ελληνικά. Είναι για web (<code>row</code> προεπιλογή), αλλά οι ιδιότητες είναι οι ίδιες.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Παίξε τα πρώτα 10 επίπεδα του Flexbox Froggy (15&#39;).</li>
+<li>Ξαναγράψε το <code>MovieCard</code> με <code>StyleSheet.create</code>.</li>
+<li>Κάνε την κάρτα <strong>οριζόντια</strong>: αφίσα αριστερά (80×120), και δεξιά, σε στήλη: τίτλος, χρονιά, σκηνοθέτης.</li>
+<li>Βάλε ένα ❤️ στην <strong>πάνω δεξιά</strong> γωνία της κάρτας (<code>justifyContent: &quot;space-between&quot;</code> ή <code>position: &quot;absolute&quot;</code>).</li>
+<li>Κάτω από τον τίτλο, μια γραμμή με «tags» ειδών (Δράμα, Αθλητικό…) σαν μικρά χάπια, με <code>flexDirection: &quot;row&quot;</code>, <code>flexWrap: &quot;wrap&quot;</code> και <code>gap</code>.</li>
+<li><strong>Bonus:</strong> όταν η ταινία είναι αγαπημένη (state), η κάρτα να παίρνει χρυσό περίγραμμα με <code>style={[styles.card, fav &amp;&amp; styles.fav]}</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 6 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week06/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

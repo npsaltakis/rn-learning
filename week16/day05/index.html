@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 16 – Μέρα 5: Secure storage και βιομετρικά 🔐</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week16/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week16/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 16 – Μέρα 5: Secure storage και βιομετρικά 🔐</h1>
+<p>Το AsyncStorage <strong>δεν</strong> είναι κρυπτογραφημένο. Για tokens, κλειδιά και ευαίσθητα δεδομένα υπάρχει ο «θησαυροφύλακας» του κινητού. Και για να «κλειδώνεις» την app: δακτυλικό αποτύπωμα ή Face ID.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>expo-secure-store</code></h3>
+<pre><code class="hljs">npx expo install expo-secure-store
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">SecureStore</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-secure-store&quot;</span>;
+
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">SecureStore</span>.<span class="hljs-title function_">setItemAsync</span>(<span class="hljs-string">&quot;api_token&quot;</span>, token);
+<span class="hljs-keyword">const</span> token = <span class="hljs-keyword">await</span> <span class="hljs-title class_">SecureStore</span>.<span class="hljs-title function_">getItemAsync</span>(<span class="hljs-string">&quot;api_token&quot;</span>); <span class="hljs-comment">// string | null</span>
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">SecureStore</span>.<span class="hljs-title function_">deleteItemAsync</span>(<span class="hljs-string">&quot;api_token&quot;</span>);
+</code></pre><p>Χρησιμοποιεί το <strong>Keychain</strong> στο iOS και το <strong>Keystore</strong> στο Android: κρυπτογραφημένα, ανά app.</p>
+<table>
+<thead>
+<tr>
+<th>Αποθήκευση</th>
+<th>Για</th>
+<th>Κρυπτογραφημένο</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AsyncStorage</td>
+<td>ρυθμίσεις, cache, αγαπημένα</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>SecureStore</td>
+<td>tokens, κλειδιά, μικρά μυστικά</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td>πολλά δομημένα δεδομένα</td>
+<td>❌ (εκτός αν το ρυθμίσεις)</td>
+</tr>
+</tbody></table>
+<p>⚠️ Το SecureStore έχει όριο μεγέθους ανά τιμή (περίπου 2KB). Για μικρά πράγματα μόνο.</p>
+<h3>2. Η session του Supabase στο SecureStore</h3>
+<p>Η session του Supabase είναι συνήθως <strong>μεγαλύτερη</strong> από 2KB, οπότε δεν χωράει κατευθείαν. Η τεκμηρίωση του Supabase προτείνει ένα μοτίβο: κρυπτογραφείς τη session με ένα κλειδί, σώζεις το <strong>κλειδί</strong> στο SecureStore και τα <strong>κρυπτογραφημένα δεδομένα</strong> στο AsyncStorage. Ψάξε «Supabase Expo LargeSecureStore» για τον έτοιμο κώδικα.</p>
+<p>Για μια app μάθησης, το AsyncStorage που έχεις είναι αποδεκτό. Για app με ευαίσθητα δεδομένα (υγεία, χρήματα), κάν&#39; το σωστά.</p>
+<h3>3. Βιομετρικά</h3>
+<pre><code class="hljs">npx expo install expo-local-authentication
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">LocalAuthentication</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-local-authentication&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">unlock</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> hasHardware = <span class="hljs-keyword">await</span> <span class="hljs-title class_">LocalAuthentication</span>.<span class="hljs-title function_">hasHardwareAsync</span>();
+  <span class="hljs-keyword">const</span> enrolled = <span class="hljs-keyword">await</span> <span class="hljs-title class_">LocalAuthentication</span>.<span class="hljs-title function_">isEnrolledAsync</span>(); <span class="hljs-comment">// έχει βάλει δαχτυλικό/Face ID;</span>
+  <span class="hljs-keyword">if</span> (!hasHardware || !enrolled) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>; <span class="hljs-comment">// δεν υποστηρίζεται: μην κλειδώνεις τον χρήστη έξω!</span>
+
+  <span class="hljs-keyword">const</span> result = <span class="hljs-keyword">await</span> <span class="hljs-title class_">LocalAuthentication</span>.<span class="hljs-title function_">authenticateAsync</span>({
+    <span class="hljs-attr">promptMessage</span>: <span class="hljs-string">&quot;Ξεκλείδωσε το CineList&quot;</span>,
+    <span class="hljs-attr">fallbackLabel</span>: <span class="hljs-string">&quot;Χρήση κωδικού&quot;</span>,
+  });
+  <span class="hljs-keyword">return</span> result.<span class="hljs-property">success</span>;
+};
+</code></pre><p>Για Face ID στο τελικό build, βάλε περιγραφή στο <code>app.json</code>:</p>
+<pre><code class="hljs language-json"><span class="hljs-attr">&quot;plugins&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">[</span><span class="hljs-string">&quot;expo-local-authentication&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;faceIDPermission&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Για να ξεκλειδώνεις την εφαρμογή με Face ID.&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">]</span>
+</code></pre><p>⚠️ Στο Expo Go στο iOS το Face ID δεν δουλεύει πλήρως. Το δαχτυλικό στο Android δουλεύει.</p>
+<h3>4. Κλείδωμα όταν η app πάει στο παρασκήνιο</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> sub = <span class="hljs-title class_">AppState</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&quot;change&quot;</span>, <span class="hljs-function">(<span class="hljs-params">state</span>) =&gt;</span> {
+    <span class="hljs-keyword">if</span> (state === <span class="hljs-string">&quot;background&quot;</span>) <span class="hljs-title function_">setLocked</span>(<span class="hljs-literal">true</span>);
+  });
+  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> sub.<span class="hljs-title function_">remove</span>();
+}, []);
+</code></pre><p>Και όσο είναι <code>locked</code>, δείχνεις οθόνη ξεκλειδώματος πάνω από όλα.</p>
+<h3>5. Βασικοί κανόνες ασφάλειας σε mobile app</h3>
+<ul>
+<li><strong>Τίποτα μυστικό</strong> μέσα στον κώδικα ή στο <code>EXPO_PUBLIC_*</code>: όποιος έχει την app μπορεί να το βρει.</li>
+<li>Η ασφάλεια των δεδομένων γίνεται στον <strong>server</strong> (RLS στο Supabase), όχι στην app.</li>
+<li>Tokens στο SecureStore, όχι σε <code>console.log</code>.</li>
+<li>HTTPS παντού.</li>
+<li>Στην αποσύνδεση: σβήσε tokens <strong>και</strong> cache.</li>
+</ul>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Ρύθμιση στο Προφίλ: «🔒 Κλείδωμα με βιομετρικά» (on/off, αποθηκευμένο στο settings store).</li>
+<li>Αν είναι ενεργό: όταν η app ανοίγει <strong>ή</strong> επιστρέφει από το παρασκήνιο, δείχνει οθόνη κλειδώματος με κουμπί «Ξεκλείδωμα».</li>
+<li>Αν το κινητό δεν υποστηρίζει βιομετρικά, η ρύθμιση είναι κρυφή ή απενεργοποιημένη με εξήγηση.</li>
+<li>Σώσε ένα δοκιμαστικό «μυστικό» στο SecureStore και διάβασέ το μετά από επανεκκίνηση της app.</li>
+<li>Ψάξε στον κώδικά σου για <code>console.log</code> που τυπώνουν session, token ή email, και σβήσε τα.</li>
+<li><strong>Bonus:</strong> υλοποίησε το μοτίβο «LargeSecureStore» της τεκμηρίωσης του Supabase για τη session.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 16 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week16/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week16/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

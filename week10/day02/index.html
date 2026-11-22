@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 10 – Μέρα 2: EAS Build για Android 🤖</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week10/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week10/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 10 – Μέρα 2: EAS Build για Android 🤖</h1>
+<p>Σήμερα φτιάχνεις ένα <strong>πραγματικό αρχείο εγκατάστασης</strong> (APK) και βάζεις την app σου στο κινητό σαν κανονική εφαρμογή, με το δικό σου εικονίδιο, χωρίς Expo Go.</p>
+<h2>Τι είναι το EAS</h2>
+<p><strong>Expo Application Services</strong>: οι servers του Expo κάνουν το build στο cloud. Δεν χρειάζεσαι Android Studio. Το δωρεάν πλάνο δίνει αρκετά builds τον μήνα για μάθηση (μπορεί να περιμένεις λίγα λεπτά στην ουρά).</p>
+<h2>Θεωρία και βήματα (60&#39;, σήμερα είναι πρακτική)</h2>
+<h3>1. Λογαριασμός και CLI</h3>
+<ol>
+<li>Κάνε λογαριασμό στο <a href="https://expo.dev/signup">expo.dev</a> (δωρεάν).</li>
+<li>Εγκατάστησε το εργαλείο:</li>
+</ol>
+<pre><code class="hljs">npm install -g eas-cli
+</code></pre><pre><code class="hljs">eas login
+</code></pre><h3>2. Ρύθμιση του project</h3>
+<p>Στον φάκελο <code>projects/movies-app</code>:</p>
+<pre><code class="hljs">eas build:configure
+</code></pre><p>Διάλεξε <strong>All</strong> (ή Android). Δημιουργεί το <code>eas.json</code>:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;build&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;development&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;developmentClient&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;distribution&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;internal&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;preview&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;distribution&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;internal&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;production&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><p>Οι τρεις «profiles»:</p>
+<ul>
+<li><strong>development</strong>: build με εργαλεία ανάπτυξης (για όταν χρειαστείς βιβλιοθήκες που δεν υπάρχουν στο Expo Go)</li>
+<li><strong>preview</strong>: για να το εγκαταστήσεις στο κινητό σου ή να το δώσεις σε φίλους</li>
+<li><strong>production</strong>: για το Play Store / App Store</li>
+</ul>
+<p>Για να βγάζει το <code>preview</code> <strong>APK</strong> (αρχείο που εγκαθίσταται κατευθείαν), πρόσθεσε:</p>
+<pre><code class="hljs language-json"><span class="hljs-attr">&quot;preview&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;distribution&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;internal&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;environment&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;preview&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;android&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;buildType&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;apk&quot;</span> <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><h3>3. ⚠️ Οι μεταβλητές του <code>.env</code></h3>
+<p>Το <code>.env</code> δεν ανεβαίνει στους servers του EAS, οπότε το build <strong>δεν</strong> θα έχει τα κλειδιά σου (TMDB, Supabase). Τα δηλώνεις στο EAS:</p>
+<pre><code class="hljs">eas env:create --name EXPO_PUBLIC_TMDB_TOKEN --value &quot;eyJ...&quot; --environment preview --visibility plaintext
+</code></pre><p>Το ίδιο για <code>EXPO_PUBLIC_SUPABASE_URL</code> και <code>EXPO_PUBLIC_SUPABASE_KEY</code>. (Ή από το site: expo.dev → το project σου → <strong>Environment variables</strong>.)</p>
+<h3>4. Build!</h3>
+<pre><code class="hljs">eas build -p android --profile preview
+</code></pre><ul>
+<li>Την πρώτη φορά ρωτάει αν θες να φτιάξει <strong>keystore</strong> (το «κλειδί» υπογραφής της app). Πες <strong>ναι</strong>. Το EAS το φυλάει για σένα.</li>
+<li>Περιμένεις 10–20 λεπτά. Μπορείς να βλέπεις την πρόοδο στο expo.dev.</li>
+<li>Στο τέλος σου δίνει <strong>link και QR code</strong>.</li>
+</ul>
+<h3>5. Εγκατάσταση</h3>
+<p>Άνοιξε το link από το κινητό → κατέβασε το APK → άνοιξέ το. Το Android θα ζητήσει άδεια «εγκατάσταση από άγνωστες πηγές» για τον browser. Δώσ&#39; την.</p>
+<p>🎉 <strong>Η app σου είναι στο κινητό, με το δικό σου εικονίδιο και όνομα.</strong></p>
+<h3>6. Ενημερώσεις</h3>
+<p>Κάθε αλλαγή = νέο build. Πριν από αυτό, ανέβασε το <code>version</code> στο <code>app.json</code> (1.0.0 → 1.0.1).
+💡 Για μικρές αλλαγές μόνο σε JavaScript υπάρχει και το <strong>EAS Update</strong> (<code>eas update</code>), που στέλνει την αλλαγή «στον αέρα» χωρίς νέο build. Αξίζει να το δεις μετά το πρόγραμμα.</p>
+<h2>Αν κάτι πάει στραβά</h2>
+<ul>
+<li>Διάβασε τα logs του build στο expo.dev (κόκκινες γραμμές).</li>
+<li>Τρέξε <code>npx expo-doctor</code>.</li>
+<li>Η app ανοίγει και κλείνει αμέσως; Συνήθως λείπουν οι μεταβλητές του βήματος 3.</li>
+<li>Στείλε μου το σφάλμα και το λύνουμε μαζί.</li>
+</ul>
+<h2>Άσκηση</h2>
+<ol>
+<li>Κάνε όλα τα βήματα και εγκατάστησε την app στο κινητό.</li>
+<li>Δοκίμασε <strong>όλες</strong> τις λειτουργίες της (σύνδεση, αγαπημένα, ειδοποιήσεις, κάμερα). Γράψε σε μια λίστα ό,τι δεν δουλεύει σωστά.</li>
+<li><strong>Bonus:</strong> στείλε το link σε έναν φίλο με Android να τη δοκιμάσει.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 10 – Πρώτο APK!&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week10/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week10/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

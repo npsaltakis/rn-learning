@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 9 – Μέρα 3: Supabase: setup και queries 🗄️</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week09/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 9 – Μέρα 3: Supabase: setup και queries 🗄️</h1>
+<p>Μέχρι τώρα τα δεδομένα σου ζούσαν <strong>μόνο στο κινητό</strong>. Αν άλλαζες κινητό, χάνονταν. Το <strong>Supabase</strong> σου δίνει έτοιμο backend: βάση δεδομένων (PostgreSQL), login χρηστών και αποθήκευση αρχείων, με δωρεάν πλάνο.</p>
+<h2>1. Λογαριασμός και project (μία φορά, 10&#39;)</h2>
+<ol>
+<li>Κάνε λογαριασμό στο <a href="https://supabase.com">supabase.com</a> (μπορείς με το GitHub σου).</li>
+<li><strong>New project</strong>: όνομα <code>movies-app</code>, κράτα κάπου τον κωδικό της βάσης, και διάλεξε region στην Ευρώπη (π.χ. Frankfurt).</li>
+<li>Μόλις ετοιμαστεί: <strong>Project Settings → API</strong>. Θα χρειαστείς:<ul>
+<li><strong>Project URL</strong></li>
+<li><strong>Publishable key</strong> (σε παλιότερα projects λέγεται <strong>anon public key</strong>)</li>
+</ul>
+</li>
+</ol>
+<p>Στο <code>projects/movies-app/.env</code> πρόσθεσε:</p>
+<pre><code class="hljs">EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+EXPO_PUBLIC_SUPABASE_KEY=το_publishable_key
+</code></pre><p>💡 Το publishable/anon key <strong>επιτρέπεται</strong> να είναι μέσα στην app. Την ασφάλεια την κάνουν οι κανόνες της βάσης (RLS, παρακάτω). <strong>Ποτέ</strong> όμως δεν βάζεις στην app το <code>service_role</code> / <code>secret</code> key.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Εγκατάσταση</h3>
+<pre><code class="hljs">npx expo install @supabase/supabase-js @react-native-async-storage/async-storage react-native-url-polyfill
+</code></pre><h3>2. Ο client: <code>lib/supabase.ts</code></h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">import</span> <span class="hljs-string">&quot;react-native-url-polyfill/auto&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">AsyncStorage</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@react-native-async-storage/async-storage&quot;</span>;
+<span class="hljs-keyword">import</span> { createClient } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@supabase/supabase-js&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> supabase = <span class="hljs-title function_">createClient</span>(
+  process.<span class="hljs-property">env</span>.<span class="hljs-property">EXPO_PUBLIC_SUPABASE_URL</span>!,
+  process.<span class="hljs-property">env</span>.<span class="hljs-property">EXPO_PUBLIC_SUPABASE_KEY</span>!,
+  {
+    <span class="hljs-attr">auth</span>: {
+      <span class="hljs-attr">storage</span>: <span class="hljs-title class_">AsyncStorage</span>,
+      <span class="hljs-attr">autoRefreshToken</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">persistSession</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">detectSessionInUrl</span>: <span class="hljs-literal">false</span>,
+    },
+  }
+);
+</code></pre><p>Το <code>!</code> λέει στην TS «ξέρω ότι υπάρχει, μην ανησυχείς».</p>
+<h3>3. Πίνακας στη βάση</h3>
+<p>Στο Supabase: <strong>Table Editor → New table</strong>:</p>
+<ul>
+<li>Όνομα: <code>quotes</code></li>
+<li>Στήλες: <code>id</code> (υπάρχει ήδη), <code>created_at</code> (υπάρχει ήδη), <code>text</code> (text), <code>movie</code> (text), <code>year</code> (int8)</li>
+<li>✅ <strong>Enable Row Level Security (RLS)</strong></li>
+</ul>
+<p>Πρόσθεσε 5 ατάκες από ταινίες με <strong>Insert row</strong>.</p>
+<h3>4. RLS: ποιος βλέπει τι</h3>
+<p>Με ενεργό RLS, <strong>κανείς</strong> δεν βλέπει τίποτα, μέχρι να βάλεις κανόνες (policies). Στο <strong>Authentication → Policies</strong> (ή στο SQL Editor):</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create</span> policy &quot;Όλοι διαβάζουν τις ατάκες&quot;
+<span class="hljs-keyword">on</span> quotes <span class="hljs-keyword">for</span> <span class="hljs-keyword">select</span>
+<span class="hljs-keyword">using</span> (<span class="hljs-literal">true</span>);
+</code></pre><p>Αύριο θα γράψουμε κανόνες «ο καθένας βλέπει <strong>μόνο τα δικά του</strong>».</p>
+<h3>5. Queries</h3>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// όλα</span>
+<span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>).<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;*&quot;</span>);
+
+<span class="hljs-comment">// με φίλτρο και ταξινόμηση</span>
+<span class="hljs-keyword">const</span> { data } = <span class="hljs-keyword">await</span> supabase
+  .<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>)
+  .<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;id, text, movie&quot;</span>)
+  .<span class="hljs-title function_">eq</span>(<span class="hljs-string">&quot;movie&quot;</span>, <span class="hljs-string">&quot;Rocky&quot;</span>)
+  .<span class="hljs-title function_">order</span>(<span class="hljs-string">&quot;year&quot;</span>, { <span class="hljs-attr">ascending</span>: <span class="hljs-literal">false</span> })
+  .<span class="hljs-title function_">limit</span>(<span class="hljs-number">10</span>);
+
+<span class="hljs-comment">// εισαγωγή</span>
+<span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>).<span class="hljs-title function_">insert</span>({ <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;...&quot;</span>, <span class="hljs-attr">movie</span>: <span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">1976</span> });
+
+<span class="hljs-comment">// διαγραφή</span>
+<span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>).<span class="hljs-title function_">delete</span>().<span class="hljs-title function_">eq</span>(<span class="hljs-string">&quot;id&quot;</span>, <span class="hljs-number">5</span>);
+</code></pre><p>Πάντα ελέγχεις το <code>error</code>:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">throw</span> error;
+</code></pre><h3>6. Μαζί με TanStack Query</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">useQuotes</span> = (<span class="hljs-params"></span>) =&gt;
+  <span class="hljs-title function_">useQuery</span>({
+    <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;quotes&quot;</span>],
+    <span class="hljs-attr">queryFn</span>: <span class="hljs-title function_">async</span> () =&gt; {
+      <span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>).<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;*&quot;</span>).<span class="hljs-title function_">order</span>(<span class="hljs-string">&quot;year&quot;</span>);
+      <span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">throw</span> error;
+      <span class="hljs-keyword">return</span> data;
+    },
+  });
+</code></pre><h3>7. Τύποι από τη βάση (προαιρετικό)</h3>
+<p>Το Supabase μπορεί να βγάλει αυτόματα τύπους TypeScript για τους πίνακές σου (<code>npx supabase gen types</code>). Προς το παρόν γράψε τους με το χέρι.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Φτιάξε το project, τον πίνακα <code>quotes</code> με 5+ εγγραφές και την policy ανάγνωσης.</li>
+<li>Στο <code>movies-app</code>: εγκατάσταση, <code>lib/supabase.ts</code>, και το <code>.env</code>.</li>
+<li>Στην αρχική, πάνω από τις ταινίες: μια κάρτα «💬 Ατάκα της ημέρας» με τυχαία ατάκα από τη βάση (με <code>useQuotes</code>).</li>
+<li>Πατώντας την κάρτα, έρχεται άλλη τυχαία ατάκα.</li>
+<li>Σβήσε προσωρινά την policy από το Supabase. Τι επιστρέφει τώρα το query; (Άδειο πίνακα, όχι σφάλμα! Αυτό είναι το RLS.) Μετά ξαναφτιάξ&#39; την.</li>
+<li><strong>Bonus:</strong> οθόνη με όλες τις ατάκες και φίλτρο ανά ταινία με <code>.eq()</code> ή <code>.ilike(&quot;movie&quot;, &quot;%rocky%&quot;)</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 9 – Μέρα 3&quot;</code>, <code>git push</code>.
+Θυμήσου: το <code>.env</code> δεν ανεβαίνει. Στη δουλειά πρόσθεσε τις δύο γραμμές με το χέρι.</p>
+</main>
+<footer class="bottom"><a href="../../week09/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

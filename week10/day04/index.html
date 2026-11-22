@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 10 – Μέρα 4: Debugging με DevTools (και ένα πρώτο test) 🐛</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week10/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week10/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 10 – Μέρα 4: Debugging με DevTools (και ένα πρώτο test) 🐛</h1>
+<p>Ο καλός developer δεν γράφει κώδικα χωρίς λάθη, αλλά <strong>βρίσκει γρήγορα</strong> τα λάθη. Σήμερα μαθαίνεις τα εργαλεία.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Τα μηνύματα της app</h3>
+<ul>
+<li><strong>Κόκκινη οθόνη:</strong> σφάλμα που σταμάτησε την app. Διάβασε την <strong>πρώτη γραμμή</strong> (τι) και το αρχείο/γραμμή (πού).</li>
+<li><strong>Κίτρινο κουτάκι (LogBox):</strong> προειδοποίηση. Η app συνεχίζει, αλλά κάτι δεν είναι σωστό.</li>
+<li>Τα <code>console.log</code> εμφανίζονται στο terminal όπου τρέχει το <code>npx expo start</code>.</li>
+</ul>
+<h3>2. React Native DevTools</h3>
+<p>Με την app ανοιχτή, πάτα <strong><code>j</code></strong> στο terminal του Expo. Ανοίγει παράθυρο στον browser με:</p>
+<ul>
+<li><strong>Console:</strong> τα <code>console.log</code>, και μπορείς να γράψεις JavaScript ζωντανά</li>
+<li><strong>Sources:</strong> βάζεις <strong>breakpoints</strong> (κλικ στον αριθμό γραμμής). Η app σταματάει εκεί και βλέπεις τις τιμές όλων των μεταβλητών</li>
+<li><strong>Components:</strong> το «δέντρο» των components, με τα props και το state του καθενός</li>
+<li><strong>Profiler:</strong> ποια components ζωγραφίζονται και πόσο αργούν</li>
+<li><strong>Network:</strong> οι κλήσεις <code>fetch</code> (σε νεότερες εκδόσεις)</li>
+</ul>
+<p>Μπορείς επίσης να γράψεις <code>debugger;</code> σε μια γραμμή κώδικα: εκεί θα σταματήσει.</p>
+<h3>3. Μενού developer στο κινητό</h3>
+<p>Κούνα το κινητό (ή πάτα <code>m</code> στο terminal): Reload, ρυθμίσεις, Performance Monitor (FPS, μνήμη).</p>
+<h3>4. Μέθοδος για κάθε bug</h3>
+<ol>
+<li><strong>Αναπαραγωγή:</strong> βρες τα ακριβή βήματα που το προκαλούν.</li>
+<li><strong>Διάβασε</strong> το μήνυμα σφάλματος ολόκληρο. Συχνά λέει ακριβώς τι φταίει.</li>
+<li><strong>Απομόνωσε:</strong> <code>console.log</code> ή breakpoint πριν και μετά το ύποπτο σημείο. Πού γίνεται «λάθος» η τιμή;</li>
+<li><strong>Ψάξε</strong> το μήνυμα στο Google ή ρώτα ένα AI, αλλά <strong>κατάλαβε</strong> τη λύση πριν τη βάλεις.</li>
+<li><strong>Διόρθωσε</strong> και ξαναδοκίμασε τα βήματα του 1.</li>
+</ol>
+<h3>5. Συχνά σφάλματα (τα έχεις ήδη συναντήσει!)</h3>
+<table>
+<thead>
+<tr>
+<th>Μήνυμα</th>
+<th>Συνήθως σημαίνει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Text strings must be rendered within a &lt;Text&gt;</code></td>
+<td>κείμενο ή <code>0</code> έξω από <code>&lt;Text&gt;</code> (θυμάσαι την παγίδα του <code>&amp;&amp;</code>;)</td>
+</tr>
+<tr>
+<td><code>undefined is not an object (evaluating &#39;x.y&#39;)</code></td>
+<td>το <code>x</code> είναι <code>undefined</code>. Λείπει ένα <code>?.</code> ή δεν ήρθαν ακόμα τα δεδομένα</td>
+</tr>
+<tr>
+<td><code>Too many re-renders</code></td>
+<td><code>setState</code> κατευθείαν μέσα στο component, ή <code>onPress={f()}</code> αντί για <code>onPress={f}</code></td>
+</tr>
+<tr>
+<td><code>Each child in a list should have a unique &quot;key&quot;</code></td>
+<td>λείπει <code>key</code> / <code>keyExtractor</code></td>
+</tr>
+<tr>
+<td><code>Invalid hook call</code></td>
+<td>hook μέσα σε <code>if</code>, σε loop, ή έξω από component</td>
+</tr>
+<tr>
+<td><code>Unable to resolve module</code></td>
+<td>λάθος import ή δεν εγκαταστάθηκε το πακέτο</td>
+</tr>
+</tbody></table>
+<h3>6. Ένα πρώτο test</h3>
+<p>Τα tests ελέγχουν <strong>αυτόματα</strong> ότι ο κώδικας δουλεύει. Ο reducer σου είναι ιδανικός για αρχή, γιατί είναι απλή function.</p>
+<pre><code class="hljs">npx expo install jest-expo jest @types/jest -- --save-dev
+</code></pre><p>Στο <code>package.json</code>:</p>
+<pre><code class="hljs language-json"><span class="hljs-attr">&quot;scripts&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;test&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;jest&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-attr">&quot;jest&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;preset&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;jest-expo&quot;</span> <span class="hljs-punctuation">}</span>
+</code></pre><p><code>src/todosReducer.test.ts</code>:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">import</span> { todosReducer } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./todosReducer&quot;</span>;
+
+<span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;προσθέτει εργασία&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> state = <span class="hljs-title function_">todosReducer</span>([], { <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;add&quot;</span>, <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;Γάλα&quot;</span> });
+  <span class="hljs-title function_">expect</span>(state).<span class="hljs-title function_">toHaveLength</span>(<span class="hljs-number">1</span>);
+  <span class="hljs-title function_">expect</span>(state[<span class="hljs-number">0</span>].<span class="hljs-property">text</span>).<span class="hljs-title function_">toBe</span>(<span class="hljs-string">&quot;Γάλα&quot;</span>);
+  <span class="hljs-title function_">expect</span>(state[<span class="hljs-number">0</span>].<span class="hljs-property">done</span>).<span class="hljs-title function_">toBe</span>(<span class="hljs-literal">false</span>);
+});
+
+<span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;εναλλάσσει το done&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> start = [{ <span class="hljs-attr">id</span>: <span class="hljs-string">&quot;1&quot;</span>, <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;Γάλα&quot;</span>, <span class="hljs-attr">done</span>: <span class="hljs-literal">false</span> }];
+  <span class="hljs-keyword">const</span> state = <span class="hljs-title function_">todosReducer</span>(start, { <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;toggle&quot;</span>, <span class="hljs-attr">id</span>: <span class="hljs-string">&quot;1&quot;</span> });
+  <span class="hljs-title function_">expect</span>(state[<span class="hljs-number">0</span>].<span class="hljs-property">done</span>).<span class="hljs-title function_">toBe</span>(<span class="hljs-literal">true</span>);
+});
+</code></pre><pre><code class="hljs">npm test
+</code></pre><p>Για να δοκιμάσεις και components υπάρχει το <strong>React Native Testing Library</strong>. Είναι το επόμενο βήμα μετά το πρόγραμμα.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Άνοιξε τα DevTools (<code>j</code>) στο <code>movies-app</code>. Στο <strong>Components</strong>, βρες μια <code>MovieCard</code> και δες τα props της.</li>
+<li>Βάλε breakpoint μέσα στη function που κάνει toggle στα αγαπημένα. Πάτα την καρδιά και δες τις τιμές.</li>
+<li>Προκάλεσε επίτηδες 3 σφάλματα από τον πίνακα (π.χ. <code>onPress={toggle()}</code>, <code>{count &amp;&amp; ...}</code> με 0, ένα λάθος import). Διάβασε το μήνυμα, και διόρθωσε.</li>
+<li>Άνοιξε το Performance Monitor και κάνε γρήγορο scroll σε μια μεγάλη λίστα. Πόσα FPS έχεις;</li>
+<li>Στο <code>todo-app</code>, γράψε 4 tests για τον reducer (<code>add</code>, <code>toggle</code>, <code>delete</code>, <code>clearDone</code>) και κάνε τα να περάσουν. ✅</li>
+<li><strong>Bonus:</strong> χάλασε επίτηδες τον reducer (π.χ. το <code>delete</code> να μη σβήνει) και δες το test να αποτυγχάνει. Αυτή είναι η αξία των tests.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 10 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week10/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week10/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

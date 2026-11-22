@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 13 – Μέρα 2: useMemo, useCallback, memo</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week13/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 13 – Μέρα 2: <code>useMemo</code>, <code>useCallback</code>, <code>memo</code></h1>
+<p>Τρία εργαλεία για να <strong>γλιτώσεις</strong> περιττή δουλειά. ⚠️ Δεν τα βάζεις παντού: βάζεις τα σωστά εκεί που <strong>μέτρησες</strong> πρόβλημα.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>memo</code>: «μην ξανατρέξεις αν τα props δεν άλλαξαν»</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { memo } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">MovieRow</span> = <span class="hljs-title function_">memo</span>(<span class="hljs-keyword">function</span> <span class="hljs-title function_">MovieRow</span>(<span class="hljs-params">{ movie, onPress }: <span class="hljs-title class_">Props</span></span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;render&quot;</span>, movie.<span class="hljs-property">title</span>);
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{()</span> =&gt;</span> onPress(movie.id)}&gt;...<span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>;
+});
+</code></pre><p>Συγκρίνει κάθε prop με <code>===</code>. Αν όλα είναι ίδια, παραλείπει το render.</p>
+<h3>2. Το πρόβλημα: νέες functions/objects</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">function</span> <span class="hljs-title function_">List</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> [query, setQuery] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;&quot;</span>);
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">handlePress</span> = (<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt; router.<span class="hljs-title function_">push</span>(<span class="hljs-string">`/movie/<span class="hljs-subst">${id}</span>`</span>); <span class="hljs-comment">// ΝΕΑ σε κάθε render</span>
+  <span class="hljs-keyword">return</span> movies.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieRow</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{m.id}</span> <span class="hljs-attr">movie</span>=<span class="hljs-string">{m}</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{handlePress}</span> /&gt;</span></span>);
+}
+</code></pre><p>Το <code>handlePress</code> είναι καινούργιο σε κάθε render, άρα το <code>memo</code> βλέπει «άλλαξε το prop» και ξανατρέχει <strong>όλες</strong> τις γραμμές. Το <code>memo</code> πήγε χαμένο.</p>
+<h3>3. <code>useCallback</code>: ίδια function ανάμεσα στα renders</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> handlePress = <span class="hljs-title function_">useCallback</span>(<span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt;</span> {
+  router.<span class="hljs-title function_">push</span>(<span class="hljs-string">`/movie/<span class="hljs-subst">${id}</span>`</span>);
+}, []); <span class="hljs-comment">// dependencies, όπως στο useEffect</span>
+</code></pre><p>Τώρα το <code>memo</code> δουλεύει.</p>
+<h3>4. <code>useMemo</code>: ίδια τιμή, χωρίς ξαναϋπολογισμό</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> filtered = <span class="hljs-title function_">useMemo</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">return</span> movies
+    .<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> m.<span class="hljs-property">title</span>.<span class="hljs-title function_">toLowerCase</span>().<span class="hljs-title function_">includes</span>(query.<span class="hljs-title function_">toLowerCase</span>()))
+    .<span class="hljs-title function_">sort</span>(<span class="hljs-function">(<span class="hljs-params">a, b</span>) =&gt;</span> b.<span class="hljs-property">rating</span> - a.<span class="hljs-property">rating</span>);
+}, [movies, query]); <span class="hljs-comment">// ξαναϋπολογίζεται μόνο όταν αλλάξουν αυτά</span>
+</code></pre><p>Δύο λόγοι να το χρησιμοποιήσεις:</p>
+<ol>
+<li>Ο υπολογισμός είναι <strong>ακριβός</strong> (χιλιάδες στοιχεία, πολύπλοκη λογική).</li>
+<li>Το αποτέλεσμα (object/πίνακας) πηγαίνει ως prop σε <code>memo</code> component ή σε dependency array.</li>
+</ol>
+<h3>5. Πότε <strong>δεν</strong> χρειάζονται</h3>
+<ul>
+<li>Απλοί υπολογισμοί (<code>a + b</code>, <code>filter</code> σε 20 στοιχεία): το <code>useMemo</code> κοστίζει περισσότερο από όσο γλιτώνει.</li>
+<li>Components που ζωγραφίζονται γρήγορα.</li>
+<li>Πριν μετρήσεις. Πρώτα «move state down» (χθες), μετά Profiler, μετά memo.</li>
+</ul>
+<h3>6. FlatList: εδώ μετράει πραγματικά</h3>
+<p>Σε μεγάλες λίστες, κάθε γραμμή που ξανατρέχει χωρίς λόγο κοστίζει:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> renderItem = <span class="hljs-title function_">useCallback</span>(<span class="hljs-function">(<span class="hljs-params">{ item }: { item: Movie }</span>) =&gt;</span> (
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieRow</span> <span class="hljs-attr">movie</span>=<span class="hljs-string">{item}</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{handlePress}</span> /&gt;</span></span>
+), [handlePress]);
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">FlatList</span> <span class="hljs-attr">data</span>=<span class="hljs-string">{filtered}</span> <span class="hljs-attr">renderItem</span>=<span class="hljs-string">{renderItem}</span> <span class="hljs-attr">keyExtractor</span>=<span class="hljs-string">{keyExtractor}</span> /&gt;</span></span>
+</code></pre><p>με <code>MovieRow</code> τυλιγμένο σε <code>memo</code>.</p>
+<h3>7. 🆕 React Compiler</h3>
+<p>Οι νεότερες εκδόσεις του Expo υποστηρίζουν το <strong>React Compiler</strong>, που βάζει <strong>αυτόματα</strong> memo/useMemo/useCallback όπου χρειάζεται. Αν είναι ενεργό στο project σου, σπάνια θα τα γράφεις με το χέρι. Πρέπει όμως να καταλαβαίνεις τι κάνουν, γιατί θα τα βλέπεις σε κάθε υπάρχοντα κώδικα. Δες το «React Compiler» στο docs.expo.dev.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code> (ή στο <code>rn-lab</code> με 500+ ψεύτικες ταινίες: <code>Array.from({ length: 500 }, (_, i) =&gt; ({ id: i, title: \</code>Ταινία ${i}`, rating: Math.random() * 10 }))`):</p>
+<ol>
+<li>Βάλε <code>console.log</code> στο <code>MovieRow</code> και δες πόσες φορές τρέχει όταν πληκτρολογείς στην αναζήτηση.</li>
+<li>Τύλιξε το <code>MovieRow</code> σε <code>memo</code>. Άλλαξε κάτι; (Μάλλον όχι, γιατί το <code>onPress</code> είναι νέο κάθε φορά.)</li>
+<li>Πρόσθεσε <code>useCallback</code> στον handler. Τώρα;</li>
+<li>Βάλε τη λογική φίλτρου και ταξινόμησης σε <code>useMemo</code>.</li>
+<li>Άνοιξε τον <strong>Profiler</strong> στα DevTools, γράψε (record) μια αναζήτηση πριν και μετά, και σύγκρινε τους χρόνους.</li>
+<li><strong>Bonus:</strong> βρες ένα σημείο στον κώδικά σου όπου έβαλες (ή θα έβαζες) <code>useMemo</code> χωρίς λόγο, και γράψε σε σχόλιο γιατί δεν χρειάζεται.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 13 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week13/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

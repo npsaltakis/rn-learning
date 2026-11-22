@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 5 – Μέρα 1: useRef</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week04/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 5 – Μέρα 1: <code>useRef</code></h1>
+<p>Το <code>useRef</code> κρατάει μια τιμή που <strong>επιβιώνει</strong> ανάμεσα στις ζωγραφικές, αλλά <strong>δεν</strong> προκαλεί ξαναζωγράφισμα όταν αλλάζει. Δύο χρήσεις: πρόσβαση σε στοιχείο της σελίδας και «κρυφή μνήμη».</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Πρόσβαση σε στοιχείο (π.χ. focus σε input)</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useRef } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">SearchBox</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> inputRef = useRef&lt;<span class="hljs-title class_">HTMLInputElement</span>&gt;(<span class="hljs-literal">null</span>);
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">focus</span> = (<span class="hljs-params"></span>) =&gt; {
+    inputRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">focus</span>();
+  };
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">{inputRef}</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{focus}</span>&gt;</span>Πήγαινε στην αναζήτηση<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+    <span class="hljs-tag">&lt;/&gt;</span></span>
+  );
+};
+</code></pre><ul>
+<li><code>ref={inputRef}</code> συνδέει το ref με το στοιχείο.</li>
+<li><code>inputRef.current</code> είναι το ίδιο το στοιχείο (ή <code>null</code> πριν εμφανιστεί, γι&#39; αυτό το <code>?.</code>).</li>
+</ul>
+<p>💡 Στο React Native: <code>useRef&lt;TextInput&gt;(null)</code> και <code>ref.current?.focus()</code>, ακριβώς το ίδιο.</p>
+<h3>2. Αυτόματο focus όταν ανοίγει</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  inputRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">focus</span>();
+}, []);
+</code></pre><h3>3. Τιμή που δεν χρειάζεται να φαίνεται</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> intervalRef = useRef&lt;<span class="hljs-built_in">number</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">start</span> = (<span class="hljs-params"></span>) =&gt; {
+  intervalRef.<span class="hljs-property">current</span> = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">setSeconds</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s + <span class="hljs-number">1</span>), <span class="hljs-number">1000</span>);
+};
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">stop</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">if</span> (intervalRef.<span class="hljs-property">current</span> !== <span class="hljs-literal">null</span>) {
+    <span class="hljs-built_in">clearInterval</span>(intervalRef.<span class="hljs-property">current</span>);
+  }
+};
+</code></pre><p>Το id του timer δεν εμφανίζεται πουθενά, οπότε δεν χρειάζεται state.</p>
+<h3>4. <code>useState</code> ή <code>useRef</code>;</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>useState</code></th>
+<th><code>useRef</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Αλλάζει με</td>
+<td><code>setX(...)</code></td>
+<td><code>ref.current = ...</code></td>
+</tr>
+<tr>
+<td>Ξαναζωγραφίζει;</td>
+<td>✅ ναι</td>
+<td>❌ όχι</td>
+</tr>
+<tr>
+<td>Για</td>
+<td>ό,τι <strong>φαίνεται</strong> στην οθόνη</td>
+<td>ό,τι <strong>δεν</strong> φαίνεται (ids, στοιχεία, προηγούμενες τιμές)</td>
+</tr>
+</tbody></table>
+<h3>5. Μέτρημα χωρίς ξαναζωγράφισμα</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> renders = <span class="hljs-title function_">useRef</span>(<span class="hljs-number">0</span>);
+renders.<span class="hljs-property">current</span> = renders.<span class="hljs-property">current</span> + <span class="hljs-number">1</span>;
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`Ζωγραφίστηκε <span class="hljs-subst">${renders.current}</span> φορές`</span>);
+</code></pre><h3>6. Scroll σε στοιχείο</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> bottomRef = useRef&lt;<span class="hljs-title class_">HTMLDivElement</span>&gt;(<span class="hljs-literal">null</span>);
+bottomRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">scrollIntoView</span>({ <span class="hljs-attr">behavior</span>: <span class="hljs-string">&quot;smooth&quot;</span> });
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>src/lessons/w05d01/</code>:</p>
+<ol>
+<li><code>SearchBox.tsx</code>: input που παίρνει αυτόματα focus όταν εμφανίζεται.</li>
+<li>Κουμπί «Καθαρισμός» που αδειάζει το input <strong>και</strong> του ξαναδίνει focus.</li>
+<li><code>Stopwatch.tsx</code>: χρονόμετρο με «Έναρξη», «Παύση», «Μηδενισμός». Το id του timer σε <code>useRef</code>, τα δευτερόλεπτα σε <code>useState</code>.</li>
+<li>Στο <code>Stopwatch</code>, δείξε τον χρόνο ως <code>01:05</code> (λεπτά:δευτερόλεπτα). Υπόδειξη: <code>String(n).padStart(2, &quot;0&quot;)</code>.</li>
+<li>Πρόσθεσε κουμπί «Γύρος» που κρατάει τους χρόνους σε λίστα (state), όπως στα χρονόμετρα των κινητών.</li>
+<li><strong>Bonus:</strong> μια μακριά λίστα (π.χ. 50 στοιχεία με <code>Array.from({ length: 50 })</code>) και κουμπί «⬇ Στο τέλος» που κάνει smooth scroll στο τελευταίο.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 5 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week04/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

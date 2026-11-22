@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 12 – Μέρα 1: Narrowing και type guards</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week11/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week12/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 12 – Μέρα 1: Narrowing και type guards</h1>
+<p>Στην εβδ. 2 είδες το βασικό narrowing με <code>typeof</code>. Σήμερα όλα τα εργαλεία που έχει η TS για να «στενεύει» έναν τύπο, και πώς φτιάχνεις τα δικά σου.</p>
+<p>Ασκήσεις σε <code>week12/dayXX/index.ts</code>, έλεγχος με <code>npx tsc --noEmit</code>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Όλοι οι τρόποι narrowing</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">f</span> = (<span class="hljs-params"><span class="hljs-attr">x</span>: <span class="hljs-built_in">string</span> | <span class="hljs-built_in">number</span> | <span class="hljs-literal">null</span> | <span class="hljs-built_in">string</span>[] | <span class="hljs-title class_">Date</span></span>) =&gt; {
+  <span class="hljs-keyword">if</span> (x === <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span>;                  <span class="hljs-comment">// equality</span>
+  <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> x === <span class="hljs-string">&quot;string&quot;</span>) x.<span class="hljs-title function_">toUpperCase</span>(); <span class="hljs-comment">// typeof</span>
+  <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(x)) x.<span class="hljs-title function_">join</span>(<span class="hljs-string">&quot;, &quot;</span>);      <span class="hljs-comment">// Array.isArray</span>
+  <span class="hljs-keyword">if</span> (x <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Date</span>) x.<span class="hljs-title function_">getFullYear</span>();  <span class="hljs-comment">// instanceof</span>
+};
+</code></pre><pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Movie</span> = { <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">runtime</span>: <span class="hljs-built_in">number</span> };
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Series</span> = { <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">seasons</span>: <span class="hljs-built_in">number</span> };
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">len</span> = (<span class="hljs-params"><span class="hljs-attr">m</span>: <span class="hljs-title class_">Movie</span> | <span class="hljs-title class_">Series</span></span>) =&gt; {
+  <span class="hljs-keyword">if</span> (<span class="hljs-string">&quot;seasons&quot;</span> <span class="hljs-keyword">in</span> m) <span class="hljs-keyword">return</span> <span class="hljs-string">`<span class="hljs-subst">${m.seasons}</span> σεζόν`</span>; <span class="hljs-comment">// in</span>
+  <span class="hljs-keyword">return</span> <span class="hljs-string">`<span class="hljs-subst">${m.runtime}</span> λεπτά`</span>;
+};
+</code></pre><h3>2. Truthiness: προσοχή στο 0 και στο &quot;&quot;</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">show</span> = (<span class="hljs-params"><span class="hljs-attr">rating</span>: <span class="hljs-built_in">number</span> | <span class="hljs-literal">undefined</span></span>) =&gt; {
+  <span class="hljs-keyword">if</span> (rating) { ... }                <span class="hljs-comment">// ❌ το 0 θεωρείται «κενό»</span>
+  <span class="hljs-keyword">if</span> (rating !== <span class="hljs-literal">undefined</span>) { ... }  <span class="hljs-comment">// ✅</span>
+};
+</code></pre><h3>3. Δικά σου type guards: <code>x is T</code></h3>
+<p>Όταν ο έλεγχος είναι πολύπλοκος, τον βάζεις σε function που λέει στην TS τι αποδεικνύει:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> isSeries = (<span class="hljs-attr">m</span>: <span class="hljs-title class_">Movie</span> | <span class="hljs-title class_">Series</span>): m is <span class="hljs-title class_">Series</span> =&gt; {
+  <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;seasons&quot;</span> <span class="hljs-keyword">in</span> m;
+};
+
+<span class="hljs-keyword">const</span> <span class="hljs-attr">items</span>: (<span class="hljs-title class_">Movie</span> | <span class="hljs-title class_">Series</span>)[] = [...];
+<span class="hljs-keyword">const</span> series = items.<span class="hljs-title function_">filter</span>(isSeries); <span class="hljs-comment">// Series[] ✅ (όχι (Movie | Series)[])</span>
+</code></pre><h3>4. Φιλτράρισμα <code>null</code> / <code>undefined</code></h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> posters = movies.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> m.<span class="hljs-property">poster_path</span>); <span class="hljs-comment">// (string | null)[]</span>
+
+<span class="hljs-keyword">const</span> clean = posters.<span class="hljs-title function_">filter</span>((p): p is <span class="hljs-built_in">string</span> =&gt; p !== <span class="hljs-literal">null</span>); <span class="hljs-comment">// string[]</span>
+</code></pre><p>💡 Στις νεότερες εκδόσεις της TS, ακόμα και το σκέτο <code>.filter((p) =&gt; p !== null)</code> καταλαβαίνει μόνο του τον τύπο.</p>
+<h3>5. Assertion functions: «αν δεν ισχύει, σταμάτα»</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">function</span> <span class="hljs-title function_">assert</span>(<span class="hljs-params"><span class="hljs-attr">cond</span>: <span class="hljs-built_in">unknown</span>, <span class="hljs-attr">msg</span>: <span class="hljs-built_in">string</span></span>): asserts cond {
+  <span class="hljs-keyword">if</span> (!cond) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(msg);
+}
+
+<span class="hljs-keyword">const</span> session = <span class="hljs-title function_">getSession</span>(); <span class="hljs-comment">// Session | null</span>
+<span class="hljs-title function_">assert</span>(session, <span class="hljs-string">&quot;Δεν υπάρχει session&quot;</span>);
+session.<span class="hljs-property">user</span>.<span class="hljs-property">id</span>;              <span class="hljs-comment">// ✅ από εδώ και πέρα η TS ξέρει ότι δεν είναι null</span>
+</code></pre><h3>6. <code>unknown</code>: ο σωστός τύπος για «δεν ξέρω»</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> parse = (<span class="hljs-attr">raw</span>: <span class="hljs-built_in">string</span>): <span class="hljs-function"><span class="hljs-params">unknown</span> =&gt;</span> <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(raw);
+
+<span class="hljs-keyword">const</span> data = <span class="hljs-title function_">parse</span>(<span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Rocky&quot;}&#x27;</span>);
+<span class="hljs-comment">// data.title;                           // ❌ η TS δεν σε αφήνει</span>
+<span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> data === <span class="hljs-string">&quot;object&quot;</span> &amp;&amp; data !== <span class="hljs-literal">null</span> &amp;&amp; <span class="hljs-string">&quot;title&quot;</span> <span class="hljs-keyword">in</span> data) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(data.<span class="hljs-property">title</span>);               <span class="hljs-comment">// ✅</span>
+}
+</code></pre><p>Αυτό το «χειροποίητο» έλεγχο τον κάνει πολύ πιο εύκολα το <strong>Zod</strong>: <code>movieSchema.parse(data)</code>.</p>
+<h3>7. Exhaustiveness: «τα κάλυψα όλα;»</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Status</span> = <span class="hljs-string">&quot;idle&quot;</span> | <span class="hljs-string">&quot;loading&quot;</span> | <span class="hljs-string">&quot;error&quot;</span> | <span class="hljs-string">&quot;success&quot;</span>;
+
+<span class="hljs-keyword">const</span> label = (<span class="hljs-attr">s</span>: <span class="hljs-title class_">Status</span>): <span class="hljs-function"><span class="hljs-params">string</span> =&gt;</span> {
+  <span class="hljs-keyword">switch</span> (s) {
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;idle&quot;</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;—&quot;</span>;
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;loading&quot;</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Φόρτωση…&quot;</span>;
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;error&quot;</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Σφάλμα&quot;</span>;
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;success&quot;</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;OK&quot;</span>;
+    <span class="hljs-attr">default</span>: {
+      <span class="hljs-keyword">const</span> <span class="hljs-attr">never</span>: <span class="hljs-built_in">never</span> = s; <span class="hljs-comment">// αν προσθέσεις νέα τιμή στο Status, εδώ βγαίνει σφάλμα</span>
+      <span class="hljs-keyword">return</span> <span class="hljs-built_in">never</span>;
+    }
+  }
+};
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>week12/day01/index.ts</code>:</p>
+<ol>
+<li>Φτιάξε <code>Movie</code>, <code>Series</code> και <code>Documentary</code> (με πεδίο <code>topic</code>), και έναν πίνακα με ανακατεμένα.</li>
+<li>Γράψε τρία type guards: <code>isMovie</code>, <code>isSeries</code>, <code>isDocumentary</code>. Με <code>filter</code> βγάλε τρεις πίνακες με σωστούς τύπους. Πέρνα το ποντίκι πάνω τους για να το επιβεβαιώσεις.</li>
+<li>Γράψε <code>describe(item)</code> που χρησιμοποιεί <code>in</code> για κάθε είδος.</li>
+<li>Γράψε <code>assert</code> και χρησιμοποίησέ το σε μια function που παίρνει <code>string | undefined</code>.</li>
+<li>Γράψε <code>isShow(x: unknown): x is Show</code> που ελέγχει «με το χέρι» ότι ένα object από <code>JSON.parse</code> έχει <code>id: number</code> και <code>name: string</code>.</li>
+<li>Κάνε το <code>label(status)</code> με exhaustiveness check. Πρόσθεσε <code>&quot;offline&quot;</code> στο <code>Status</code> και δες το σφάλμα.</li>
+<li><strong>Bonus:</strong> γράψε generic <code>isDefined&lt;T&gt;(x: T | null | undefined): x is T</code> και χρησιμοποίησέ το σε 3 διαφορετικούς πίνακες.</li>
+</ol>
+<pre><code class="hljs">npx tsc --noEmit
+</code></pre><h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 12 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week11/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week12/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

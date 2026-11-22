@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 7 – Μέρα 3: Expo Router: Stack</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week07/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week07/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 7 – Μέρα 3: Expo Router: Stack</h1>
+<p>Μέχρι τώρα είχες μία οθόνη. Οι πραγματικές apps έχουν πολλές: λίστα → λεπτομέρειες → ρυθμίσεις. Στο <strong>Expo Router</strong>, κάθε αρχείο στον φάκελο <code>app/</code> <strong>είναι</strong> μια οθόνη.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Αρχεία = οθόνες</h3>
+<pre><code class="hljs">app/
+├── _layout.tsx    ← ο «σκελετός»: τι είδους πλοήγηση έχουν οι οθόνες
+├── index.tsx      ← διεύθυνση &quot;/&quot;         (αρχική)
+├── about.tsx      ← διεύθυνση &quot;/about&quot;
+└── settings.tsx   ← διεύθυνση &quot;/settings&quot;
+</code></pre><p>Κάθε οθόνη είναι ένα component με <strong><code>export default</code></strong>.</p>
+<h3>2. Stack: οθόνες η μία πάνω στην άλλη</h3>
+<p>Όπως ανοίγεις μια σελίδα και πατάς «πίσω». <code>app/_layout.tsx</code>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Stack</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-router&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">RootLayout</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Stack</span> /&gt;</span></span>;
+}
+</code></pre><p>Κάθε οθόνη αποκτά αυτόματα κεφαλίδα (header) και κουμπί «πίσω».</p>
+<h3>3. Πλοήγηση με <code>Link</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Link</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-router&quot;</span>;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Link</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/about&quot;</span>&gt;</span>Σχετικά<span class="hljs-tag">&lt;/<span class="hljs-name">Link</span>&gt;</span></span>
+
+<span class="hljs-comment">// με δικό σου κουμπί:</span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Link</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/about&quot;</span> <span class="hljs-attr">asChild</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{styles.button}</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Σχετικά<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Link</span>&gt;</span></span>
+</code></pre><h3>4. Πλοήγηση από κώδικα με <code>router</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { router } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-router&quot;</span>;
+
+router.<span class="hljs-title function_">push</span>(<span class="hljs-string">&quot;/about&quot;</span>);   <span class="hljs-comment">// ανοίγει νέα οθόνη από πάνω</span>
+router.<span class="hljs-title function_">back</span>();           <span class="hljs-comment">// πίσω</span>
+router.<span class="hljs-title function_">replace</span>(<span class="hljs-string">&quot;/home&quot;</span>); <span class="hljs-comment">// αντικαθιστά (χωρίς «πίσω»), π.χ. μετά το login</span>
+</code></pre><h3>5. Τίτλοι και επιλογές</h3>
+<p>Στο <code>_layout.tsx</code>, για όλες τις οθόνες ή ανά οθόνη:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Stack</span>
+  screenOptions={{
+    <span class="hljs-attr">headerStyle</span>: { <span class="hljs-attr">backgroundColor</span>: <span class="hljs-string">&quot;#111&quot;</span> },
+    <span class="hljs-attr">headerTintColor</span>: <span class="hljs-string">&quot;white&quot;</span>,
+  }}
+&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;index&quot;</span> <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">title:</span> &quot;<span class="hljs-attr">Ταινίες</span>&quot; }} /&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;about&quot;</span> <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">title:</span> &quot;<span class="hljs-attr">Σχετικά</span>&quot; }} /&gt;</span></span>
+&lt;/<span class="hljs-title class_">Stack</span>&gt;
+</code></pre><p>Ή μέσα στην ίδια την οθόνη:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Stack</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-router&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">About</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">title:</span> &quot;<span class="hljs-attr">Σχετικά</span>&quot; }} /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>...<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;/&gt;</span></span>
+  );
+}
+</code></pre><h3>6. Modal</h3>
+<p>Οθόνη που ανεβαίνει από κάτω:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Stack</span>.<span class="hljs-property">Screen</span> name=<span class="hljs-string">&quot;add-movie&quot;</span> options={{ <span class="hljs-attr">presentation</span>: <span class="hljs-string">&quot;modal&quot;</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Νέα ταινία&quot;</span> }} /&gt;
+</code></pre><h3>7. Οθόνη 404</h3>
+<p>Το αρχείο <code>app/+not-found.tsx</code> εμφανίζεται για διευθύνσεις που δεν υπάρχουν.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Στο <code>app/_layout.tsx</code> βάλε <code>&lt;Stack&gt;</code> με σκούρα κεφαλίδα και άσπρα γράμματα.</li>
+<li>Η αρχική (<code>index.tsx</code>) είναι η λίστα ταινιών. Τίτλος: «Ταινίες».</li>
+<li>Φτιάξε <code>app/about.tsx</code> με λίγες πληροφορίες για την app. Από την αρχική, ένα <code>Link</code> «ℹ️ Σχετικά».</li>
+<li>Φτιάξε <code>app/add-movie.tsx</code> ως <strong>modal</strong> με τη φόρμα «Νέα ταινία» της εβδ. 6. Το κουμπί «Αποθήκευση» κάνει <code>router.back()</code>.
+(Η ταινία ακόμα δεν μπαίνει στη λίστα, γιατί το state ζει σε άλλη οθόνη. Αυτό το λύνουμε με Zustand την εβδ. 8.)</li>
+<li>Βάλε στην κεφαλίδα της αρχικής κουμπί «＋» που ανοίγει το modal. Υπόδειξη: <code>options={{ headerRight: () =&gt; &lt;Link href=&quot;/add-movie&quot;&gt;＋&lt;/Link&gt; }}</code>.</li>
+<li><strong>Bonus:</strong> φτιάξε <code>app/+not-found.tsx</code> και δοκίμασέ το με <code>router.push(&quot;/xyz&quot;)</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 7 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week07/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week07/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

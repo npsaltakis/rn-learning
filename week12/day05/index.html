@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 12 – Μέρα 5: Τύποι σε React components και hooks</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week12/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week12/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 12 – Μέρα 5: Τύποι σε React components και hooks</h1>
+<p>Σήμερα εφαρμόζεις όλη την TS της εβδομάδας στο React (και στο React Native). Ασκήσεις στο <code>projects/rn-lab</code> ή στο <code>movies-app</code>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Props: <code>type</code> και destructuring</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">type</span> <span class="hljs-title class_">MovieCardProps</span> = {
+  <span class="hljs-attr">movie</span>: <span class="hljs-title class_">Movie</span>;
+  <span class="hljs-attr">variant</span>?: <span class="hljs-string">&quot;compact&quot;</span> | <span class="hljs-string">&quot;full&quot;</span>;
+  <span class="hljs-attr">onPress</span>?: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">MovieCard</span>(<span class="hljs-params">{ movie, variant = <span class="hljs-string">&quot;full&quot;</span>, onPress }: <span class="hljs-title class_">MovieCardProps</span></span>) { ... }
+</code></pre><h3>2. Επέκταση των props ενός έτοιμου component</h3>
+<p>Θες ένα <code>AppButton</code> που δέχεται <strong>όλα</strong> τα props του <code>Pressable</code>, συν τα δικά σου:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">ComponentProps</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Pressable</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">AppButtonProps</span> = <span class="hljs-title class_">ComponentProps</span>&lt;<span class="hljs-keyword">typeof</span> <span class="hljs-title class_">Pressable</span>&gt; &amp; {
+  <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">variant</span>?: <span class="hljs-string">&quot;primary&quot;</span> | <span class="hljs-string">&quot;ghost&quot;</span>;
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">AppButton</span>(<span class="hljs-params">{ title, variant = <span class="hljs-string">&quot;primary&quot;</span>, style, ...rest }: <span class="hljs-title class_">AppButtonProps</span></span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span> {<span class="hljs-attr">...rest</span>} <span class="hljs-attr">style</span>=<span class="hljs-string">{...}</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>
+  );
+}
+</code></pre><p>Τώρα το <code>&lt;AppButton title=&quot;OK&quot; onLongPress={...} disabled hitSlop={8} /&gt;</code> δουλεύει χωρίς να δηλώσεις τίποτα από αυτά.
+Για στυλ: <code>StyleProp&lt;ViewStyle&gt;</code>, <code>StyleProp&lt;TextStyle&gt;</code> από το <code>react-native</code>.</p>
+<h3>3. <code>children</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">ReactNode</span>, <span class="hljs-title class_">PropsWithChildren</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">CardProps</span> = <span class="hljs-title class_">PropsWithChildren</span>&lt;{ <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span> }&gt;; <span class="hljs-comment">// = { title: string; children?: ReactNode }</span>
+</code></pre><h3>4. Props που είναι «ή αυτό ή εκείνο»</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">type</span> <span class="hljs-title class_">IconButtonProps</span> =
+  | { <span class="hljs-attr">icon</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">label</span>?: <span class="hljs-built_in">never</span>; <span class="hljs-attr">onPress</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span> }
+  | { <span class="hljs-attr">label</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">icon</span>?: <span class="hljs-built_in">never</span>; <span class="hljs-attr">onPress</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span> };
+</code></pre><p>Το <code>never</code> λέει «αυτό το prop δεν επιτρέπεται εδώ». Δεν μπορείς να δώσεις και τα δύο.</p>
+<h3>5. State και refs</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [movie, setMovie] = useState&lt;<span class="hljs-title class_">Movie</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+<span class="hljs-keyword">const</span> [status, setStatus] = useState&lt;<span class="hljs-string">&quot;idle&quot;</span> | <span class="hljs-string">&quot;loading&quot;</span> | <span class="hljs-string">&quot;done&quot;</span>&gt;(<span class="hljs-string">&quot;idle&quot;</span>);
+<span class="hljs-keyword">const</span> inputRef = useRef&lt;<span class="hljs-title class_">TextInput</span>&gt;(<span class="hljs-literal">null</span>);
+<span class="hljs-keyword">const</span> timer = useRef&lt;<span class="hljs-title class_">ReturnType</span>&lt;<span class="hljs-keyword">typeof</span> <span class="hljs-built_in">setTimeout</span>&gt; | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+</code></pre><p>Το <code>ReturnType&lt;typeof setTimeout&gt;</code> δουλεύει σωστά και στον browser και στο κινητό.</p>
+<h3>6. Events</h3>
+<ul>
+<li>Web: <code>ChangeEvent&lt;HTMLInputElement&gt;</code>, <code>FormEvent&lt;HTMLFormElement&gt;</code>.</li>
+<li>React Native: τα περισσότερα events σου δίνουν κατευθείαν τιμές (<code>onChangeText: (text: string) =&gt; void</code>). Για τα υπόλοιπα, <code>GestureResponderEvent</code>, <code>NativeSyntheticEvent&lt;...&gt;</code>.
+💡 Κόλπο: πέρνα το ποντίκι πάνω από το prop (π.χ. <code>onScroll</code>) για να δεις τον τύπο που περιμένει.</li>
+</ul>
+<h3>7. Τύποι για custom hooks</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">useToggle</span>(<span class="hljs-params">initial = <span class="hljs-literal">false</span></span>) {
+  <span class="hljs-keyword">const</span> [on, setOn] = <span class="hljs-title function_">useState</span>(initial);
+  <span class="hljs-keyword">const</span> toggle = <span class="hljs-title function_">useCallback</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">setOn</span>(<span class="hljs-function">(<span class="hljs-params">v</span>) =&gt;</span> !v), []);
+  <span class="hljs-keyword">return</span> [on, toggle] <span class="hljs-keyword">as</span> <span class="hljs-keyword">const</span>; <span class="hljs-comment">// tuple, όχι (boolean | () =&gt; void)[]</span>
+}
+</code></pre><p>Αν επιστρέφεις πολλά, προτίμησε <strong>object</strong> (<code>{ data, isLoading, refresh }</code>): η σειρά δεν μετράει.</p>
+<h3>8. Context χωρίς <code>null</code> ελέγχους παντού</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title class_">Ctx</span> = createContext&lt;<span class="hljs-title class_">Value</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">useValue</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> v = <span class="hljs-title function_">useContext</span>(<span class="hljs-title class_">Ctx</span>);
+  <span class="hljs-keyword">if</span> (!v) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;useValue: λείπει ο Provider&quot;</span>);
+  <span class="hljs-keyword">return</span> v; <span class="hljs-comment">// Value, όχι Value | null</span>
+};
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Ξαναγράψε το <code>AppButton</code> σου με <code>ComponentProps&lt;typeof Pressable&gt;</code> + <code>variant</code>, ώστε να δέχεται όλα τα props του Pressable.</li>
+<li>Φτιάξε <code>Card</code> με <code>PropsWithChildren</code> και optional <code>style: StyleProp&lt;ViewStyle&gt;</code>.</li>
+<li>Φτιάξε <code>IconButton</code> με το μοτίβο «ή icon ή label» (<code>never</code>). Δοκίμασε να δώσεις και τα δύο.</li>
+<li>Φτιάξε το generic <code>List&lt;T&gt;</code> της χθεσινής θεωρίας για React Native (με <code>FlatList</code> μέσα) και χρησιμοποίησέ το για ταινίες και ηθοποιούς.</li>
+<li>Βρες στο project σου όλα τα <code>any</code> (Ctrl+Shift+F, ψάξε <code>: any</code>) και αντικατέστησέ τα με σωστούς τύπους.</li>
+<li><strong>Bonus:</strong> φτιάξε <code>useAsync&lt;T&gt;(fn: () =&gt; Promise&lt;T&gt;)</code> που επιστρέφει discriminated union: <code>{ status: &quot;loading&quot; } | { status: &quot;error&quot;; error: Error } | { status: &quot;success&quot;; data: T }</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 12 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week12/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week12/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

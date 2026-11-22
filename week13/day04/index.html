@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 13 – Μέρα 4: Error boundaries και Suspense</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week13/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 13 – Μέρα 4: Error boundaries και Suspense</h1>
+<p>Τι γίνεται όταν ένα component <strong>σκάσει</strong> με σφάλμα; Χωρίς προστασία, ολόκληρη η app γίνεται λευκή (ή κρασάρει). Και πώς δείχνεις «φόρτωση» πιο κομψά;</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Error boundary: «δίχτυ ασφαλείας»</h3>
+<p>Ένα component που πιάνει σφάλματα <strong>στα παιδιά του</strong> κατά το render, και δείχνει εναλλακτικό UI αντί να πέσει η app.</p>
+<p>Το React δεν έχει έτοιμο function component γι&#39; αυτό (γράφεται μόνο με class). Γι&#39; αυτό χρησιμοποιούμε τη μικρή βιβλιοθήκη <strong>react-error-boundary</strong>:</p>
+<pre><code class="hljs">npm install react-error-boundary
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">ErrorBoundary</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-error-boundary&quot;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">ErrorFallback</span>(<span class="hljs-params">{ error, resetErrorBoundary }: { error: <span class="hljs-built_in">Error</span>; resetErrorBoundary: () =&gt; <span class="hljs-built_in">void</span> }</span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">padding:</span> <span class="hljs-attr">24</span> }}&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>😵 Κάτι πήγε στραβά<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">color:</span> &quot;<span class="hljs-attr">gray</span>&quot; }}&gt;</span>{error.message}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">AppButton</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;Ξαναδοκίμασε&quot;</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{resetErrorBoundary}</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  );
+}
+
+&lt;<span class="hljs-title class_">ErrorBoundary</span> <span class="hljs-title class_">FallbackComponent</span>={<span class="hljs-title class_">ErrorFallback</span>}&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieDetails</span> /&gt;</span></span>
+&lt;/<span class="hljs-title class_">ErrorBoundary</span>&gt;
+</code></pre><h3>2. Τι <strong>δεν</strong> πιάνει</h3>
+<ul>
+<li>Σφάλματα μέσα σε <strong>event handlers</strong> (<code>onPress</code>): τα πιάνεις με <code>try/catch</code>.</li>
+<li>Σφάλματα σε <strong>async</strong> κώδικα (<code>fetch</code>, <code>setTimeout</code>): τα χειρίζεσαι εσύ (ή το TanStack Query).</li>
+<li>Πιάνει: σφάλματα κατά το <strong>render</strong> (π.χ. <code>movie.cast.map</code> όταν το <code>cast</code> είναι <code>undefined</code>).</li>
+</ul>
+<h3>3. Πού τα βάζεις</h3>
+<ul>
+<li><strong>Ένα</strong> γύρω από όλη την app (τελευταία γραμμή άμυνας).</li>
+<li><strong>Επιπλέον</strong> γύρω από κομμάτια που μπορεί να σκάσουν μόνα τους (ένα widget, μια ενότητα), ώστε να «πέφτει» μόνο αυτό το κομμάτι.</li>
+</ul>
+<p>💡 Το Expo Router υποστηρίζει και <code>export function ErrorBoundary(...)</code> μέσα σε ένα αρχείο οθόνης: ισχύει για εκείνη την οθόνη. Δες «Error handling» στα docs του Expo Router.</p>
+<h3>4. Suspense: δηλωτική φόρτωση</h3>
+<p>Αντί για <code>if (isLoading) return &lt;Spinner /&gt;</code> μέσα σε κάθε component:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Suspense</span> fallback={<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ActivityIndicator</span> /&gt;</span></span>}&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieDetails</span> <span class="hljs-attr">id</span>=<span class="hljs-string">{id}</span> /&gt;</span></span>
+&lt;/<span class="hljs-title class_">Suspense</span>&gt;
+</code></pre><p>Το <code>MovieDetails</code> «περιμένει» τα δεδομένα του, και όσο περιμένει το React δείχνει το <code>fallback</code>.</p>
+<p>Με το TanStack Query:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useSuspenseQuery } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@tanstack/react-query&quot;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">MovieDetails</span>(<span class="hljs-params">{ id }: { id: <span class="hljs-built_in">string</span> }</span>) {
+  <span class="hljs-keyword">const</span> { data } = <span class="hljs-title function_">useSuspenseQuery</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;movie&quot;</span>, id], <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">getMovie</span>(id) });
+  <span class="hljs-comment">// εδώ το data υπάρχει ΠΑΝΤΑ, χωρίς isPending, χωρίς undefined</span>
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{data.title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>;
+}
+</code></pre><h3>5. Μαζί: loading + error με δύο «περιτυλίγματα»</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">ErrorBoundary</span> <span class="hljs-title class_">FallbackComponent</span>={<span class="hljs-title class_">ErrorFallback</span>}&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Suspense</span> <span class="hljs-attr">fallback</span>=<span class="hljs-string">{</span>&lt;<span class="hljs-attr">Skeleton</span> /&gt;</span>}&gt;
+    <span class="hljs-tag">&lt;<span class="hljs-name">MovieDetails</span> <span class="hljs-attr">id</span>=<span class="hljs-string">{id}</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">Suspense</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">ErrorBoundary</span>&gt;
+</code></pre><p>Το component γράφει <strong>μόνο</strong> την επιτυχημένη περίπτωση. Τα υπόλοιπα τα αναλαμβάνουν οι «γονείς».</p>
+<p>Για να ξαναδοκιμάσει και το query όταν πατηθεί «Ξαναδοκίμασε»: <code>QueryErrorResetBoundary</code> του TanStack Query (δες τα docs του, ενότητα «Suspense»).</p>
+<h3>6. Skeletons αντί για spinners</h3>
+<p>Αντί για ένα σκέτο spinner, γκρι «κουτιά» στο σχήμα του περιεχομένου που έρχεται. Η αναμονή φαίνεται πιο σύντομη.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Εγκατάστησε το <code>react-error-boundary</code> και φτιάξε ένα ωραίο <code>ErrorFallback</code>.</li>
+<li>Τύλιξε όλη την app στο root layout.</li>
+<li>Προκάλεσε επίτηδες σφάλμα σε ένα component (<code>throw new Error(&quot;Δοκιμή&quot;)</code> στο render) και δες το fallback. Μετά βάλ&#39; το μέσα σε ένα <code>onPress</code>: το πιάνει; (Όχι!)</li>
+<li>Στις λεπτομέρειες ταινίας: μετέτρεψε τα <code>useQuery</code> σε <code>useSuspenseQuery</code>, με <code>Suspense</code> + <code>ErrorBoundary</code> γύρω από την ενότητα «Ηθοποιοί» χωριστά από την υπόλοιπη σελίδα. Αν σκάσει μόνο αυτή, η υπόλοιπη σελίδα πρέπει να φαίνεται.</li>
+<li>Φτιάξε ένα <code>MovieCardSkeleton</code> (γκρι κουτιά) και χρησιμοποίησέ το ως <code>fallback</code> στη λίστα.</li>
+<li><strong>Bonus:</strong> κάνε το «Ξαναδοκίμασε» να ξανατρέχει και το query, με <code>QueryErrorResetBoundary</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 13 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week13/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

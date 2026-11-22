@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 5 – Μέρα 3: useContext</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week05/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 5 – Μέρα 3: <code>useContext</code></h1>
+<p>Όταν πολλά components σε διαφορετικά «βάθη» χρειάζονται την ίδια τιμή (θέμα light/dark, συνδεδεμένος χρήστης, γλώσσα), το να τη δίνεις με props από γονιό σε παιδί σε εγγόνι κουράζει. Το λένε <strong>prop drilling</strong>. Το Context το λύνει.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Το πρόβλημα</h3>
+<pre><code class="hljs">App (theme)
+ └─ Layout (theme)          ← δεν το χρειάζεται, απλώς το περνάει
+     └─ Sidebar (theme)     ← ούτε αυτό
+         └─ Button (theme)  ← μόνο αυτό το χρειάζεται
+</code></pre><h3>2. Τα 3 βήματα</h3>
+<p><strong>α. Δημιουργία</strong> (<code>src/context/ThemeContext.tsx</code>):</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { createContext, useContext, useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">ReactNode</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Theme</span> = <span class="hljs-string">&quot;light&quot;</span> | <span class="hljs-string">&quot;dark&quot;</span>;
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">ThemeContextValue</span> = { <span class="hljs-attr">theme</span>: <span class="hljs-title class_">Theme</span>; <span class="hljs-attr">toggle</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span> };
+
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">ThemeContext</span> = createContext&lt;<span class="hljs-title class_">ThemeContextValue</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+</code></pre><p><strong>β. Provider: «παρέχει» την τιμή σε όλα τα παιδιά του</strong></p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">ThemeProvider</span> = (<span class="hljs-params">{ children }: { children: ReactNode }</span>) =&gt; {
+  <span class="hljs-keyword">const</span> [theme, setTheme] = useState&lt;<span class="hljs-title class_">Theme</span>&gt;(<span class="hljs-string">&quot;light&quot;</span>);
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">toggle</span> = (<span class="hljs-params"></span>) =&gt; <span class="hljs-title function_">setTheme</span>(<span class="hljs-function">(<span class="hljs-params">t</span>) =&gt;</span> (t === <span class="hljs-string">&quot;light&quot;</span> ? <span class="hljs-string">&quot;dark&quot;</span> : <span class="hljs-string">&quot;light&quot;</span>));
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ThemeContext.Provider</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">theme</span>, <span class="hljs-attr">toggle</span> }}&gt;</span>
+      {children}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ThemeContext.Provider</span>&gt;</span></span>
+  );
+};
+</code></pre><p><strong>γ. Ένα δικό σου hook για εύκολη χρήση</strong></p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">useTheme</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> ctx = <span class="hljs-title function_">useContext</span>(<span class="hljs-title class_">ThemeContext</span>);
+  <span class="hljs-keyword">if</span> (!ctx) {
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Το useTheme θέλει &lt;ThemeProvider&gt; από πάνω&quot;</span>);
+  }
+  <span class="hljs-keyword">return</span> ctx;
+};
+</code></pre><h3>3. Χρήση</h3>
+<p><code>main.tsx</code> ή <code>App.tsx</code>: τυλίγεις όλη την app:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">ThemeProvider</span>&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">App</span> /&gt;</span></span>
+&lt;/<span class="hljs-title class_">ThemeProvider</span>&gt;
+</code></pre><p>Οπουδήποτε από κάτω, όσο βαθιά κι αν είναι:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">Button</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> { theme, toggle } = <span class="hljs-title function_">useTheme</span>();
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{toggle}</span>&gt;</span>Θέμα: {theme}<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span></span>;
+};
+</code></pre><h3>4. Πότε <strong>ναι</strong>, πότε <strong>όχι</strong></h3>
+<ul>
+<li>✅ Τιμές που χρειάζεται «όλη η app»: θέμα, χρήστης, γλώσσα, ρυθμίσεις.</li>
+<li>❌ Για να αποφύγεις 1–2 επίπεδα props: απλώς πέρνα τα props.</li>
+<li>❌ Για δεδομένα που αλλάζουν πολύ συχνά: κάθε αλλαγή ξαναζωγραφίζει όλα όσα το χρησιμοποιούν. Για global state στην εβδ. 8 θα δούμε το <strong>Zustand</strong>.</li>
+</ul>
+<p>💡 Στο Expo Router θα βάζεις τους Providers στο <code>app/_layout.tsx</code>, που τυλίγει όλες τις οθόνες.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Φτιάξε το <code>ThemeContext</code> όπως στη θεωρία και τύλιξε την app.</li>
+<li>Φτιάξε <code>ThemeToggle.tsx</code> (κουμπί ☀️ / 🌙) και βάλ&#39; το στην κορυφή.</li>
+<li>Κάνε το <code>Card</code> της εβδ. 3 να αλλάζει χρώματα ανάλογα με το θέμα (σκούρο φόντο και ανοιχτά γράμματα στο dark).</li>
+<li>Φτιάξε δεύτερο context, <code>UserContext</code>, με <code>user: { name: string } | null</code>, <code>login(name)</code> και <code>logout()</code>.</li>
+<li>Φτιάξε <code>LoginBox.tsx</code>: αν δεν υπάρχει χρήστης, input και κουμπί «Σύνδεση». Αν υπάρχει: «Γεια σου, Νίκο!» και «Αποσύνδεση».</li>
+<li><strong>Bonus:</strong> κάνε το θέμα να θυμάται την επιλογή μετά από ανανέωση, με το <code>useLocalStorage</code> από χθες μέσα στον Provider.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 5 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week05/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

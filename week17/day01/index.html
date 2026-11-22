@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 17 – Μέρα 1: Σχέσεις πινάκων και joins 🗄️</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week16/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 17 – Μέρα 1: Σχέσεις πινάκων και joins 🗄️</h1>
+<p>Μέχρι τώρα κάθε πίνακας στο Supabase ήταν «μόνος του». Οι πραγματικές βάσεις έχουν <strong>σχέσεις</strong>: ένας χρήστης έχει πολλές κριτικές, μια λίστα έχει πολλές ταινίες. Αυτή την εβδομάδα χτίζουμε ένα κοινωνικό κομμάτι: <strong>κριτικές ταινιών</strong>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Το μοντέλο</h3>
+<pre><code class="hljs">profiles                 reviews                     
+─────────               ─────────────────           
+id (uuid) ◄──────────── user_id (uuid)              
+username                 movie_id (int8)             
+avatar_url               rating (int2, 1–5)          
+                         body (text)                 
+                         created_at                  
+</code></pre><ul>
+<li>Ένα <strong>profile</strong> έχει <strong>πολλές</strong> reviews (one-to-many).</li>
+<li>Το <code>reviews.user_id</code> είναι <strong>foreign key</strong> προς το <code>profiles.id</code>.</li>
+</ul>
+<h3>2. Πίνακας <code>profiles</code></h3>
+<p>Το Supabase έχει τους χρήστες στο <code>auth.users</code>, που δεν το βλέπει η app. Γι&#39; αυτό φτιάχνουμε δημόσιο πίνακα <code>profiles</code>, με το ίδιο <code>id</code>:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create table</span> profiles (
+  id uuid <span class="hljs-keyword">primary key</span> <span class="hljs-keyword">references</span> auth.users(id) <span class="hljs-keyword">on</span> <span class="hljs-keyword">delete</span> cascade,
+  username text <span class="hljs-keyword">unique</span>,
+  avatar_url text,
+  created_at timestamptz <span class="hljs-keyword">default</span> now()
+);
+<span class="hljs-keyword">alter table</span> profiles enable <span class="hljs-type">row</span> level security;
+
+<span class="hljs-keyword">create</span> policy &quot;Όλοι βλέπουν τα προφίλ&quot; <span class="hljs-keyword">on</span> profiles <span class="hljs-keyword">for</span> <span class="hljs-keyword">select</span> <span class="hljs-keyword">using</span> (<span class="hljs-literal">true</span>);
+<span class="hljs-keyword">create</span> policy &quot;Αλλάζω το δικό μου&quot; <span class="hljs-keyword">on</span> profiles <span class="hljs-keyword">for</span> <span class="hljs-keyword">update</span> <span class="hljs-keyword">using</span> (auth.uid() <span class="hljs-operator">=</span> id);
+<span class="hljs-keyword">create</span> policy &quot;Φτιάχνω το δικό μου&quot; <span class="hljs-keyword">on</span> profiles <span class="hljs-keyword">for</span> <span class="hljs-keyword">insert</span> <span class="hljs-keyword">with</span> <span class="hljs-keyword">check</span> (auth.uid() <span class="hljs-operator">=</span> id);
+</code></pre><p>Το <code>on delete cascade</code> σημαίνει: αν σβηστεί ο χρήστης, σβήνεται και το profile του.</p>
+<h3>3. Πίνακας <code>reviews</code></h3>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create table</span> reviews (
+  id <span class="hljs-type">bigint</span> generated always <span class="hljs-keyword">as</span> <span class="hljs-keyword">identity</span> <span class="hljs-keyword">primary key</span>,
+  user_id uuid <span class="hljs-keyword">not null</span> <span class="hljs-keyword">default</span> auth.uid() <span class="hljs-keyword">references</span> profiles(id) <span class="hljs-keyword">on</span> <span class="hljs-keyword">delete</span> cascade,
+  movie_id <span class="hljs-type">bigint</span> <span class="hljs-keyword">not null</span>,
+  rating <span class="hljs-type">smallint</span> <span class="hljs-keyword">not null</span> <span class="hljs-keyword">check</span> (rating <span class="hljs-keyword">between</span> <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> <span class="hljs-number">5</span>),
+  body text <span class="hljs-keyword">check</span> (<span class="hljs-keyword">char_length</span>(body) <span class="hljs-operator">&lt;=</span> <span class="hljs-number">1000</span>),
+  created_at timestamptz <span class="hljs-keyword">default</span> now(),
+  <span class="hljs-keyword">unique</span> (user_id, movie_id)          <span class="hljs-comment">-- μία κριτική ανά χρήστη ανά ταινία</span>
+);
+<span class="hljs-keyword">alter table</span> reviews enable <span class="hljs-type">row</span> level security;
+
+<span class="hljs-keyword">create</span> policy &quot;Όλοι διαβάζουν&quot; <span class="hljs-keyword">on</span> reviews <span class="hljs-keyword">for</span> <span class="hljs-keyword">select</span> <span class="hljs-keyword">using</span> (<span class="hljs-literal">true</span>);
+<span class="hljs-keyword">create</span> policy &quot;Γράφω τις δικές μου&quot; <span class="hljs-keyword">on</span> reviews <span class="hljs-keyword">for</span> <span class="hljs-keyword">insert</span> <span class="hljs-keyword">with</span> <span class="hljs-keyword">check</span> (auth.uid() <span class="hljs-operator">=</span> user_id);
+<span class="hljs-keyword">create</span> policy &quot;Αλλάζω τις δικές μου&quot; <span class="hljs-keyword">on</span> reviews <span class="hljs-keyword">for</span> <span class="hljs-keyword">update</span> <span class="hljs-keyword">using</span> (auth.uid() <span class="hljs-operator">=</span> user_id);
+<span class="hljs-keyword">create</span> policy &quot;Σβήνω τις δικές μου&quot; <span class="hljs-keyword">on</span> reviews <span class="hljs-keyword">for</span> <span class="hljs-keyword">delete</span> <span class="hljs-keyword">using</span> (auth.uid() <span class="hljs-operator">=</span> user_id);
+</code></pre><p>Τα <code>check</code> είναι κανόνες που επιβάλλει η <strong>βάση</strong>: ακόμα κι αν η app έχει bug, δεν μπαίνει rating 7.</p>
+<h3>4. Joins με το Supabase</h3>
+<p>Επειδή υπάρχει foreign key, το Supabase καταλαβαίνει τη σχέση μόνο του:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> { data } = <span class="hljs-keyword">await</span> supabase
+  .<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;reviews&quot;</span>)
+  .<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;id, rating, body, created_at, author:profiles(username, avatar_url)&quot;</span>)
+  .<span class="hljs-title function_">eq</span>(<span class="hljs-string">&quot;movie_id&quot;</span>, movieId)
+  .<span class="hljs-title function_">order</span>(<span class="hljs-string">&quot;created_at&quot;</span>, { <span class="hljs-attr">ascending</span>: <span class="hljs-literal">false</span> });
+
+<span class="hljs-comment">// data[0].author.username ✅</span>
+</code></pre><p>Το <code>author:</code> είναι ψευδώνυμο: το πεδίο θα λέγεται <code>author</code> αντί για <code>profiles</code>.</p>
+<p>Και αντίστροφα: ένα profile με όλες τις κριτικές του:</p>
+<pre><code class="hljs language-ts">supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;profiles&quot;</span>).<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;username, reviews(movie_id, rating)&quot;</span>).<span class="hljs-title function_">eq</span>(<span class="hljs-string">&quot;id&quot;</span>, userId).<span class="hljs-title function_">single</span>();
+</code></pre><h3>5. Μέτρηση και μέσος όρος</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> { count } = <span class="hljs-keyword">await</span> supabase
+  .<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;reviews&quot;</span>)
+  .<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;*&quot;</span>, { <span class="hljs-attr">count</span>: <span class="hljs-string">&quot;exact&quot;</span>, <span class="hljs-attr">head</span>: <span class="hljs-literal">true</span> })   <span class="hljs-comment">// μόνο το πλήθος, χωρίς δεδομένα</span>
+  .<span class="hljs-title function_">eq</span>(<span class="hljs-string">&quot;movie_id&quot;</span>, movieId);
+</code></pre><p>Για μέσο όρο, η καλύτερη λύση είναι μια SQL function (Πέμπτη).</p>
+<h3>6. Upsert: «φτιάξε ή ενημέρωσε»</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;reviews&quot;</span>).<span class="hljs-title function_">upsert</span>(
+  { <span class="hljs-attr">movie_id</span>: movieId, rating, body },
+  { <span class="hljs-attr">onConflict</span>: <span class="hljs-string">&quot;user_id,movie_id&quot;</span> }
+);
+</code></pre><p>Αν ο χρήστης έχει ήδη γράψει κριτική για αυτή την ταινία, την ενημερώνει αντί να βγάλει σφάλμα.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Τρέξε τα SQL στο <strong>SQL Editor</strong> του Supabase. Έλεγξε στο <strong>Table Editor</strong> ότι φαίνονται οι σχέσεις.</li>
+<li>Μετά την εγγραφή στο <code>movies-app</code>, φτιάξε αυτόματα profile με <code>username</code> (π.χ. το κομμάτι του email πριν το @). Στην Πέμπτη θα το κάνουμε με trigger.</li>
+<li>Στις λεπτομέρειες ταινίας, ενότητα «Κριτικές»: λίστα με avatar, username, ★, κείμενο, ημερομηνία (join).</li>
+<li>Φόρμα «Γράψε κριτική» (React Hook Form + Zod: rating 1–5, κείμενο έως 1000) με <code>upsert</code>. Αν έχεις ήδη γράψει, η φόρμα ανοίγει με την κριτική σου για επεξεργασία.</li>
+<li>Κουμπί διαγραφής <strong>μόνο</strong> στη δική σου κριτική. Δοκίμασε από τον δεύτερο λογαριασμό ότι δεν μπορείς να σβήσεις ξένη (ακόμα κι αν «ξεκλειδώσεις» το κουμπί, η RLS σε σταματάει).</li>
+<li>Ξαναβγάλε τους τύπους (<code>supabase gen types</code>) για να έχεις τους νέους πίνακες.</li>
+<li><strong>Bonus:</strong> δείξε «Χ κριτικές» δίπλα στον τίτλο με <code>count: &quot;exact&quot;, head: true</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 17 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week16/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

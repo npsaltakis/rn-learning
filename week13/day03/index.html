@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 13 – Μέρα 3: Μοτίβα σύνθεσης components</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week13/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 13 – Μέρα 3: Μοτίβα σύνθεσης components</h1>
+<p>Πώς φτιάχνεις components που <strong>ξαναχρησιμοποιούνται</strong> εύκολα, χωρίς να γεμίζουν με 20 props και <code>if</code>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Το πρόβλημα: «το component με τα 20 props»</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Card</span>
+  title=<span class="hljs-string">&quot;Rocky&quot;</span>
+  subtitle=<span class="hljs-string">&quot;1976&quot;</span>
+  showImage
+  imageUrl=<span class="hljs-string">&quot;...&quot;</span>
+  showButton
+  buttonText=<span class="hljs-string">&quot;Δες&quot;</span>
+  onButtonPress={...}
+  showBadge
+  badgeText=<span class="hljs-string">&quot;ΝΕΟ&quot;</span>
+  ...
+/&gt;
+</code></pre><p>Κάθε νέα ανάγκη = νέο prop + νέο <code>if</code> μέσα. Δύσκολο να συντηρηθεί.</p>
+<h3>2. Λύση 1: <code>children</code> (composition)</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Card</span>&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Card.Image</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">&quot;...&quot;</span> /&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Card.Title</span>&gt;</span>Rocky<span class="hljs-tag">&lt;/<span class="hljs-name">Card.Title</span>&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Badge</span>&gt;</span>ΝΕΟ<span class="hljs-tag">&lt;/<span class="hljs-name">Badge</span>&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">AppButton</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;Δες&quot;</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{...}</span> /&gt;</span></span>
+&lt;/<span class="hljs-title class_">Card</span>&gt;
+</code></pre><p>Το <code>Card</code> δίνει μόνο το «πλαίσιο». Τι μπαίνει μέσα, το αποφασίζει όποιος το χρησιμοποιεί.</p>
+<h3>3. Λύση 2: compound components</h3>
+<p>Components που δουλεύουν <strong>μαζί</strong> και μοιράζονται state μέσω context:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title class_">TabsCtx</span> = createContext&lt;{ <span class="hljs-attr">active</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">setActive</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">v</span>: <span class="hljs-built_in">string</span></span>) =&gt;</span> <span class="hljs-built_in">void</span> } | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Tabs</span>(<span class="hljs-params">{ initial, children }: <span class="hljs-title class_">PropsWithChildren</span>&lt;{ initial: <span class="hljs-built_in">string</span> }&gt;</span>) {
+  <span class="hljs-keyword">const</span> [active, setActive] = <span class="hljs-title function_">useState</span>(initial);
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">TabsCtx.Provider</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">active</span>, <span class="hljs-attr">setActive</span> }}&gt;</span>{children}<span class="hljs-tag">&lt;/<span class="hljs-name">TabsCtx.Provider</span>&gt;</span></span>;
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Tab</span>(<span class="hljs-params">{ value, label }: { value: <span class="hljs-built_in">string</span>; label: <span class="hljs-built_in">string</span> }</span>) {
+  <span class="hljs-keyword">const</span> ctx = <span class="hljs-title function_">useContext</span>(<span class="hljs-title class_">TabsCtx</span>)!;
+  <span class="hljs-keyword">const</span> on = ctx.<span class="hljs-property">active</span> === value;
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{()</span> =&gt;</span> ctx.setActive(value)}&gt;
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">fontWeight:</span> <span class="hljs-attr">on</span> ? &quot;<span class="hljs-attr">bold</span>&quot; <span class="hljs-attr">:</span> &quot;<span class="hljs-attr">normal</span>&quot; }}&gt;</span>{label}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>
+  );
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Panel</span>(<span class="hljs-params">{ value, children }: <span class="hljs-title class_">PropsWithChildren</span>&lt;{ value: <span class="hljs-built_in">string</span> }&gt;</span>) {
+  <span class="hljs-keyword">const</span> ctx = <span class="hljs-title function_">useContext</span>(<span class="hljs-title class_">TabsCtx</span>)!;
+  <span class="hljs-keyword">return</span> ctx.<span class="hljs-property">active</span> === value ? <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>{children}<span class="hljs-tag">&lt;/&gt;</span></span> : <span class="hljs-literal">null</span>;
+}
+
+<span class="hljs-title class_">Tabs</span>.<span class="hljs-property">Tab</span> = <span class="hljs-title class_">Tab</span>;
+<span class="hljs-title class_">Tabs</span>.<span class="hljs-property">Panel</span> = <span class="hljs-title class_">Panel</span>;
+</code></pre><p>Χρήση:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Tabs</span> initial=<span class="hljs-string">&quot;info&quot;</span>&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flexDirection:</span> &quot;<span class="hljs-attr">row</span>&quot; }}&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Tabs.Tab</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;info&quot;</span> <span class="hljs-attr">label</span>=<span class="hljs-string">&quot;Πληροφορίες&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Tabs.Tab</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;cast&quot;</span> <span class="hljs-attr">label</span>=<span class="hljs-string">&quot;Ηθοποιοί&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Tabs.Panel</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;info&quot;</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">MovieInfo</span> /&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">Tabs.Panel</span>&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Tabs.Panel</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;cast&quot;</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">CastList</span> /&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">Tabs.Panel</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">Tabs</span>&gt;
+</code></pre><p>Έτσι είναι φτιαγμένα πολλά UI libraries.</p>
+<h3>4. Λύση 3: «slots» (props που είναι JSX)</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">type</span> <span class="hljs-title class_">ScreenHeaderProps</span> = { <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">left</span>?: <span class="hljs-title class_">ReactNode</span>; <span class="hljs-attr">right</span>?: <span class="hljs-title class_">ReactNode</span> };
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ScreenHeader</span>
+  <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;Αγαπημένα&quot;</span>
+  <span class="hljs-attr">right</span>=<span class="hljs-string">{</span>&lt;<span class="hljs-attr">IconButton</span> <span class="hljs-attr">icon</span>=<span class="hljs-string">&quot;trash&quot;</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{clearAll}</span> /&gt;</span>}
+/&gt;</span>
+</code></pre><h3>5. Λύση 4: render props</h3>
+<p>Δίνεις μια <strong>function</strong> που επιστρέφει JSX, όταν το παιδί χρειάζεται δεδομένα από τον γονιό:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Fetcher</span> url=<span class="hljs-string">&quot;/movie/1&quot;</span>&gt;
+  {<span class="hljs-function">(<span class="hljs-params">movie</span>) =&gt;</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{movie.title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>}
+&lt;/<span class="hljs-title class_">Fetcher</span>&gt;
+</code></pre><p>Το <code>renderItem</code> του <code>FlatList</code> είναι ακριβώς αυτό. Σήμερα τα custom hooks έχουν αντικαταστήσει τα περισσότερα render props.</p>
+<h3>6. Container / presentational</h3>
+<ul>
+<li><strong>Presentational:</strong> μόνο εμφάνιση, όλα από props. Εύκολο να δοκιμαστεί και να ξαναχρησιμοποιηθεί.</li>
+<li><strong>Container (ή η οθόνη):</strong> φέρνει δεδομένα (hooks, stores) και τα δίνει στα presentational.</li>
+</ul>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// app/movie/[id].tsx: container</span>
+<span class="hljs-keyword">const</span> { data } = <span class="hljs-title function_">useMovie</span>(id);
+<span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieDetailsView</span> <span class="hljs-attr">movie</span>=<span class="hljs-string">{data}</span> <span class="hljs-attr">onFavorite</span>=<span class="hljs-string">{toggle}</span> /&gt;</span></span>;
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Ξαναγράψε την κάρτα ταινίας σου ως composition: <code>Card</code>, <code>Card.Image</code>, <code>Card.Title</code>, <code>Card.Body</code>, <code>Card.Footer</code>. Φτιάξε 3 διαφορετικές κάρτες (μικρή, μεγάλη, με κουμπιά) χωρίς <strong>κανένα</strong> boolean prop.</li>
+<li>Φτιάξε τα compound <code>Tabs</code> της θεωρίας και βάλ&#39; τα στις λεπτομέρειες ταινίας: «Πληροφορίες / Ηθοποιοί / Παρόμοιες».</li>
+<li>Αντί για <code>useContext(TabsCtx)!</code>, φτιάξε hook <code>useTabs()</code> που πετάει σφάλμα αν λείπει ο Provider.</li>
+<li>Φτιάξε <code>ScreenHeader</code> με slots <code>left</code> και <code>right</code>.</li>
+<li>Χώρισε την οθόνη λεπτομερειών σε container (hooks) και presentational (<code>MovieDetailsView</code>, μόνο props).</li>
+<li><strong>Bonus:</strong> φτιάξε ένα <code>Accordion</code> (ανοίγει/κλείνει ενότητες) ως compound component, με επιλογή «μόνο μία ανοιχτή τη φορά».</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 13 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week13/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week13/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

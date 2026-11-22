@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 16 – Μέρα 2: Haptics, share, clipboard, linking</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week16/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week16/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 16 – Μέρα 2: Haptics, share, clipboard, linking</h1>
+<p>Μικρές δυνατότητες του κινητού που κάνουν μεγάλη διαφορά στην αίσθηση της app.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Haptics (δονήσεις)</h3>
+<pre><code class="hljs">npx expo install expo-haptics
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">Haptics</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-haptics&quot;</span>;
+
+<span class="hljs-title class_">Haptics</span>.<span class="hljs-title function_">selectionAsync</span>();                                        <span class="hljs-comment">// πολύ ελαφριά: αλλαγή επιλογής, tabs</span>
+<span class="hljs-title class_">Haptics</span>.<span class="hljs-title function_">impactAsync</span>(<span class="hljs-title class_">Haptics</span>.<span class="hljs-property">ImpactFeedbackStyle</span>.<span class="hljs-property">Light</span>);          <span class="hljs-comment">// πάτημα</span>
+<span class="hljs-title class_">Haptics</span>.<span class="hljs-title function_">impactAsync</span>(<span class="hljs-title class_">Haptics</span>.<span class="hljs-property">ImpactFeedbackStyle</span>.<span class="hljs-property">Medium</span>);         <span class="hljs-comment">// σύρσιμο που πέρασε όριο</span>
+<span class="hljs-title class_">Haptics</span>.<span class="hljs-title function_">notificationAsync</span>(<span class="hljs-title class_">Haptics</span>.<span class="hljs-property">NotificationFeedbackType</span>.<span class="hljs-property">Success</span>); <span class="hljs-comment">// επιτυχία</span>
+<span class="hljs-title class_">Haptics</span>.<span class="hljs-title function_">notificationAsync</span>(<span class="hljs-title class_">Haptics</span>.<span class="hljs-property">NotificationFeedbackType</span>.<span class="hljs-property">Error</span>);   <span class="hljs-comment">// σφάλμα</span>
+</code></pre><p><strong>Με μέτρο:</strong> δόνηση σε σημαντικές στιγμές (αγαπημένο, επιτυχία, σφάλμα), όχι σε κάθε πάτημα.</p>
+<h3>2. Κοινοποίηση</h3>
+<p>Το ενσωματωμένο <code>Share</code> (το είδες στην εβδ. 7):</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Share</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">Share</span>.<span class="hljs-title function_">share</span>({
+  <span class="hljs-attr">message</span>: <span class="hljs-string">`Δες το «<span class="hljs-subst">${movie.title}</span>» 🎬 https://www.themoviedb.org/movie/<span class="hljs-subst">${movie.id}</span>`</span>,
+});
+</code></pre><p>Για κοινοποίηση <strong>αρχείων</strong> (π.χ. εικόνας): <code>expo-sharing</code>.</p>
+<h3>3. Πρόχειρο (clipboard)</h3>
+<pre><code class="hljs">npx expo install expo-clipboard
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">Clipboard</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-clipboard&quot;</span>;
+
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">Clipboard</span>.<span class="hljs-title function_">setStringAsync</span>(movie.<span class="hljs-property">title</span>);
+<span class="hljs-title class_">Toast</span>.<span class="hljs-title function_">show</span>({ <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;success&quot;</span>, <span class="hljs-attr">text1</span>: <span class="hljs-string">&quot;Αντιγράφηκε!&quot;</span> });
+
+<span class="hljs-keyword">const</span> text = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Clipboard</span>.<span class="hljs-title function_">getStringAsync</span>();
+</code></pre><h3>4. Άνοιγμα άλλων apps και links: <code>Linking</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Linking</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-title class_">Linking</span>.<span class="hljs-title function_">openURL</span>(<span class="hljs-string">&quot;https://www.themoviedb.org/movie/1366&quot;</span>);   <span class="hljs-comment">// browser</span>
+<span class="hljs-title class_">Linking</span>.<span class="hljs-title function_">openURL</span>(<span class="hljs-string">&quot;mailto:hello@example.com?subject=Feedback&quot;</span>);
+<span class="hljs-title class_">Linking</span>.<span class="hljs-title function_">openURL</span>(<span class="hljs-string">&quot;tel:+302101234567&quot;</span>);
+<span class="hljs-title class_">Linking</span>.<span class="hljs-title function_">openURL</span>(<span class="hljs-string">`https://www.google.com/maps/search/?api=1&amp;query=<span class="hljs-subst">${lat}</span>,<span class="hljs-subst">${lng}</span>`</span>); <span class="hljs-comment">// χάρτες</span>
+<span class="hljs-title class_">Linking</span>.<span class="hljs-title function_">openSettings</span>();                                     <span class="hljs-comment">// ρυθμίσεις της app</span>
+</code></pre><p>Πριν ανοίξεις κάτι που μπορεί να μην υπάρχει: <code>await Linking.canOpenURL(url)</code>.</p>
+<h3>5. Browser μέσα στην app</h3>
+<p>Για links που θες να ανοίγουν <strong>χωρίς</strong> να φεύγει ο χρήστης από την app (όροι χρήσης, άρθρα):</p>
+<pre><code class="hljs">npx expo install expo-web-browser
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">WebBrowser</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-web-browser&quot;</span>;
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">WebBrowser</span>.<span class="hljs-title function_">openBrowserAsync</span>(<span class="hljs-string">&quot;https://www.themoviedb.org/movie/1366&quot;</span>);
+</code></pre><h3>6. Trailers στο YouTube</h3>
+<p>Το TMDB δίνει τα trailers στο <code>/movie/{id}/videos</code>. Βρίσκεις αυτό με <code>site === &quot;YouTube&quot;</code> και <code>type === &quot;Trailer&quot;</code>, και ανοίγεις:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-title class_">Linking</span>.<span class="hljs-title function_">openURL</span>(<span class="hljs-string">`https://www.youtube.com/watch?v=<span class="hljs-subst">${video.key}</span>`</span>);
+</code></pre><p>(Ανοίγει την app του YouTube αν είναι εγκατεστημένη.)</p>
+<h3>7. Ημερολόγιο</h3>
+<p>Το <code>expo-calendar</code> προσθέτει γεγονότα στο ημερολόγιο του κινητού (π.χ. «Πρεμιέρα: 12 Δεκεμβρίου»). Θέλει άδεια.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>, στις λεπτομέρειες ταινίας:</p>
+<ol>
+<li>Δόνηση <code>Success</code> όταν μπαίνει στα αγαπημένα και <code>selectionAsync</code> όταν αλλάζεις tab.</li>
+<li>Το bottom sheet «Περισσότερα» της εβδ. 14 κάνει πλέον πραγματικά:<ul>
+<li>«Κοινοποίηση» (<code>Share</code>)</li>
+<li>«Αντιγραφή τίτλου» (<code>expo-clipboard</code> + toast)</li>
+<li>«Άνοιγμα στο TMDB» (<code>expo-web-browser</code>)</li>
+</ul>
+</li>
+<li>Κουμπί «▶ Trailer» που φέρνει τα videos της ταινίας από το TMDB και ανοίγει το YouTube. Αν δεν υπάρχει trailer, το κουμπί δεν εμφανίζεται.</li>
+<li>Στην οθόνη σινεμά της Δευτέρας: πάτημα σε σινεμά → «Οδηγίες» που ανοίγει τους χάρτες του κινητού.</li>
+<li>Στο Προφίλ: «Στείλε feedback» (mailto) και «Όροι χρήσης» (web browser).</li>
+<li><strong>Bonus:</strong> με <code>expo-calendar</code>, κουμπί «📅 Πρόσθεσε στο ημερολόγιο» για ταινίες που δεν έχουν βγει ακόμα (<code>release_date</code> στο μέλλον).</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 16 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week16/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week16/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

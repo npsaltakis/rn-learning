@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 18 – Μέρα 2: React Native Testing Library</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week18/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week18/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 18 – Μέρα 2: React Native Testing Library</h1>
+<p>Σήμερα ελέγχεις <strong>components</strong>: «αν ο χρήστης πατήσει την καρδιά, γίνεται κόκκινη;», «αν δεν υπάρχουν ταινίες, φαίνεται το μήνυμα;».</p>
+<h2>Στήσιμο</h2>
+<pre><code class="hljs">npx expo install @testing-library/react-native -- --save-dev
+</code></pre><h2>Θεωρία (20&#39;)</h2>
+<h3>1. Η φιλοσοφία</h3>
+<p>Ελέγχεις <strong>ό,τι βλέπει και κάνει ο χρήστης</strong>, όχι πώς είναι γραμμένο από μέσα. Ο χρήστης δεν ξέρει ότι υπάρχει <code>useState</code>: βλέπει κείμενο, πατάει κουμπιά.</p>
+<h3>2. Το πρώτο component test</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// src/components/ui/Counter.test.tsx</span>
+<span class="hljs-keyword">import</span> { render, screen, fireEvent } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@testing-library/react-native&quot;</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Counter</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./Counter&quot;</span>;
+
+<span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;αυξάνει τον μετρητή όταν πατηθεί το +1&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-title function_">render</span>(<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Counter</span> /&gt;</span></span>);
+
+  <span class="hljs-title function_">expect</span>(screen.<span class="hljs-title function_">getByText</span>(<span class="hljs-string">&quot;0&quot;</span>)).<span class="hljs-title function_">toBeOnTheScreen</span>();
+
+  fireEvent.<span class="hljs-title function_">press</span>(screen.<span class="hljs-title function_">getByRole</span>(<span class="hljs-string">&quot;button&quot;</span>, { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;+1&quot;</span> }));
+
+  <span class="hljs-title function_">expect</span>(screen.<span class="hljs-title function_">getByText</span>(<span class="hljs-string">&quot;1&quot;</span>)).<span class="hljs-title function_">toBeOnTheScreen</span>();
+});
+</code></pre><h3>3. Πώς βρίσκεις στοιχεία (με σειρά προτίμησης)</h3>
+<pre><code class="hljs language-tsx">screen.<span class="hljs-title function_">getByRole</span>(<span class="hljs-string">&quot;button&quot;</span>, { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Αποθήκευση&quot;</span> });  <span class="hljs-comment">// 1. ρόλος + όνομα (όπως ο αναγνώστης οθόνης!)</span>
+screen.<span class="hljs-title function_">getByText</span>(<span class="hljs-string">&quot;Rocky&quot;</span>);                           <span class="hljs-comment">// 2. κείμενο</span>
+screen.<span class="hljs-title function_">getByLabelText</span>(<span class="hljs-string">&quot;Αφαίρεση από τα αγαπημένα&quot;</span>);  <span class="hljs-comment">// 3. accessibilityLabel</span>
+screen.<span class="hljs-title function_">getByPlaceholderText</span>(<span class="hljs-string">&quot;Αναζήτηση…&quot;</span>);           <span class="hljs-comment">// 4. placeholder</span>
+screen.<span class="hljs-title function_">getByTestId</span>(<span class="hljs-string">&quot;movie-card-1366&quot;</span>);               <span class="hljs-comment">// 5. τελευταία λύση: testID</span>
+</code></pre><p>Βλέπεις γιατί άξιζε το accessibility της εβδ. 14; Τα ίδια labels κάνουν και τα tests εύκολα.</p>
+<table>
+<thead>
+<tr>
+<th>Αρχή</th>
+<th>Αν δεν βρεθεί</th>
+<th>Για</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getBy…</code></td>
+<td>σφάλμα</td>
+<td>κάτι που <strong>πρέπει</strong> να υπάρχει</td>
+</tr>
+<tr>
+<td><code>queryBy…</code></td>
+<td><code>null</code></td>
+<td>για να ελέγξεις ότι <strong>δεν</strong> υπάρχει</td>
+</tr>
+<tr>
+<td><code>findBy…</code></td>
+<td>περιμένει (async)</td>
+<td>κάτι που θα εμφανιστεί αργότερα</td>
+</tr>
+</tbody></table>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">expect</span>(screen.<span class="hljs-title function_">queryByText</span>(<span class="hljs-string">&quot;Σφάλμα&quot;</span>)).<span class="hljs-property">not</span>.<span class="hljs-title function_">toBeOnTheScreen</span>();
+<span class="hljs-title function_">expect</span>(<span class="hljs-keyword">await</span> screen.<span class="hljs-title function_">findByText</span>(<span class="hljs-string">&quot;Rocky&quot;</span>)).<span class="hljs-title function_">toBeOnTheScreen</span>();
+</code></pre><h3>4. Ενέργειες</h3>
+<pre><code class="hljs language-tsx">fireEvent.<span class="hljs-title function_">press</span>(button);
+fireEvent.<span class="hljs-title function_">changeText</span>(input, <span class="hljs-string">&quot;rocky&quot;</span>);
+</code></pre><p>Για πιο ρεαλιστική προσομοίωση υπάρχει και το <code>userEvent</code>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { userEvent } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@testing-library/react-native&quot;</span>;
+<span class="hljs-keyword">const</span> user = userEvent.<span class="hljs-title function_">setup</span>();
+<span class="hljs-keyword">await</span> user.<span class="hljs-title function_">type</span>(input, <span class="hljs-string">&quot;rocky&quot;</span>);
+<span class="hljs-keyword">await</span> user.<span class="hljs-title function_">press</span>(button);
+</code></pre><h3>5. Props και callbacks</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;καλεί το onToggle με το id της ταινίας&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> onToggle = jest.<span class="hljs-title function_">fn</span>();     <span class="hljs-comment">// «κατάσκοπος» function</span>
+  <span class="hljs-title function_">render</span>(<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">FavoriteButton</span> <span class="hljs-attr">movieId</span>=<span class="hljs-string">{1366}</span> <span class="hljs-attr">isFav</span>=<span class="hljs-string">{false}</span> <span class="hljs-attr">onToggle</span>=<span class="hljs-string">{onToggle}</span> /&gt;</span></span>);
+
+  fireEvent.<span class="hljs-title function_">press</span>(screen.<span class="hljs-title function_">getByRole</span>(<span class="hljs-string">&quot;button&quot;</span>, { <span class="hljs-attr">name</span>: <span class="hljs-regexp">/προσθήκη/i</span> }));
+
+  <span class="hljs-title function_">expect</span>(onToggle).<span class="hljs-title function_">toHaveBeenCalledTimes</span>(<span class="hljs-number">1</span>);
+  <span class="hljs-title function_">expect</span>(onToggle).<span class="hljs-title function_">toHaveBeenCalledWith</span>(<span class="hljs-number">1366</span>);
+});
+</code></pre><h3>6. Providers</h3>
+<p>Αν το component χρειάζεται θέμα, QueryClient κ.λπ., φτιάξε ένα βοηθητικό:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// test/utils.tsx</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">renderWithProviders</span>(<span class="hljs-params"><span class="hljs-attr">ui</span>: <span class="hljs-title class_">React</span>.<span class="hljs-title class_">ReactElement</span></span>) {
+  <span class="hljs-keyword">const</span> client = <span class="hljs-keyword">new</span> <span class="hljs-title class_">QueryClient</span>({ <span class="hljs-attr">defaultOptions</span>: { <span class="hljs-attr">queries</span>: { <span class="hljs-attr">retry</span>: <span class="hljs-literal">false</span> } } });
+  <span class="hljs-keyword">return</span> <span class="hljs-title function_">render</span>(<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">QueryClientProvider</span> <span class="hljs-attr">client</span>=<span class="hljs-string">{client}</span>&gt;</span>{ui}<span class="hljs-tag">&lt;/<span class="hljs-name">QueryClientProvider</span>&gt;</span></span>);
+}
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Test για το <code>AppButton</code>: εμφανίζει τον τίτλο, καλεί το <code>onPress</code>, <strong>δεν</strong> το καλεί όταν είναι <code>disabled</code>, δείχνει spinner όταν <code>loading</code>.</li>
+<li>Test για το <code>FavoriteButton</code>: σωστό <code>accessibilityLabel</code> ανάλογα με το <code>isFav</code>, και καλεί το <code>onToggle</code> με το σωστό id.</li>
+<li>Test για το <code>MovieCard</code>: δείχνει τίτλο και χρονιά, και καλεί το <code>onPress</code> όταν πατηθεί.</li>
+<li>Test για τη φόρμα κριτικής: αν πατήσεις «Αποθήκευση» χωρίς βαθμολογία, εμφανίζεται μήνυμα λάθους. Με σωστά δεδομένα, καλείται το <code>onSubmit</code> με αυτά. (Χρειάζεται <code>await</code> / <code>findBy</code>, γιατί το validation είναι async.)</li>
+<li>Test για ένα empty state: με άδειο πίνακα, φαίνεται «Κανένα αγαπημένο ακόμα».</li>
+<li><strong>Bonus:</strong> φτιάξε το <code>renderWithProviders</code> και χρησιμοποίησέ το σε ένα component που χρειάζεται θέμα.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 18 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week18/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week18/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

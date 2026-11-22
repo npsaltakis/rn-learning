@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 18 – Μέρα 1: Jest: unit tests 🧪</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week17/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week18/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 18 – Μέρα 1: Jest: unit tests 🧪</h1>
+<p>Στην εβδ. 10 έγραψες τα πρώτα σου tests για έναν reducer. Αυτή την εβδομάδα χτίζεις ένα πραγματικό «δίχτυ ασφαλείας»: tests που τρέχουν σε δευτερόλεπτα και σου λένε αν χάλασες κάτι, <strong>πριν</strong> το δει ο χρήστης.</p>
+<h2>Στήσιμο στο <code>movies-app</code></h2>
+<pre><code class="hljs">npx expo install jest-expo jest @types/jest -- --save-dev
+</code></pre><p>Στο <code>package.json</code>:</p>
+<pre><code class="hljs language-json"><span class="hljs-attr">&quot;scripts&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;test&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;jest&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;test:watch&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;jest --watch&quot;</span>
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-attr">&quot;jest&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;preset&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;jest-expo&quot;</span> <span class="hljs-punctuation">}</span>
+</code></pre><h2>Θεωρία (20&#39;)</h2>
+<h3>1. Η πυραμίδα των tests</h3>
+<pre><code class="hljs">        ▲  E2E (λίγα, αργά): όλη η app σαν πραγματικός χρήστης  ← Παρασκευή
+       ▲▲▲  Component (αρκετά): ένα component με τα props του   ← Τρίτη
+     ▲▲▲▲▲▲  Unit (πολλά, γρήγορα): μια function, ένας reducer  ← σήμερα
+</code></pre><h3>2. Η δομή ενός test</h3>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// src/features/movies/format.test.ts</span>
+<span class="hljs-keyword">import</span> { formatRuntime } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./format&quot;</span>;
+
+<span class="hljs-title function_">describe</span>(<span class="hljs-string">&quot;formatRuntime&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;μετατρέπει λεπτά σε ώρες και λεπτά&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-title function_">expect</span>(<span class="hljs-title function_">formatRuntime</span>(<span class="hljs-number">125</span>)).<span class="hljs-title function_">toBe</span>(<span class="hljs-string">&quot;2ω 5λ&quot;</span>);
+  });
+
+  <span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;δείχνει μόνο λεπτά κάτω από 1 ώρα&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-title function_">expect</span>(<span class="hljs-title function_">formatRuntime</span>(<span class="hljs-number">45</span>)).<span class="hljs-title function_">toBe</span>(<span class="hljs-string">&quot;45λ&quot;</span>);
+  });
+
+  <span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;επιστρέφει παύλα για 0 ή null&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-title function_">expect</span>(<span class="hljs-title function_">formatRuntime</span>(<span class="hljs-number">0</span>)).<span class="hljs-title function_">toBe</span>(<span class="hljs-string">&quot;—&quot;</span>);
+    <span class="hljs-title function_">expect</span>(<span class="hljs-title function_">formatRuntime</span>(<span class="hljs-literal">null</span>)).<span class="hljs-title function_">toBe</span>(<span class="hljs-string">&quot;—&quot;</span>);
+  });
+});
+</code></pre><ul>
+<li>Το αρχείο τελειώνει σε <code>.test.ts</code> (ή <code>.test.tsx</code>), δίπλα στο αρχείο που ελέγχει.</li>
+<li><strong>Arrange → Act → Assert:</strong> ετοίμασε, κάνε, έλεγξε.</li>
+<li>Ένα <code>it</code> = μία συμπεριφορά, με όνομα που διαβάζεται σαν πρόταση.</li>
+</ul>
+<h3>3. Οι πιο χρήσιμοι έλεγχοι (matchers)</h3>
+<pre><code class="hljs language-ts"><span class="hljs-title function_">expect</span>(x).<span class="hljs-title function_">toBe</span>(<span class="hljs-number">5</span>);                       <span class="hljs-comment">// ίδιο (===), για primitives</span>
+<span class="hljs-title function_">expect</span>(obj).<span class="hljs-title function_">toEqual</span>({ <span class="hljs-attr">a</span>: <span class="hljs-number">1</span> });           <span class="hljs-comment">// ίδιο περιεχόμενο, για objects/πίνακες</span>
+<span class="hljs-title function_">expect</span>(list).<span class="hljs-title function_">toHaveLength</span>(<span class="hljs-number">3</span>);
+<span class="hljs-title function_">expect</span>(list).<span class="hljs-title function_">toContain</span>(<span class="hljs-string">&quot;Rocky&quot;</span>);
+<span class="hljs-title function_">expect</span>(str).<span class="hljs-title function_">toMatch</span>(<span class="hljs-regexp">/rocky/i</span>);
+<span class="hljs-title function_">expect</span>(value).<span class="hljs-title function_">toBeNull</span>();
+<span class="hljs-title function_">expect</span>(value).<span class="hljs-title function_">toBeDefined</span>();
+<span class="hljs-title function_">expect</span>(n).<span class="hljs-title function_">toBeGreaterThan</span>(<span class="hljs-number">0</span>);
+<span class="hljs-title function_">expect</span>(n).<span class="hljs-title function_">toBeCloseTo</span>(<span class="hljs-number">0.3</span>);              <span class="hljs-comment">// για δεκαδικά</span>
+<span class="hljs-title function_">expect</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">fn</span>()).<span class="hljs-title function_">toThrow</span>(<span class="hljs-string">&quot;μήνυμα&quot;</span>);
+<span class="hljs-keyword">await</span> <span class="hljs-title function_">expect</span>(promise).<span class="hljs-property">resolves</span>.<span class="hljs-title function_">toEqual</span>(...);
+<span class="hljs-keyword">await</span> <span class="hljs-title function_">expect</span>(promise).<span class="hljs-property">rejects</span>.<span class="hljs-title function_">toThrow</span>();
+</code></pre><h3>4. Τι αξίζει να ελέγχεις</h3>
+<ul>
+<li><strong>Καθαρές functions:</strong> μορφοποίηση, υπολογισμοί, φίλτρα, ταξινόμηση, validation (Zod schemas!).</li>
+<li><strong>Reducers και stores:</strong> δεδομένη κατάσταση + action → σωστή νέα κατάσταση.</li>
+<li><strong>Οριακές περιπτώσεις:</strong> άδειος πίνακας, <code>null</code>, 0, πολύ μεγάλα νούμερα, ελληνικά/κεφαλαία.</li>
+</ul>
+<h3>5. Test σε Zustand store</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">import</span> { useFavorites } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./store&quot;</span>;
+
+<span class="hljs-title function_">beforeEach</span>(<span class="hljs-function">() =&gt;</span> {
+  useFavorites.<span class="hljs-title function_">setState</span>({ <span class="hljs-attr">ids</span>: [] }); <span class="hljs-comment">// καθαρή κατάσταση πριν από κάθε test</span>
+});
+
+<span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;προσθέτει και αφαιρεί αγαπημένο&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  useFavorites.<span class="hljs-title function_">getState</span>().<span class="hljs-title function_">toggle</span>(<span class="hljs-number">1</span>);
+  <span class="hljs-title function_">expect</span>(useFavorites.<span class="hljs-title function_">getState</span>().<span class="hljs-property">ids</span>).<span class="hljs-title function_">toEqual</span>([<span class="hljs-number">1</span>]);
+  useFavorites.<span class="hljs-title function_">getState</span>().<span class="hljs-title function_">toggle</span>(<span class="hljs-number">1</span>);
+  <span class="hljs-title function_">expect</span>(useFavorites.<span class="hljs-title function_">getState</span>().<span class="hljs-property">ids</span>).<span class="hljs-title function_">toEqual</span>([]);
+});
+</code></pre><h3>6. TDD (για δοκιμή)</h3>
+<p>Γράφεις <strong>πρώτα</strong> το test (που αποτυγχάνει: κόκκινο), μετά τον κώδικα (πράσινο), μετά τον καθαρίζεις. Σε αναγκάζει να σκεφτείς τι θες πριν γράψεις.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Στήσε το Jest και τρέξε <code>npm test</code> (θα πει «no tests found»).</li>
+<li>Γράψε tests για τουλάχιστον <strong>3</strong> βοηθητικές functions σου (π.χ. <code>posterUrl</code>, <code>formatRuntime</code>, <code>distanceKm</code>, <code>groupBy</code>). Τουλάχιστον 3 <code>it</code> η καθεμία, με οριακές περιπτώσεις.</li>
+<li>Tests για το Zod schema της φόρμας κριτικής: έγκυρα δεδομένα περνάνε, rating 0 ή 6 αποτυγχάνει, κείμενο 1001 χαρακτήρων αποτυγχάνει. (<code>schema.safeParse(...).success</code>)</li>
+<li>Tests για ένα Zustand store σου (settings ή favorites).</li>
+<li><strong>TDD:</strong> γράψε πρώτα τα tests για μια νέα <code>formatReviewDate(date)</code> που επιστρέφει «μόλις τώρα», «πριν από 5 λεπτά», «χθες», ή ημερομηνία. Μετά γράψε τη function.</li>
+<li>Τρέξε <code>npm run test:watch</code> και άλλαξε κάτι σε μια function: δες τα tests να ξανατρέχουν αμέσως.</li>
+<li><strong>Bonus:</strong> <code>npx jest --coverage</code> και δες ποια αρχεία δεν έχουν καθόλου tests.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 18 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week17/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week18/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

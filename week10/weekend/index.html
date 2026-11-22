@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 10 – Σαββατοκύριακο: Το τελικό build 🎉</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week10/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day01/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 10 – Σαββατοκύριακο: Το τελικό build 🎉</h1>
+<p>Τελευταίο βήμα: γυαλίζεις την app, φτιάχνεις το τελικό build και την εγκαθιστάς. <strong>Τα κατάφερες.</strong></p>
+<p><strong>Χρόνος:</strong> 1 ώρα.</p>
+<h2>Λίστα ελέγχου πριν το τελικό build</h2>
+<h3>Λειτουργία</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Όλα όσα έγραψες στη λίστα «δεν δουλεύει» της Τρίτης έχουν διορθωθεί</li>
+<li><input disabled="" type="checkbox"> Σύνδεση, εγγραφή, αποσύνδεση</li>
+<li><input disabled="" type="checkbox"> Αγαπημένα (προσθήκη, αφαίρεση, εμφάνιση μετά από νέα σύνδεση)</li>
+<li><input disabled="" type="checkbox"> Αναζήτηση, λεπτομέρειες, παρόμοιες ταινίες</li>
+<li><input disabled="" type="checkbox"> Τι γίνεται <strong>χωρίς internet</strong>; (Βάλε το κινητό σε λειτουργία πτήσης.) Πρέπει να βγαίνει μήνυμα, όχι κρασάρισμα</li>
+<li><input disabled="" type="checkbox"> Αρνήσου τις άδειες (κάμερα, ειδοποιήσεις): η app συνεχίζει κανονικά</li>
+</ul>
+<h3>Εμφάνιση</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Σε μικρό και σε μεγάλο κινητό (αν έχεις πρόσβαση σε δύο)</li>
+<li><input disabled="" type="checkbox"> Τίποτα κρυμμένο κάτω από το notch ή τη μπάρα πλοήγησης</li>
+<li><input disabled="" type="checkbox"> Loading και άδειες καταστάσεις παντού</li>
+<li><input disabled="" type="checkbox"> Εικονίδιο και splash σωστά</li>
+</ul>
+<h3>Κώδικας</h3>
+<ul>
+<li><input disabled="" type="checkbox"> <code>npx tsc --noEmit</code> χωρίς σφάλματα (στον φάκελο του <code>movies-app</code>)</li>
+<li><input disabled="" type="checkbox"> <code>npx expo-doctor</code> χωρίς προβλήματα</li>
+<li><input disabled="" type="checkbox"> Κανένα ξεχασμένο <code>console.log</code> με προσωπικά δεδομένα</li>
+<li><input disabled="" type="checkbox"> Κανένα κλειδί μέσα στον κώδικα: όλα από το <code>.env</code> / EAS env</li>
+<li><input disabled="" type="checkbox"> <code>version</code> στο <code>app.json</code>: <code>1.0.0</code></li>
+</ul>
+<h2>Build</h2>
+<pre><code class="hljs">eas build -p android --profile preview
+</code></pre><p>(Και <code>--profile production</code> αν θα ανεβάσεις στο Play Store.)</p>
+<p>Εγκατάστησέ την, και δείξ&#39; την σε κάποιον. 😎</p>
+<h2>Τι έμαθες σε 10 εβδομάδες</h2>
+<p>JavaScript · TypeScript · React · hooks · React Native · Expo · Expo Router · FlatList · AsyncStorage · TanStack Query · Zustand · React Hook Form + Zod · κάμερα · ειδοποιήσεις · Supabase (βάση + auth + RLS) · EAS Build · Play Store</p>
+<h2>Τι ακολουθεί: Μέρος 2 (εβδ. 11–20)</h2>
+<p>Ξέρεις πλέον να φτιάχνεις και να βγάζεις μια app. Στο Μέρος 2 πας <strong>σε βάθος</strong>: JavaScript και TypeScript όπως τα ξέρουν οι senior, React performance, animations, χάρτες, realtime backend, tests, push notifications, ενημερώσεις «στον αέρα», και στο τέλος μια <strong>δεύτερη app από το μηδέν</strong>, δική σου.</p>
+<h2>Κλείσιμο</h2>
+<p>Τσέκαρε το κουτάκι στο <code>PROGRAM.md</code> 🏁 και κάνε <code>git add .</code>, <code>git commit -m &quot;🎉 Τέλος Μέρους 1: Movies App v1.0.0&quot;</code>, <code>git push</code>.</p>
+<p><strong>Συγχαρητήρια! Είσαι React Native developer.</strong> 🚀 Τη Δευτέρα ξεκινάει το Μέρος 2.</p>
+</main>
+<footer class="bottom"><a href="../../week10/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

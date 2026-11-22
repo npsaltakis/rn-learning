@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 12 – Μέρα 2: Utility, mapped και template literal types</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week12/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week12/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 12 – Μέρα 2: Utility, mapped και template literal types</h1>
+<p>Τύποι που φτιάχνουν <strong>άλλους τύπους</strong>. Έτσι δεν γράφεις τον ίδιο τύπο 5 φορές με μικρές διαφορές.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Οι έτοιμοι utility types</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Movie</span> = { <span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">rating</span>?: <span class="hljs-built_in">number</span> };
+
+<span class="hljs-title class_">Partial</span>&lt;<span class="hljs-title class_">Movie</span>&gt;          <span class="hljs-comment">// όλα προαιρετικά          → για «αλλαγές» (patch)</span>
+<span class="hljs-title class_">Required</span>&lt;<span class="hljs-title class_">Movie</span>&gt;         <span class="hljs-comment">// όλα υποχρεωτικά</span>
+<span class="hljs-title class_">Readonly</span>&lt;<span class="hljs-title class_">Movie</span>&gt;         <span class="hljs-comment">// κανένα δεν αλλάζει</span>
+<span class="hljs-title class_">Pick</span>&lt;<span class="hljs-title class_">Movie</span>, <span class="hljs-string">&quot;id&quot;</span> | <span class="hljs-string">&quot;title&quot;</span>&gt;   <span class="hljs-comment">// μόνο αυτά</span>
+<span class="hljs-title class_">Omit</span>&lt;<span class="hljs-title class_">Movie</span>, <span class="hljs-string">&quot;id&quot;</span>&gt;              <span class="hljs-comment">// όλα εκτός από αυτά      → φόρμα «νέα ταινία»</span>
+<span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">Movie</span>&gt;          <span class="hljs-comment">// λεξικό: κλειδί string → Movie</span>
+<span class="hljs-title class_">NonNullable</span>&lt;<span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span>&gt;     <span class="hljs-comment">// string</span>
+<span class="hljs-title class_">ReturnType</span>&lt;<span class="hljs-keyword">typeof</span> getMovie&gt;    <span class="hljs-comment">// ο τύπος που επιστρέφει μια function</span>
+<span class="hljs-title class_">Awaited</span>&lt;<span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">Movie</span>&gt;&gt;        <span class="hljs-comment">// Movie (τι «βγάζει» ένα Promise)</span>
+<span class="hljs-title class_">Parameters</span>&lt;<span class="hljs-keyword">typeof</span> fn&gt;          <span class="hljs-comment">// οι τύποι των ορισμάτων, ως tuple</span>
+</code></pre><h3>2. <code>keyof</code> και indexed access</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">MovieKey</span> = keyof <span class="hljs-title class_">Movie</span>;         <span class="hljs-comment">// &quot;id&quot; | &quot;title&quot; | &quot;year&quot; | &quot;rating&quot;</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Title</span> = <span class="hljs-title class_">Movie</span>[<span class="hljs-string">&quot;title&quot;</span>];         <span class="hljs-comment">// string</span>
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">sortBy</span> = (<span class="hljs-params"><span class="hljs-attr">list</span>: <span class="hljs-title class_">Movie</span>[], <span class="hljs-attr">key</span>: keyof <span class="hljs-title class_">Movie</span></span>) =&gt; { ... };
+<span class="hljs-title function_">sortBy</span>(movies, <span class="hljs-string">&quot;year&quot;</span>);    <span class="hljs-comment">// ✅</span>
+<span class="hljs-title function_">sortBy</span>(movies, <span class="hljs-string">&quot;yeer&quot;</span>);    <span class="hljs-comment">// ❌</span>
+</code></pre><h3>3. <code>typeof</code> για τύπους από τιμές</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> defaultSettings = { <span class="hljs-attr">theme</span>: <span class="hljs-string">&quot;dark&quot;</span>, <span class="hljs-attr">lang</span>: <span class="hljs-string">&quot;el&quot;</span>, <span class="hljs-attr">daily</span>: <span class="hljs-literal">true</span> };
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Settings</span> = <span class="hljs-keyword">typeof</span> defaultSettings; <span class="hljs-comment">// { theme: string; lang: string; daily: boolean }</span>
+</code></pre><h3>4. Mapped types: «για κάθε κλειδί…»</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Flags</span>&lt;T&gt; = { [K <span class="hljs-keyword">in</span> keyof T]: <span class="hljs-built_in">boolean</span> };
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">MovieFlags</span> = <span class="hljs-title class_">Flags</span>&lt;<span class="hljs-title class_">Movie</span>&gt;; <span class="hljs-comment">// { id: boolean; title: boolean; year: boolean; rating?: boolean }</span>
+
+<span class="hljs-comment">// έτσι είναι γραμμένο από μέσα το Partial:</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">MyPartial</span>&lt;T&gt; = { [K <span class="hljs-keyword">in</span> keyof T]?: T[K] };
+</code></pre><p>Παράδειγμα: σφάλματα φόρμας, ένα ανά πεδίο:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">FormErrors</span>&lt;T&gt; = { [K <span class="hljs-keyword">in</span> keyof T]?: <span class="hljs-built_in">string</span> };
+<span class="hljs-keyword">const</span> <span class="hljs-attr">errors</span>: <span class="hljs-title class_">FormErrors</span>&lt;<span class="hljs-title class_">Omit</span>&lt;<span class="hljs-title class_">Movie</span>, <span class="hljs-string">&quot;id&quot;</span>&gt;&gt; = { <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Υποχρεωτικό&quot;</span> };
+</code></pre><h3>5. Template literal types</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Size</span> = <span class="hljs-string">&quot;w185&quot;</span> | <span class="hljs-string">&quot;w342&quot;</span> | <span class="hljs-string">&quot;w500&quot;</span>;
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">PosterUrl</span> = <span class="hljs-string">`https://image.tmdb.org/t/p/<span class="hljs-subst">${Size}</span>/<span class="hljs-subst">${<span class="hljs-built_in">string</span>}</span>`</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">EventName</span> = <span class="hljs-string">`on<span class="hljs-subst">${Capitalize&lt;<span class="hljs-string">&quot;press&quot;</span> | <span class="hljs-string">&quot;longPress&quot;</span>&gt;}</span>`</span>; <span class="hljs-comment">// &quot;onPress&quot; | &quot;onLongPress&quot;</span>
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Route</span> = <span class="hljs-string">`/movie/<span class="hljs-subst">${<span class="hljs-built_in">number</span>}</span>`</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-attr">r</span>: <span class="hljs-title class_">Route</span> = <span class="hljs-string">&quot;/movie/42&quot;</span>;      <span class="hljs-comment">// ✅</span>
+<span class="hljs-comment">// const bad: Route = &quot;/movie/abc&quot;; // ❌</span>
+</code></pre><h3>6. Conditional types (μόνο για να τους αναγνωρίζεις)</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">IsString</span>&lt;T&gt; = T <span class="hljs-keyword">extends</span> <span class="hljs-built_in">string</span> ? <span class="hljs-string">&quot;ναι&quot;</span> : <span class="hljs-string">&quot;όχι&quot;</span>;
+<span class="hljs-keyword">type</span> A = <span class="hljs-title class_">IsString</span>&lt;<span class="hljs-string">&quot;x&quot;</span>&gt;; <span class="hljs-comment">// &quot;ναι&quot;</span>
+</code></pre><p>Τους βλέπεις σε βιβλιοθήκες. Σπάνια θα γράψεις δικούς σου.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>week12/day02/index.ts</code>, με αφετηρία ένα <code>type Movie</code> με 6 πεδία (ένα optional):</p>
+<ol>
+<li><code>NewMovie = Omit&lt;Movie, &quot;id&quot;&gt;</code> και <code>MoviePatch = Partial&lt;NewMovie&gt;</code>. Γράψε <code>updateMovie(movie: Movie, patch: MoviePatch): Movie</code>.</li>
+<li><code>MovieCard = Pick&lt;...&gt;</code> με 3 πεδία, και μια function <code>toCard(movie)</code>.</li>
+<li>Γράψε generic <code>sortBy&lt;T&gt;(list: T[], key: keyof T): T[]</code> (σε αντίγραφο). Δοκίμασε λάθος key.</li>
+<li><code>FormErrors&lt;T&gt;</code> και ένα <code>validate(input: NewMovie): FormErrors&lt;NewMovie&gt;</code>.</li>
+<li>Φτιάξε <code>const settings = {...}</code> και τον τύπο του με <code>typeof</code>. Γράψε <code>setSetting&lt;K extends keyof Settings&gt;(key: K, value: Settings[K])</code>. Δοκίμασε <code>setSetting(&quot;daily&quot;, &quot;ναι&quot;)</code>: τι λέει η TS;</li>
+<li><code>type PosterUrl</code> με template literal και μια <code>posterUrl(size: Size, path: string): PosterUrl</code>.</li>
+<li><strong>Bonus:</strong> <code>type Getters&lt;T&gt; = { [K in keyof T as \</code>get${Capitalize&lt;string &amp; K&gt;}`]: () =&gt; T[K] }<code>και δες τι βγάζει για το</code>Movie`.</li>
+</ol>
+<pre><code class="hljs">npx tsc --noEmit
+</code></pre><h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 12 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week12/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week12/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

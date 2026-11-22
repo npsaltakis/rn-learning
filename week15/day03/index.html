@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 15 – Μέρα 3: Layout animations (entering, exiting)</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week15/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week15/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 15 – Μέρα 3: Layout animations (entering, exiting)</h1>
+<p>Τα πιο εύκολα animations με το μεγαλύτερο αποτέλεσμα: στοιχεία που <strong>εμφανίζονται</strong>, <strong>εξαφανίζονται</strong> ή <strong>αλλάζουν θέση</strong> ομαλά, με ένα μόνο prop.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>entering</code> και <code>exiting</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> <span class="hljs-title class_">Animated</span>, { <span class="hljs-title class_">FadeIn</span>, <span class="hljs-title class_">FadeOut</span>, <span class="hljs-title class_">SlideInRight</span>, <span class="hljs-title class_">ZoomIn</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
+
+{visible &amp;&amp; (
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Animated.View</span> <span class="hljs-attr">entering</span>=<span class="hljs-string">{FadeIn}</span> <span class="hljs-attr">exiting</span>=<span class="hljs-string">{FadeOut}</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Γεια!<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">Animated.View</span>&gt;</span></span>
+)}
+</code></pre><p>Όταν το στοιχείο <strong>μπαίνει</strong> στο δέντρο, παίζει το <code>entering</code>. Όταν <strong>βγαίνει</strong> (π.χ. το <code>visible</code> γίνεται <code>false</code>), το React Native περιμένει να τελειώσει το <code>exiting</code> πριν το αφαιρέσει.</p>
+<p>Έτοιμα animations (μερικά):</p>
+<ul>
+<li><code>FadeIn</code>, <code>FadeInUp</code>, <code>FadeInDown</code>, <code>FadeOut…</code></li>
+<li><code>SlideInRight</code>, <code>SlideInLeft</code>, <code>SlideOutLeft…</code></li>
+<li><code>ZoomIn</code>, <code>ZoomOut</code>, <code>BounceIn</code>, <code>FlipInXUp</code>…</li>
+</ul>
+<h3>2. Ρυθμίσεις</h3>
+<pre><code class="hljs language-tsx">entering={<span class="hljs-title class_">FadeInDown</span>.<span class="hljs-title function_">duration</span>(<span class="hljs-number">400</span>).<span class="hljs-title function_">delay</span>(<span class="hljs-number">100</span>).<span class="hljs-title function_">springify</span>().<span class="hljs-title function_">damping</span>(<span class="hljs-number">14</span>)}
+</code></pre><h3>3. «Καταρράκτης» σε λίστα (stagger)</h3>
+<pre><code class="hljs language-tsx">{movies.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m, index</span>) =&gt;</span> (
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Animated.View</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{m.id}</span> <span class="hljs-attr">entering</span>=<span class="hljs-string">{FadeInDown.delay(index</span> * <span class="hljs-attr">60</span>)}&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">MovieCard</span> <span class="hljs-attr">movie</span>=<span class="hljs-string">{m}</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">Animated.View</span>&gt;</span></span>
+))}
+</code></pre><p>Κάθε κάρτα εμφανίζεται λίγο μετά την προηγούμενη.</p>
+<h3>4. Αλλαγή θέσης: <code>layout</code></h3>
+<p>Όταν διαγράφεις ένα στοιχείο από τη μέση μιας λίστας, τα υπόλοιπα «πηδάνε» απότομα στη θέση του. Με <code>layout</code> γλιστράνε ομαλά:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">LinearTransition</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Animated.View</span>
+  <span class="hljs-attr">key</span>=<span class="hljs-string">{todo.id}</span>
+  <span class="hljs-attr">entering</span>=<span class="hljs-string">{FadeIn}</span>
+  <span class="hljs-attr">exiting</span>=<span class="hljs-string">{FadeOut}</span>
+  <span class="hljs-attr">layout</span>=<span class="hljs-string">{LinearTransition.springify()}</span>
+&gt;</span></span>
+</code></pre><h3>5. Σε <code>FlatList</code></h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Animated</span>.<span class="hljs-property">FlatList</span>
+  data={todos}
+  keyExtractor={<span class="hljs-function">(<span class="hljs-params">t</span>) =&gt;</span> t.<span class="hljs-property">id</span>}
+  itemLayoutAnimation={<span class="hljs-title class_">LinearTransition</span>}
+  renderItem={<span class="hljs-function">(<span class="hljs-params">{ item }</span>) =&gt;</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Animated.View</span> <span class="hljs-attr">entering</span>=<span class="hljs-string">{FadeIn}</span> <span class="hljs-attr">exiting</span>=<span class="hljs-string">{FadeOut}</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">TodoItem</span> <span class="hljs-attr">todo</span>=<span class="hljs-string">{item}</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Animated.View</span>&gt;</span></span>
+  )}
+/&gt;
+</code></pre><h3>6. Κάτι να προσέχεις</h3>
+<ul>
+<li>Μην βάζεις entering σε λίστες με εκατοντάδες στοιχεία που φορτώνουν μαζί: κάνε stagger μόνο στα πρώτα (π.χ. <code>Math.min(index, 10) * 50</code>).</li>
+<li>Σεβάσου τη «μείωση κίνησης» του χρήστη: <code>.reduceMotion(ReduceMotion.System)</code> (προεπιλογή στις νεότερες εκδόσεις).</li>
+</ul>
+<h3>7. Shared element transitions</h3>
+<p>Η αφίσα «πετάει» από τη λίστα στη σελίδα λεπτομερειών. Η Reanimated έχει <code>sharedTransitionTag</code>, αλλά είναι ακόμα πειραματικό. Αξίζει να το δοκιμάσεις όταν γίνει σταθερό.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Στο <code>todo-app</code>: κάθε νέα εργασία μπαίνει με <code>FadeInDown</code>, κάθε διαγραμμένη φεύγει με <code>SlideOutLeft</code>, και οι υπόλοιπες γλιστράνε με <code>layout</code>.</li>
+<li>Στο <code>movies-app</code>, στην αρχική: οι κάρτες εμφανίζονται με καταρράκτη (stagger), μόνο οι 10 πρώτες.</li>
+<li>Στα αγαπημένα: όταν αφαιρείς μία, οι υπόλοιπες γλιστράνε στη θέση της.</li>
+<li>Το μήνυμα λάθους στις φόρμες εμφανίζεται με <code>FadeIn</code> και φεύγει με <code>FadeOut</code>.</li>
+<li>Το empty state («Κανένα αγαπημένο ακόμα») μπαίνει με <code>ZoomIn.springify()</code>.</li>
+<li><strong>Bonus:</strong> δοκίμασε το <code>sharedTransitionTag</code> στην αφίσα (λίστα → λεπτομέρειες) και δες αν δουλεύει στην έκδοσή σου.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 15 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week15/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week15/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 4 – Μέρα 4: useEffect</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week04/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 4 – Μέρα 4: <code>useEffect</code></h1>
+<p>Το <code>useEffect</code> τρέχει κώδικα <strong>μετά</strong> τη ζωγραφική της οθόνης, για πράγματα «έξω» από το React: φόρτωση δεδομένων, timers, τίτλος σελίδας, αποθήκευση.</p>
+<p>⚠️ Είναι το hook που χρησιμοποιείται <strong>λάθος</strong> πιο συχνά από κάθε άλλο. Μάθε και πότε <strong>δεν</strong> το χρειάζεσαι.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Η μορφή</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useEffect } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-comment">// κώδικας που τρέχει μετά τη ζωγραφική</span>
+}, [<span class="hljs-comment">/* dependencies */</span>]);
+</code></pre><h3>2. Το dependency array αποφασίζει <strong>πότε</strong> τρέχει</h3>
+<table>
+<thead>
+<tr>
+<th>Γράφεις</th>
+<th>Τρέχει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>useEffect(fn, [])</code></td>
+<td><strong>μία φορά</strong>, όταν εμφανιστεί το component</td>
+</tr>
+<tr>
+<td><code>useEffect(fn, [query])</code></td>
+<td>στην αρχή <strong>και</strong> κάθε φορά που αλλάζει το <code>query</code></td>
+</tr>
+<tr>
+<td><code>useEffect(fn)</code></td>
+<td>μετά από <strong>κάθε</strong> ζωγραφική (σπάνια το θες)</td>
+</tr>
+</tbody></table>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-variable language_">document</span>.<span class="hljs-property">title</span> = <span class="hljs-string">`<span class="hljs-subst">${favorites.length}</span> αγαπημένα`</span>;
+}, [favorites]);
+</code></pre><h3>3. Cleanup: καθάρισμα</h3>
+<p>Αν το effect ξεκινάει κάτι που συνεχίζει (timer, σύνδεση), επιστρέφεις μια function που το σταματάει:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> id = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-title function_">setSeconds</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s + <span class="hljs-number">1</span>);
+  }, <span class="hljs-number">1000</span>);
+
+  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-built_in">clearInterval</span>(id); <span class="hljs-comment">// τρέχει όταν φύγει το component</span>
+  };
+}, []);
+</code></pre><h3>4. Πότε <strong>δεν</strong> χρειάζεσαι <code>useEffect</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// ❌ state + effect για κάτι που υπολογίζεται</span>
+<span class="hljs-keyword">const</span> [results, setResults] = <span class="hljs-title function_">useState</span>([]);
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-title function_">setResults</span>(movies.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> m.<span class="hljs-property">title</span>.<span class="hljs-title function_">includes</span>(query)));
+}, [query]);
+
+<span class="hljs-comment">// ✅ απλός υπολογισμός</span>
+<span class="hljs-keyword">const</span> results = movies.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> m.<span class="hljs-property">title</span>.<span class="hljs-title function_">includes</span>(query));
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-comment">// ❌ effect για να αντιδράσεις σε κλικ</span>
+<span class="hljs-comment">// ✅ βάλε τον κώδικα κατευθείαν στο onClick</span>
+</code></pre><p>Κανόνας: <code>useEffect</code> <strong>μόνο</strong> για συγχρονισμό με κάτι εξωτερικό (δίκτυο, timer, browser API, αποθήκευση).</p>
+<h3>5. Strict Mode: γιατί τρέχει 2 φορές;</h3>
+<p>Σε development, το React τρέχει κάθε effect <strong>δύο φορές</strong> επίτηδες, για να σε βοηθήσει να βρεις effects που δεν καθαρίζουν σωστά. Είναι φυσιολογικό και δεν συμβαίνει στην τελική έκδοση.</p>
+<h3>6. Αποθήκευση στον browser</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [notes, setNotes] = <span class="hljs-title function_">useState</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">localStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;notes&quot;</span>) ?? <span class="hljs-string">&quot;&quot;</span>);
+
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-variable language_">localStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&quot;notes&quot;</span>, notes);
+}, [notes]);
+</code></pre><p>Η function μέσα στο <code>useState(() =&gt; ...)</code> τρέχει μόνο την πρώτη φορά. Στο React Native το αντίστοιχο είναι το AsyncStorage (εβδ. 8).</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>src/lessons/w04d04/</code>:</p>
+<ol>
+<li><code>Timer.tsx</code>: χρονόμετρο που μετράει δευτερόλεπτα από τη στιγμή που εμφανίζεται, με cleanup.</li>
+<li>Πρόσθεσε κουμπιά «Παύση / Συνέχεια». Υπόδειξη: state <code>running</code> και <code>[running]</code> στα dependencies. Μέσα στο effect: <code>if (!running) return;</code></li>
+<li><code>TitleCounter.tsx</code>: ο τίτλος της καρτέλας του browser δείχνει πόσες φορές πατήθηκε ένα κουμπί.</li>
+<li>Βάλε ένα κουμπί που εμφανίζει/κρύβει το <code>Timer</code>. Με <code>console.log</code> μέσα στο cleanup, δες στο Console (F12) πότε τρέχει.</li>
+<li>Πάρε το <code>WatchList</code> και κάνε τη λίστα να <strong>σώζεται</strong> στο <code>localStorage</code>: ανανεώνεις τη σελίδα και οι ταινίες είναι ακόμα εκεί. Υπόδειξη: <code>JSON.stringify</code> για αποθήκευση, <code>JSON.parse</code> για ανάγνωση.</li>
+<li><strong>Bonus:</strong> βρες στον κώδικά σου ένα <code>useEffect</code> που δεν χρειάζεται (αν υπάρχει) και αντικατέστησέ το με υπολογισμό.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 4 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week04/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

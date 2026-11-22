@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 10 – Μέρα 1: app.json, εικονίδιο, splash screen</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week09/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week10/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 10 – Μέρα 1: <code>app.json</code>, εικονίδιο, splash screen</h1>
+<p>Η app σου δουλεύει. Τώρα της δίνεις <strong>ταυτότητα</strong>: όνομα, εικονίδιο, οθόνη εκκίνησης και μοναδικό αναγνωριστικό για τα stores.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Το <code>app.json</code></h3>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;expo&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;CineList&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;slug&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;cinelist&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.0.0&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;scheme&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;cinelist&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;orientation&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;portrait&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;icon&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;./assets/images/icon.png&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;userInterfaceStyle&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;automatic&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;ios&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;bundleIdentifier&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;com.npsaltakis.cinelist&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;supportsTablet&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;android&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;package&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;com.npsaltakis.cinelist&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;adaptiveIcon&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;foregroundImage&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;./assets/images/adaptive-icon.png&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;backgroundColor&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;#111111&quot;</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;plugins&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;expo-router&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">[</span>
+        <span class="hljs-string">&quot;expo-splash-screen&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">&quot;image&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;./assets/images/splash-icon.png&quot;</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;imageWidth&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">200</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;resizeMode&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;contain&quot;</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;backgroundColor&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;#111111&quot;</span>
+        <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">]</span>
+    <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><table>
+<thead>
+<tr>
+<th>Πεδίο</th>
+<th>Τι είναι</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td>το όνομα κάτω από το εικονίδιο στο κινητό</td>
+</tr>
+<tr>
+<td><code>slug</code></td>
+<td>το όνομα του project στους servers του Expo (μικρά, χωρίς κενά)</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>η έκδοση που βλέπει ο χρήστης (1.0.0, 1.0.1…)</td>
+</tr>
+<tr>
+<td><code>scheme</code></td>
+<td>για links που ανοίγουν την app (<code>cinelist://movie/42</code>)</td>
+</tr>
+<tr>
+<td><code>ios.bundleIdentifier</code> / <code>android.package</code></td>
+<td><strong>μοναδικό</strong> αναγνωριστικό στα stores. ⚠️ Δεν αλλάζει <strong>ποτέ</strong> μετά την πρώτη δημοσίευση</td>
+</tr>
+</tbody></table>
+<p>Η μορφή του αναγνωριστικού είναι «ανάποδο domain»: <code>com.τοονομασου.τοονοματηςapp</code>.</p>
+<h3>2. Εικονίδιο</h3>
+<ul>
+<li><code>icon.png</code>: <strong>1024×1024</strong>, PNG, χωρίς διαφάνεια (για iOS).</li>
+<li><code>adaptive-icon.png</code> (Android): 1024×1024, με το σχέδιο <strong>στο κέντρο</strong> (περίπου στο μεσαίο 66%), γιατί το Android το κόβει σε κύκλο, τετράγωνο ή σταγόνα ανάλογα με το κινητό. Το φόντο δίνεται από το <code>backgroundColor</code>.</li>
+</ul>
+<p>Εργαλεία: Figma, Canva, ή ακόμα και ένα απλό emoji 🎬 σε χρωματιστό φόντο. Για να δεις πώς θα κοπεί: το δωρεάν εργαλείο <a href="https://icon.kitchen">Icon Kitchen</a> σε βοηθάει με τα adaptive icons.</p>
+<h3>3. Splash screen</h3>
+<p>Η οθόνη που φαίνεται για 1–2 δευτερόλεπτα όσο φορτώνει η app. Ρυθμίζεται από το plugin <code>expo-splash-screen</code> (όπως πάνω).</p>
+<p>Αν θες να μένει μέχρι να φορτώσει κάτι (π.χ. η session του Supabase):</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">SplashScreen</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-splash-screen&quot;</span>;
+
+<span class="hljs-title class_">SplashScreen</span>.<span class="hljs-title function_">preventAutoHideAsync</span>(); <span class="hljs-comment">// έξω από το component</span>
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">RootLayout</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> initialized = <span class="hljs-title function_">useAuth</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">initialized</span>);
+
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">if</span> (initialized) <span class="hljs-title class_">SplashScreen</span>.<span class="hljs-title function_">hideAsync</span>();
+  }, [initialized]);
+  ...
+}
+</code></pre><p>Έτσι αντικαθιστάς το <code>ActivityIndicator</code> της εβδ. 9 με κάτι πολύ πιο επαγγελματικό.</p>
+<h3>4. ⚠️ Στο Expo Go δεν τα βλέπεις</h3>
+<p>Το Expo Go έχει <strong>το δικό του</strong> εικονίδιο και όνομα. Τα δικά σου θα τα δεις στο build της Τρίτης. Το splash μπορεί να φαίνεται μερικώς.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Δώσε όνομα στην app σου (<code>name</code>, <code>slug</code>).</li>
+<li>Βάλε <code>android.package</code> και <code>ios.bundleIdentifier</code> με τη μορφή <code>com.τοονομασου.τοονοματηςapp</code>. Σκέψου καλά πριν το αποφασίσεις: είναι μόνιμο.</li>
+<li>Σχεδίασε εικονίδιο 1024×1024 και adaptive icon, και βάλ&#39; τα στο <code>assets/images/</code>.</li>
+<li>Σχεδίασε splash (το λογότυπο σε σκούρο φόντο) και ρύθμισε το plugin.</li>
+<li>Κράτα το splash μέχρι να διαβαστεί η session (<code>preventAutoHideAsync</code> / <code>hideAsync</code>).</li>
+<li>Τρέξε <code>npx expo-doctor</code> στον φάκελο του project. Ελέγχει για προβλήματα πριν το build. Διόρθωσε ό,τι βγάλει.</li>
+<li><strong>Bonus:</strong> βάλε <code>&quot;userInterfaceStyle&quot;: &quot;dark&quot;</code> αν η app σου είναι μόνο σκούρα, ώστε τα συστημικά παράθυρα (<code>Alert</code>, πληκτρολόγιο) να είναι κι αυτά σκούρα.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 10 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week09/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week10/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

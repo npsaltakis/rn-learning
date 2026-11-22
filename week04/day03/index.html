@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 4 – Μέρα 3: Controlled inputs, φόρμες</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week04/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 4 – Μέρα 3: Controlled inputs, φόρμες</h1>
+<p>Πώς διαβάζεις τι γράφει ο χρήστης: αναζήτηση, προσθήκη ταινίας, login.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Controlled input</h3>
+<p>Η τιμή του input <strong>ζει στο state</strong>. Το input δείχνει το state, και σε κάθε πλήκτρο ενημερώνει το state.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">Search</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> [query, setQuery] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;&quot;</span>);
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span>
+        <span class="hljs-attr">value</span>=<span class="hljs-string">{query}</span>
+        <span class="hljs-attr">onChange</span>=<span class="hljs-string">{(e)</span> =&gt;</span> setQuery(e.target.value)}
+        placeholder=&quot;Αναζήτηση…&quot;
+      /&gt;
+      <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Ψάχνεις: {query}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+    <span class="hljs-tag">&lt;/&gt;</span></span>
+  );
+};
+</code></pre><ul>
+<li><code>value={query}</code>: το input δείχνει ό,τι λέει το state</li>
+<li><code>onChange</code>: σε κάθε πλήκτρο, <code>e.target.value</code> είναι το νέο κείμενο</li>
+</ul>
+<p>💡 Στο React Native: <code>&lt;TextInput value={query} onChangeText={setQuery} /&gt;</code>, ακόμα πιο απλό.</p>
+<h3>2. Ζωντανή αναζήτηση</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> results = movies.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span>
+  m.<span class="hljs-property">title</span>.<span class="hljs-title function_">toLowerCase</span>().<span class="hljs-title function_">includes</span>(query.<span class="hljs-title function_">toLowerCase</span>())
+);
+</code></pre><p>Δεν χρειάζεται state για τα <code>results</code>: υπολογίζονται από το <code>query</code> (θυμήσου τον κανόνα από χθες).</p>
+<h3>3. Άλλα inputs</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// αριθμός (το value είναι ΠΑΝΤΑ string, το μετατρέπεις)</span>
+&lt;input <span class="hljs-keyword">type</span>=<span class="hljs-string">&quot;number&quot;</span> value={year} onChange={<span class="hljs-function">(<span class="hljs-params">e</span>) =&gt;</span> <span class="hljs-title function_">setYear</span>(<span class="hljs-title class_">Number</span>(e.<span class="hljs-property">target</span>.<span class="hljs-property">value</span>))} /&gt;
+
+<span class="hljs-comment">// checkbox</span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;checkbox&quot;</span> <span class="hljs-attr">checked</span>=<span class="hljs-string">{watched}</span> <span class="hljs-attr">onChange</span>=<span class="hljs-string">{(e)</span> =&gt;</span> setWatched(e.target.checked)} /&gt;</span>
+
+<span class="hljs-comment">// select</span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">select</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{genre}</span> <span class="hljs-attr">onChange</span>=<span class="hljs-string">{(e)</span> =&gt;</span> setGenre(e.target.value)}&gt;
+  <span class="hljs-tag">&lt;<span class="hljs-name">option</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;drama&quot;</span>&gt;</span>Δράμα<span class="hljs-tag">&lt;/<span class="hljs-name">option</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">option</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;action&quot;</span>&gt;</span>Δράση<span class="hljs-tag">&lt;/<span class="hljs-name">option</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">select</span>&gt;</span></span>
+</code></pre><h3>4. Φόρμα με submit</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">FormEvent</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">AddMovie</span> = (<span class="hljs-params">{ onAdd }: { onAdd: (title: <span class="hljs-built_in">string</span>) =&gt; <span class="hljs-built_in">void</span> }</span>) =&gt; {
+  <span class="hljs-keyword">const</span> [title, setTitle] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;&quot;</span>);
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">handleSubmit</span> = (<span class="hljs-params"><span class="hljs-attr">e</span>: <span class="hljs-title class_">FormEvent</span>&lt;<span class="hljs-title class_">HTMLFormElement</span>&gt;</span>) =&gt; {
+    e.<span class="hljs-title function_">preventDefault</span>();          <span class="hljs-comment">// αλλιώς ο browser ξαναφορτώνει τη σελίδα</span>
+    <span class="hljs-keyword">if</span> (title.<span class="hljs-title function_">trim</span>() === <span class="hljs-string">&quot;&quot;</span>) {
+      <span class="hljs-keyword">return</span>;                    <span class="hljs-comment">// μην προσθέτεις κενό</span>
+    }
+    <span class="hljs-title function_">onAdd</span>(title.<span class="hljs-title function_">trim</span>());
+    <span class="hljs-title function_">setTitle</span>(<span class="hljs-string">&quot;&quot;</span>);                <span class="hljs-comment">// καθάρισμα</span>
+  };
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">onSubmit</span>=<span class="hljs-string">{handleSubmit}</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{title}</span> <span class="hljs-attr">onChange</span>=<span class="hljs-string">{(e)</span> =&gt;</span> setTitle(e.target.value)} /&gt;
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;submit&quot;</span>&gt;</span>Προσθήκη<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span></span>
+  );
+};
+</code></pre><p>Το <code>Enter</code> στο input κάνει κι αυτό submit.</p>
+<h3>5. Πολλά πεδία σε ένα object</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [form, setForm] = <span class="hljs-title function_">useState</span>({ <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">2026</span> });
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{form.title}</span> <span class="hljs-attr">onChange</span>=<span class="hljs-string">{(e)</span> =&gt;</span> setForm({ ...form, title: e.target.value })} /&gt;</span>
+</code></pre><h3>6. Validation</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> error = title.<span class="hljs-property">length</span> &gt; <span class="hljs-number">0</span> &amp;&amp; title.<span class="hljs-property">length</span> &lt; <span class="hljs-number">2</span> ? <span class="hljs-string">&quot;Τουλάχιστον 2 χαρακτήρες&quot;</span> : <span class="hljs-literal">null</span>;
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">disabled</span>=<span class="hljs-string">{!!error</span> || <span class="hljs-attr">title</span> === <span class="hljs-string">&quot;&quot;</span>}&gt;</span>Προσθήκη<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span></span>
+{error &amp;&amp; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">color:</span> &quot;<span class="hljs-attr">red</span>&quot; }}&gt;</span>{error}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>}
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>src/lessons/w04d03/</code>:</p>
+<ol>
+<li>Πάρε το <code>WatchList</code> της Δευτέρας και πρόσθεσε πάνω του φόρμα «Νέα ταινία» με πεδία: τίτλος (text), χρονιά (number), είδος (select).</li>
+<li>Με το submit, η ταινία μπαίνει στη λίστα και η φόρμα καθαρίζει.</li>
+<li>Validation: τίτλος τουλάχιστον 2 χαρακτήρες, χρονιά από 1900 μέχρι την τρέχουσα. Το κουμπί είναι <code>disabled</code> όσο υπάρχει λάθος, και το μήνυμα δείχνεται με κόκκινο.</li>
+<li>Πρόσθεσε πεδίο αναζήτησης πάνω από τη λίστα, που φιλτράρει ζωντανά.</li>
+<li>Αν η αναζήτηση δεν βρίσκει τίποτα: «Δεν βρέθηκε &quot;xyz&quot;».</li>
+<li><strong>Bonus:</strong> checkbox «Κρύψε όσες είδα».</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 4 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week04/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

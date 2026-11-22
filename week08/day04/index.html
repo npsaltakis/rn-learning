@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 8 – Μέρα 4: Zustand</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week08/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week08/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 8 – Μέρα 4: Zustand</h1>
+<p>Στην εβδ. 7 το modal «Νέα ταινία» δεν μπορούσε να βάλει την ταινία στη λίστα, γιατί το state ζούσε σε άλλη οθόνη. Και τα «Αγαπημένα» πρέπει να φαίνονται σε 3 μέρη (λίστα, λεπτομέρειες, tab). Το <strong>Zustand</strong> είναι ένα μικρό, απλό «global store».</p>
+<h2>Πότε τι χρησιμοποιείς</h2>
+<table>
+<thead>
+<tr>
+<th>Είδος state</th>
+<th>Εργαλείο</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Μέσα σε ένα component</td>
+<td><code>useState</code> / <code>useReducer</code></td>
+</tr>
+<tr>
+<td>Δεδομένα από <strong>server / API</strong></td>
+<td><strong>TanStack Query</strong></td>
+</tr>
+<tr>
+<td>Δεδομένα της <strong>app</strong> που μοιράζονται πολλές οθόνες (αγαπημένα, ρυθμίσεις, καλάθι)</td>
+<td><strong>Zustand</strong></td>
+</tr>
+<tr>
+<td>Σπάνια αλλαγή, «όλη η app» (θέμα, γλώσσα)</td>
+<td>Context ή Zustand</td>
+</tr>
+</tbody></table>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Εγκατάσταση</h3>
+<pre><code class="hljs">npm install zustand
+</code></pre><h3>2. Δημιουργία store: <code>stores/favorites.ts</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { create } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;zustand&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">FavoritesState</span> = {
+  <span class="hljs-attr">ids</span>: <span class="hljs-built_in">number</span>[];
+  <span class="hljs-attr">toggle</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+  <span class="hljs-attr">clear</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span>;
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> useFavorites = create&lt;<span class="hljs-title class_">FavoritesState</span>&gt;()(<span class="hljs-function">(<span class="hljs-params">set</span>) =&gt;</span> ({
+  <span class="hljs-attr">ids</span>: [],
+  <span class="hljs-attr">toggle</span>: <span class="hljs-function">(<span class="hljs-params">id</span>) =&gt;</span>
+    <span class="hljs-title function_">set</span>(<span class="hljs-function">(<span class="hljs-params">state</span>) =&gt;</span> ({
+      <span class="hljs-attr">ids</span>: state.<span class="hljs-property">ids</span>.<span class="hljs-title function_">includes</span>(id) ? state.<span class="hljs-property">ids</span>.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">x</span>) =&gt;</span> x !== id) : [...state.<span class="hljs-property">ids</span>, id],
+    })),
+  <span class="hljs-attr">clear</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">set</span>({ <span class="hljs-attr">ids</span>: [] }),
+}));
+</code></pre><ul>
+<li>Το <code>set</code> αλλάζει το state. Δίνεις <strong>μόνο τα πεδία που αλλάζουν</strong>.</li>
+<li>Ίδιος κανόνας με το React: νέος πίνακας, όχι <code>push</code>.</li>
+<li>Χωρίς Provider! Απλώς κάνεις import το hook.</li>
+</ul>
+<h3>3. Χρήση: οπουδήποτε</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useFavorites } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@/stores/favorites&quot;</span>;
+
+<span class="hljs-comment">// μόνο ό,τι χρειάζεσαι (selector)</span>
+<span class="hljs-keyword">const</span> ids = <span class="hljs-title function_">useFavorites</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">ids</span>);
+<span class="hljs-keyword">const</span> toggle = <span class="hljs-title function_">useFavorites</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">toggle</span>);
+
+<span class="hljs-keyword">const</span> isFav = <span class="hljs-title function_">useFavorites</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">ids</span>.<span class="hljs-title function_">includes</span>(movie.<span class="hljs-property">id</span>));
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{()</span> =&gt;</span> toggle(movie.id)}&gt;
+  <span class="hljs-tag">&lt;<span class="hljs-name">Ionicons</span> <span class="hljs-attr">name</span>=<span class="hljs-string">{isFav</span> ? &quot;<span class="hljs-attr">heart</span>&quot; <span class="hljs-attr">:</span> &quot;<span class="hljs-attr">heart-outline</span>&quot;} <span class="hljs-attr">size</span>=<span class="hljs-string">{24}</span> <span class="hljs-attr">color</span>=<span class="hljs-string">&quot;red&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>
+</code></pre><p>Με τον selector <code>(s) =&gt; s.ids</code>, το component ξαναζωγραφίζεται <strong>μόνο</strong> όταν αλλάζει αυτό που διάλεξε.</p>
+<h3>4. Αποθήκευση με <code>persist</code></h3>
+<p>Τα αγαπημένα πρέπει να μένουν και όταν κλείσει η app:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { create } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;zustand&quot;</span>;
+<span class="hljs-keyword">import</span> { persist, createJSONStorage } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;zustand/middleware&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">AsyncStorage</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@react-native-async-storage/async-storage&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> useFavorites = create&lt;<span class="hljs-title class_">FavoritesState</span>&gt;()(
+  <span class="hljs-title function_">persist</span>(
+    <span class="hljs-function">(<span class="hljs-params">set</span>) =&gt;</span> ({
+      <span class="hljs-attr">ids</span>: [],
+      <span class="hljs-attr">toggle</span>: <span class="hljs-function">(<span class="hljs-params">id</span>) =&gt;</span> <span class="hljs-title function_">set</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> ({ <span class="hljs-attr">ids</span>: s.<span class="hljs-property">ids</span>.<span class="hljs-title function_">includes</span>(id) ? s.<span class="hljs-property">ids</span>.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">x</span>) =&gt;</span> x !== id) : [...s.<span class="hljs-property">ids</span>, id] })),
+      <span class="hljs-attr">clear</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">set</span>({ <span class="hljs-attr">ids</span>: [] }),
+    }),
+    {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;favorites&quot;</span>,
+      <span class="hljs-attr">storage</span>: <span class="hljs-title function_">createJSONStorage</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title class_">AsyncStorage</span>),
+    }
+  )
+);
+</code></pre><p>Δύο γραμμές, και γλιτώνεις όλο τον κώδικα με τα <code>loaded</code> της Δευτέρας.</p>
+<h3>5. Διάβασμα έξω από component</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> ids = useFavorites.<span class="hljs-title function_">getState</span>().<span class="hljs-property">ids</span>;
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>rn-lab</code>:</p>
+<ol>
+<li>Φτιάξε <code>stores/favorites.ts</code> με <code>persist</code> (εγκατέστησε το AsyncStorage αν δεν το έχεις στο <code>rn-lab</code>).</li>
+<li>Καρδιά ❤️ / 🤍 σε κάθε κάρτα της λίστας <strong>και</strong> στις λεπτομέρειες. Πάτα στη μία οθόνη και δες την αλλαγή στην άλλη.</li>
+<li>Tab «Αγαπημένα»: δείχνει μόνο τις αγαπημένες ταινίες, με <code>ListEmptyComponent</code>.</li>
+<li><code>tabBarBadge</code> στο tab με το πλήθος. Υπόδειξη: στο <code>(tabs)/_layout.tsx</code>, <code>const count = useFavorites((s) =&gt; s.ids.length);</code>.</li>
+<li>Φτιάξε <code>stores/movies.ts</code> με τον πίνακα ταινιών και <code>addMovie(movie)</code>. Κάνε το modal «Νέα ταινία» να προσθέτει <strong>πραγματικά</strong> στη λίστα. 🎉</li>
+<li><strong>Bonus:</strong> κουμπί «Καθάρισε όλα» στο tab Αγαπημένα, με <code>Alert</code> επιβεβαίωσης.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 8 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week08/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week08/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

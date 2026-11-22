@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 11 – Μέρα 3: Event loop, microtasks, timers</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week11/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 11 – Μέρα 3: Event loop, microtasks, timers</h1>
+<p>Η JavaScript τρέχει <strong>σε ένα μόνο νήμα</strong>: κάνει ένα πράγμα τη φορά. Πώς τότε περιμένει το <code>fetch</code> χωρίς να «παγώνει» η app; Η απάντηση είναι το <strong>event loop</strong>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Το κουίζ</h3>
+<p>Τι τυπώνει, και με ποια σειρά;</p>
+<pre><code class="hljs language-ts"><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;1&quot;</span>);
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;2&quot;</span>), <span class="hljs-number">0</span>);
+<span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>().<span class="hljs-title function_">then</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;3&quot;</span>));
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;4&quot;</span>);
+</code></pre><p>Απάντηση: <strong>1, 4, 3, 2</strong>. Πάμε να δούμε γιατί.</p>
+<h3>2. Τα κομμάτια</h3>
+<ul>
+<li><strong>Call stack:</strong> ο κώδικας που τρέχει <strong>τώρα</strong>, γραμμή-γραμμή.</li>
+<li><strong>Web/Native APIs:</strong> timers, δίκτυο, αρχεία. Δουλεύουν <strong>έξω</strong> από τη JavaScript και ειδοποιούν όταν τελειώσουν.</li>
+<li><strong>Microtask queue:</strong> callbacks από Promises (<code>.then</code>, ό,τι ακολουθεί ένα <code>await</code>). <strong>Προτεραιότητα!</strong></li>
+<li><strong>Task queue (macrotasks):</strong> callbacks από <code>setTimeout</code>, <code>setInterval</code>, events.</li>
+</ul>
+<h3>3. Ο κανόνας του event loop</h3>
+<ol>
+<li>Τρέξε όλο τον κώδικα που είναι στο call stack.</li>
+<li>Όταν αδειάσει, τρέξε <strong>όλα</strong> τα microtasks.</li>
+<li>Μετά πάρε <strong>ένα</strong> task από την ουρά και ξεκίνα από την αρχή.</li>
+</ol>
+<p>Στο κουίζ:</p>
+<ul>
+<li><code>1</code> και <code>4</code> είναι στο stack, άρα πρώτα.</li>
+<li>Το <code>then</code> (3) είναι microtask, άρα αμέσως μετά.</li>
+<li>Το <code>setTimeout</code> (2) είναι task, άρα τελευταίο, <strong>ακόμα και με 0 ms</strong>.</li>
+</ul>
+<h3>4. <code>await</code> = «το υπόλοιπο γίνεται microtask»</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">run</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;A&quot;</span>);
+  <span class="hljs-keyword">await</span> <span class="hljs-literal">null</span>;
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;B&quot;</span>); <span class="hljs-comment">// τρέχει σαν microtask</span>
+};
+<span class="hljs-title function_">run</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;C&quot;</span>);
+<span class="hljs-comment">// A, C, B</span>
+</code></pre><h3>5. Γιατί σε ενδιαφέρει στο React Native</h3>
+<p>Αν κάνεις έναν <strong>βαρύ υπολογισμό</strong> (π.χ. ταξινόμηση 100.000 στοιχείων), το νήμα της JavaScript μπλοκάρει: τα πατήματα δεν απαντούν και τα animations κολλάνε.</p>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// ❌ παγώνει την app για 2 δευτερόλεπτα</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">heavy</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> end = <span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>() + <span class="hljs-number">2000</span>;
+  <span class="hljs-keyword">while</span> (<span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>() &lt; end) {}
+};
+</code></pre><p>Λύσεις: σπάσε τη δουλειά σε κομμάτια, κάν&#39; την στον server, ή χρησιμοποίησε animations που τρέχουν σε <strong>άλλο νήμα</strong> (Reanimated, εβδ. 15).</p>
+<h3>6. Χρήσιμα εργαλεία χρόνου</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> id = <span class="hljs-built_in">setTimeout</span>(fn, <span class="hljs-number">1000</span>);  <span class="hljs-built_in">clearTimeout</span>(id);
+<span class="hljs-keyword">const</span> id2 = <span class="hljs-built_in">setInterval</span>(fn, <span class="hljs-number">1000</span>); <span class="hljs-built_in">clearInterval</span>(id2);
+<span class="hljs-title function_">queueMicrotask</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;microtask&quot;</span>));
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>week11/day03/index.ts</code>:</p>
+<ol>
+<li><strong>Πρόβλεψε πριν τρέξεις.</strong> Γράψε σε σχόλιο τη σειρά που νομίζεις, μετά τρέξε και σύγκρινε:<pre><code class="hljs language-ts"><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;start&quot;</span>);
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;timeout 1&quot;</span>), <span class="hljs-number">0</span>);
+<span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>().<span class="hljs-title function_">then</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;promise 1&quot;</span>));
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;timeout 2&quot;</span>), <span class="hljs-number">0</span>);
+<span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>().<span class="hljs-title function_">then</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;promise 2&quot;</span>);
+  <span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;timeout 3&quot;</span>), <span class="hljs-number">0</span>);
+});
+<span class="hljs-title function_">queueMicrotask</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;microtask&quot;</span>));
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;end&quot;</span>);
+</code></pre></li>
+<li>Το ίδιο με αυτό:<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">a</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; { <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;a1&quot;</span>); <span class="hljs-keyword">await</span> <span class="hljs-literal">null</span>; <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;a2&quot;</span>); };
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">b</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; { <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;b1&quot;</span>); <span class="hljs-keyword">await</span> <span class="hljs-literal">null</span>; <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;b2&quot;</span>); };
+<span class="hljs-title function_">a</span>(); <span class="hljs-title function_">b</span>(); <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;sync&quot;</span>);
+</code></pre></li>
+<li>Γράψε <code>sleep(ms)</code> και δείξε τη διαφορά ανάμεσα σε 3 <code>await sleep(1000)</code> στη σειρά (3 δευτερόλεπτα) και σε <code>Promise.all</code> με 3 <code>sleep(1000)</code> (1 δευτερόλεπτο). Μέτρα με <code>Date.now()</code>.</li>
+<li>Γράψε τη <code>heavy()</code> και ένα <code>setInterval</code> που τυπώνει «tick» κάθε 200ms. Κάλεσε την <code>heavy()</code>: τι παθαίνουν τα ticks;</li>
+<li><strong>Bonus:</strong> γράψε <code>timeout(promise, ms)</code> που απορρίπτεται με σφάλμα «Timeout» αν το promise δεν τελειώσει σε <code>ms</code>. Υπόδειξη: <code>Promise.race</code>.</li>
+</ol>
+<pre><code class="hljs">node week11/day03/index.ts
+</code></pre><h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 11 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week11/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week11/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

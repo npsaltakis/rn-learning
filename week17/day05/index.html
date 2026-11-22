@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 17 – Μέρα 5: Edge Functions ☁️</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week17/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 17 – Μέρα 5: Edge Functions ☁️</h1>
+<p>Θυμάσαι ότι το token του TMDB είναι μέσα στην app (<code>EXPO_PUBLIC_</code>), οπότε μπορεί να το βρει κάποιος; Η σωστή λύση είναι ένας <strong>μικρός server</strong> που κρατάει το μυστικό. Οι <strong>Edge Functions</strong> του Supabase είναι ακριβώς αυτό: functions σε TypeScript που τρέχουν στο cloud, χωρίς να στήσεις server.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Πότε χρειάζεσαι server-side κώδικα</h3>
+<ul>
+<li><strong>Μυστικά κλειδιά</strong> (TMDB, πληρωμές, email, AI APIs) που δεν πρέπει να είναι στην app.</li>
+<li>Λογική που <strong>δεν</strong> εμπιστεύεσαι στο κινητό (π.χ. «δώσε πόντους στον χρήστη»).</li>
+<li>Αποστολή <strong>push notifications</strong> σε άλλους χρήστες (εβδ. 19).</li>
+<li>Webhooks από άλλες υπηρεσίες.</li>
+</ul>
+<h3>2. Στήσιμο (μία φορά)</h3>
+<p>Χρειάζεσαι το <strong>Supabase CLI</strong>:</p>
+<pre><code class="hljs">npx supabase login
+</code></pre><p>Στον φάκελο <code>projects/movies-app</code>:</p>
+<pre><code class="hljs">npx supabase init
+</code></pre><pre><code class="hljs">npx supabase link --project-ref ΤΟ_PROJECT_ID
+</code></pre><pre><code class="hljs">npx supabase functions new tmdb
+</code></pre><p>Δημιουργεί το <code>supabase/functions/tmdb/index.ts</code>.</p>
+<h3>3. Η function: ένα «proxy» για το TMDB</h3>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// supabase/functions/tmdb/index.ts</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">TMDB_TOKEN</span> = <span class="hljs-title class_">Deno</span>.<span class="hljs-property">env</span>.<span class="hljs-title function_">get</span>(<span class="hljs-string">&quot;TMDB_TOKEN&quot;</span>)!;
+
+<span class="hljs-title class_">Deno</span>.<span class="hljs-title function_">serve</span>(<span class="hljs-title function_">async</span> (req) =&gt; {
+  <span class="hljs-keyword">const</span> { path } = <span class="hljs-keyword">await</span> req.<span class="hljs-title function_">json</span>();               <span class="hljs-comment">// π.χ. &quot;/movie/1366&quot;</span>
+
+  <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> path !== <span class="hljs-string">&quot;string&quot;</span> || !path.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">&quot;/&quot;</span>)) {
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Response</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">error</span>: <span class="hljs-string">&quot;Λάθος path&quot;</span> }), { <span class="hljs-attr">status</span>: <span class="hljs-number">400</span> });
+  }
+
+  <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`https://api.themoviedb.org/3<span class="hljs-subst">${path}</span>`</span>, {
+    <span class="hljs-attr">headers</span>: { <span class="hljs-title class_">Authorization</span>: <span class="hljs-string">`Bearer <span class="hljs-subst">${TMDB_TOKEN}</span>`</span> },
+  });
+
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Response</span>(<span class="hljs-keyword">await</span> res.<span class="hljs-title function_">text</span>(), {
+    <span class="hljs-attr">status</span>: res.<span class="hljs-property">status</span>,
+    <span class="hljs-attr">headers</span>: { <span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span> },
+  });
+});
+</code></pre><p>Οι Edge Functions τρέχουν σε <strong>Deno</strong> (όχι Node): το <code>fetch</code> υπάρχει, και οι μεταβλητές περιβάλλοντος διαβάζονται με <code>Deno.env.get</code>.</p>
+<h3>4. Το μυστικό στον server</h3>
+<pre><code class="hljs">npx supabase secrets set TMDB_TOKEN=eyJ...
+</code></pre><p>Το token <strong>δεν</strong> υπάρχει πια πουθενά στην app ή στο repo.</p>
+<h3>5. Deploy</h3>
+<pre><code class="hljs">npx supabase functions deploy tmdb
+</code></pre><h3>6. Κλήση από την app</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-property">functions</span>.<span class="hljs-title function_">invoke</span>(<span class="hljs-string">&quot;tmdb&quot;</span>, {
+  <span class="hljs-attr">body</span>: { <span class="hljs-attr">path</span>: <span class="hljs-string">`/movie/<span class="hljs-subst">${id}</span>?language=el-GR`</span> },
+});
+</code></pre><p>Το <code>supabase.functions.invoke</code> στέλνει αυτόματα και το token του συνδεδεμένου χρήστη. Από προεπιλογή, η function δέχεται μόνο αιτήματα με έγκυρο token (δηλαδή από την app σου).</p>
+<h3>7. Τοπική δοκιμή</h3>
+<pre><code class="hljs">npx supabase functions serve tmdb
+</code></pre><p>(Χρειάζεται Docker. Αν δεν το έχεις, κάνε κατευθείαν deploy και δες τα logs στο dashboard: <strong>Edge Functions → tmdb → Logs</strong>.)</p>
+<h3>8. Κόστος</h3>
+<p>Το δωρεάν πλάνο του Supabase περιλαμβάνει αρκετές κλήσεις Edge Functions τον μήνα για μια app μάθησης.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Στήσε το Supabase CLI και φτιάξε τη function <code>tmdb</code> της θεωρίας.</li>
+<li>Βάλε το secret και κάνε deploy.</li>
+<li>Στο <code>movies-app</code>, άλλαξε τη function <code>tmdb()</code> του <code>api/tmdb.ts</code> ώστε να καλεί την Edge Function αντί για το TMDB κατευθείαν. Τα hooks και οι οθόνες <strong>δεν</strong> χρειάζεται να αλλάξουν (αυτό είναι το όφελος της καλής οργάνωσης!).</li>
+<li>Σβήσε το <code>EXPO_PUBLIC_TMDB_TOKEN</code> από το <code>.env</code> και από τις μεταβλητές του EAS. Η app πρέπει να δουλεύει κανονικά.</li>
+<li>Δες τα logs της function στο dashboard ενώ χρησιμοποιείς την app.</li>
+<li>Πρόσθεσε στη function έναν απλό έλεγχο: επιτρέπει μόνο paths που ξεκινάνε από <code>/movie</code>, <code>/search</code>, <code>/trending</code>. Τα υπόλοιπα παίρνουν 403.</li>
+<li><strong>Bonus:</strong> πρόσθεσε στην απάντηση header <code>Cache-Control: public, max-age=300</code> για να μην ξαναζητάει τα ίδια δεδομένα συνέχεια.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 17 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week17/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

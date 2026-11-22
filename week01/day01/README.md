@@ -47,7 +47,7 @@ console.log(`Πριν από ${2026 - year} χρόνια`);
 
 ## Άσκηση (40')
 
-Φτιάξε το αρχείο `week01/day01.js` και γράψε μόνος σου, χωρίς copy-paste:
+Φτιάξε το αρχείο `week01/day01/index.js` και γράψε μόνος σου, χωρίς copy-paste:
 
 1. Μια `const` με τον τίτλο μιας ταινίας και μια `const` με τη χρονιά της.
 2. Μια arrow function `movieAge(year)` που επιστρέφει πόσα χρόνια έχουν περάσει από το 2026.
@@ -59,5 +59,8 @@ console.log(`Πριν από ${2026 - year} χρόνια`);
 Για να το τρέξεις, άνοιξε terminal στο VS Code (`` Ctrl+` ``) και γράψε:
 
 ```
-node week01/day01.js
+node week01/day01/index.js
 ```
+
+## Κλείσιμο της μέρας
+Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 1 – Μέρα 1"`, `git push`.

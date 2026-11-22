@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 5 – Μέρα 4: useReducer</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week05/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 5 – Μέρα 4: <code>useReducer</code></h1>
+<p>Όταν ένα component έχει <strong>πολλές</strong> ενέργειες πάνω στο ίδιο state (προσθήκη, διαγραφή, αλλαγή, φίλτρο, καθάρισμα…), τα πολλά <code>setX</code> σκορπίζονται παντού. Το <code>useReducer</code> μαζεύει όλη τη λογική σε <strong>ένα</strong> σημείο.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Η ιδέα</h3>
+<ul>
+<li><strong>state</strong>: τα δεδομένα</li>
+<li><strong>action</strong>: ένα object που περιγράφει <strong>τι έγινε</strong>, π.χ. <code>{ type: &quot;add&quot;, text: &quot;Γάλα&quot; }</code></li>
+<li><strong>reducer</strong>: μια function <code>(state, action) =&gt; νέο state</code></li>
+</ul>
+<p>Τα components <strong>δεν</strong> αλλάζουν το state. Στέλνουν (<code>dispatch</code>) actions.</p>
+<h3>2. Παράδειγμα με το Todo</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Todo</span> = { <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">done</span>: <span class="hljs-built_in">boolean</span> };
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Action</span> =
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;add&quot;</span>; <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span> }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;toggle&quot;</span>; <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span> }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;delete&quot;</span>; <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span> }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;clearDone&quot;</span> };
+
+<span class="hljs-keyword">const</span> todosReducer = (<span class="hljs-attr">state</span>: <span class="hljs-title class_">Todo</span>[], <span class="hljs-attr">action</span>: <span class="hljs-title class_">Action</span>): <span class="hljs-title class_">Todo</span>[] =&gt; {
+  <span class="hljs-keyword">switch</span> (action.<span class="hljs-property">type</span>) {
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;add&quot;</span>:
+      <span class="hljs-keyword">return</span> [...state, { <span class="hljs-attr">id</span>: crypto.<span class="hljs-title function_">randomUUID</span>(), <span class="hljs-attr">text</span>: action.<span class="hljs-property">text</span>, <span class="hljs-attr">done</span>: <span class="hljs-literal">false</span> }];
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;toggle&quot;</span>:
+      <span class="hljs-keyword">return</span> state.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">t</span>) =&gt;</span> (t.<span class="hljs-property">id</span> === action.<span class="hljs-property">id</span> ? { ...t, <span class="hljs-attr">done</span>: !t.<span class="hljs-property">done</span> } : t));
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;delete&quot;</span>:
+      <span class="hljs-keyword">return</span> state.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">t</span>) =&gt;</span> t.<span class="hljs-property">id</span> !== action.<span class="hljs-property">id</span>);
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;clearDone&quot;</span>:
+      <span class="hljs-keyword">return</span> state.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">t</span>) =&gt;</span> !t.<span class="hljs-property">done</span>);
+  }
+};
+</code></pre><p>Θυμάσαι τα union types της εβδ. 2; Μέσα στο <code>case &quot;add&quot;</code> η TS ξέρει ότι υπάρχει <code>action.text</code>, ενώ στο <code>case &quot;toggle&quot;</code> ξέρει ότι υπάρχει <code>action.id</code>.</p>
+<p>Το <code>switch</code> είναι σαν πολλά <code>if</code> στη σειρά: ελέγχει την τιμή του <code>action.type</code>.</p>
+<h3>3. Χρήση</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useReducer } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">TodoApp</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> [todos, dispatch] = <span class="hljs-title function_">useReducer</span>(todosReducer, []);
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{()</span> =&gt;</span> dispatch({ type: &quot;add&quot;, text: &quot;Γάλα&quot; })}&gt;+<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+      {todos.map((t) =&gt; (
+        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{t.id}</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{()</span> =&gt;</span> dispatch({ type: &quot;toggle&quot;, id: t.id })}&gt;{t.text}<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{()</span> =&gt;</span> dispatch({ type: &quot;delete&quot;, id: t.id })}&gt;🗑<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+      ))}
+    <span class="hljs-tag">&lt;/&gt;</span></span>
+  );
+};
+</code></pre><h3>4. Γιατί είναι καλύτερο σε μεγάλα states</h3>
+<ul>
+<li>Όλη η λογική σε ένα αρχείο, εύκολη να τη διαβάσεις.</li>
+<li>Ο reducer είναι απλή function, εύκολη να τη δοκιμάσεις (tests) χωρίς React.</li>
+<li>Αν γράψεις λάθος <code>type</code>, η TS το πιάνει.</li>
+</ul>
+<h3>5. <code>useState</code> ή <code>useReducer</code>;</h3>
+<ul>
+<li>1–3 απλές τιμές: <code>useState</code></li>
+<li>Ένα object/πίνακας με πολλές διαφορετικές ενέργειες: <code>useReducer</code></li>
+</ul>
+<h3>6. Reducer + Context = μικρό «global store»</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">Dispatch</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">TodosContext</span> = createContext&lt;{ <span class="hljs-attr">todos</span>: <span class="hljs-title class_">Todo</span>[]; <span class="hljs-attr">dispatch</span>: <span class="hljs-title class_">Dispatch</span>&lt;<span class="hljs-title class_">Action</span>&gt; } | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+</code></pre><p>Ο Provider κρατάει το <code>useReducer</code> και όλη η app στέλνει actions. Το Zustand (εβδ. 8) κάνει το ίδιο πιο απλά.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Στο Todo app (<code>projects/todo-web</code>), αντικατέστησε το <code>useState</code> των todos με <code>useReducer</code>. Βάλε τον reducer και τους τύπους σε ξεχωριστό αρχείο <code>src/todosReducer.ts</code>.</li>
+<li>Πρόσθεσε action <code>{ type: &quot;edit&quot;; id: string; text: string }</code> για την επεξεργασία κειμένου.</li>
+<li>Πρόσθεσε action <code>{ type: &quot;toggleAll&quot; }</code>: αν όλα είναι done, γίνονται όλα undone, αλλιώς όλα done.</li>
+<li>Γράψε επίτηδες λάθος <code>type</code> σε ένα <code>dispatch</code> και δες τι λέει η TS.</li>
+<li>Κράτα την αποθήκευση στο <code>localStorage</code>. Υπόδειξη: τρίτο όρισμα του <code>useReducer</code> για την αρχική φόρτωση, ή <code>useReducer(reducer, [], () =&gt; JSON.parse(...))</code>.</li>
+<li><strong>Bonus:</strong> φτιάξε ένα <code>cartReducer</code> για καλάθι αγορών με actions <code>add</code>, <code>remove</code>, <code>increase</code>, <code>decrease</code>, <code>clear</code> και δείξε το σύνολο με <code>reduce</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 5 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week05/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week05/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

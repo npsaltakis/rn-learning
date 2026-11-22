@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 17 – Μέρα 2: Storage: ανέβασμα εικόνων 🖼️</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week17/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 17 – Μέρα 2: Storage: ανέβασμα εικόνων 🖼️</h1>
+<p>Στην εβδ. 9 η φωτογραφία προφίλ ήταν ένα <code>uri</code> <strong>μόνο στο κινητό σου</strong>. Σήμερα την ανεβάζεις στο <strong>Supabase Storage</strong>, ώστε να φαίνεται από παντού και στους άλλους χρήστες (δίπλα στις κριτικές σου).</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Buckets</h3>
+<p>Το Storage οργανώνεται σε <strong>buckets</strong> (σαν φακέλους). Στο Supabase: <strong>Storage → New bucket</strong>:</p>
+<ul>
+<li>Όνομα: <code>avatars</code></li>
+<li>✅ <strong>Public bucket</strong> (οι εικόνες προφίλ φαίνονται σε όλους μέσω URL)</li>
+</ul>
+<p>Για ιδιωτικά αρχεία (π.χ. έγγραφα), bucket <strong>όχι</strong> public, και πρόσβαση με προσωρινά «υπογεγραμμένα» URLs (<code>createSignedUrl</code>).</p>
+<h3>2. Κανόνες (RLS) για το Storage</h3>
+<p>Κάθε χρήστης ανεβάζει <strong>μόνο</strong> στον δικό του φάκελο (<code>avatars/&lt;user_id&gt;/...</code>). Στο SQL Editor:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create</span> policy &quot;Ανεβάζω στον φάκελό μου&quot;
+<span class="hljs-keyword">on</span> storage.objects <span class="hljs-keyword">for</span> <span class="hljs-keyword">insert</span>
+<span class="hljs-keyword">with</span> <span class="hljs-keyword">check</span> (bucket_id <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;avatars&#x27;</span> <span class="hljs-keyword">and</span> (storage.foldername(name))[<span class="hljs-number">1</span>] <span class="hljs-operator">=</span> auth.uid()::text);
+
+<span class="hljs-keyword">create</span> policy &quot;Αλλάζω στον φάκελό μου&quot;
+<span class="hljs-keyword">on</span> storage.objects <span class="hljs-keyword">for</span> <span class="hljs-keyword">update</span>
+<span class="hljs-keyword">using</span> (bucket_id <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;avatars&#x27;</span> <span class="hljs-keyword">and</span> (storage.foldername(name))[<span class="hljs-number">1</span>] <span class="hljs-operator">=</span> auth.uid()::text);
+
+<span class="hljs-keyword">create</span> policy &quot;Σβήνω από τον φάκελό μου&quot;
+<span class="hljs-keyword">on</span> storage.objects <span class="hljs-keyword">for</span> <span class="hljs-keyword">delete</span>
+<span class="hljs-keyword">using</span> (bucket_id <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;avatars&#x27;</span> <span class="hljs-keyword">and</span> (storage.foldername(name))[<span class="hljs-number">1</span>] <span class="hljs-operator">=</span> auth.uid()::text);
+</code></pre><h3>3. Ανέβασμα από React Native</h3>
+<p>Στο κινητό, η εικόνα είναι αρχείο (<code>file://...</code>). Τη διαβάζεις ως <strong>ArrayBuffer</strong> και την ανεβάζεις:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">uploadAvatar</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"><span class="hljs-attr">uri</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">userId</span>: <span class="hljs-built_in">string</span></span>) =&gt; {
+  <span class="hljs-keyword">const</span> arrayBuffer = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(uri).<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-title function_">arrayBuffer</span>());
+  <span class="hljs-keyword">const</span> ext = uri.<span class="hljs-title function_">split</span>(<span class="hljs-string">&quot;.&quot;</span>).<span class="hljs-title function_">pop</span>()?.<span class="hljs-title function_">toLowerCase</span>() ?? <span class="hljs-string">&quot;jpg&quot;</span>;
+  <span class="hljs-keyword">const</span> path = <span class="hljs-string">`<span class="hljs-subst">${userId}</span>/avatar-<span class="hljs-subst">${<span class="hljs-built_in">Date</span>.now()}</span>.<span class="hljs-subst">${ext}</span>`</span>;
+
+  <span class="hljs-keyword">const</span> { error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-property">storage</span>
+    .<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;avatars&quot;</span>)
+    .<span class="hljs-title function_">upload</span>(path, arrayBuffer, { <span class="hljs-attr">contentType</span>: <span class="hljs-string">`image/<span class="hljs-subst">${ext === <span class="hljs-string">&quot;jpg&quot;</span> ? <span class="hljs-string">&quot;jpeg&quot;</span> : ext}</span>`</span>, <span class="hljs-attr">upsert</span>: <span class="hljs-literal">true</span> });
+  <span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">throw</span> error;
+
+  <span class="hljs-keyword">const</span> { data } = supabase.<span class="hljs-property">storage</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;avatars&quot;</span>).<span class="hljs-title function_">getPublicUrl</span>(path);
+  <span class="hljs-keyword">return</span> data.<span class="hljs-property">publicUrl</span>;
+};
+</code></pre><p>Μετά σώζεις το <code>publicUrl</code> στο <code>profiles.avatar_url</code>.</p>
+<p>💡 Γιατί <code>Date.now()</code> στο όνομα; Αν κρατούσες πάντα το ίδιο όνομα, το cache των εικόνων θα έδειχνε την παλιά φωτογραφία.</p>
+<h3>4. Μικρότερες εικόνες = γρηγορότερα</h3>
+<p>Μια φωτογραφία κινητού είναι 3–8 MB. Για avatar χρειάζεσαι 400×400:</p>
+<pre><code class="hljs">npx expo install expo-image-manipulator
+</code></pre><pre><code class="hljs language-ts"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">ImageManipulator</span>, <span class="hljs-title class_">SaveFormat</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-image-manipulator&quot;</span>;
+
+<span class="hljs-keyword">const</span> ctx = <span class="hljs-title class_">ImageManipulator</span>.<span class="hljs-title function_">manipulate</span>(uri);
+ctx.<span class="hljs-title function_">resize</span>({ <span class="hljs-attr">width</span>: <span class="hljs-number">400</span> });
+<span class="hljs-keyword">const</span> image = <span class="hljs-keyword">await</span> ctx.<span class="hljs-title function_">renderAsync</span>();
+<span class="hljs-keyword">const</span> result = <span class="hljs-keyword">await</span> image.<span class="hljs-title function_">saveAsync</span>({ <span class="hljs-attr">compress</span>: <span class="hljs-number">0.8</span>, <span class="hljs-attr">format</span>: <span class="hljs-title class_">SaveFormat</span>.<span class="hljs-property">JPEG</span> });
+<span class="hljs-comment">// result.uri: η μικρή εικόνα</span>
+</code></pre><p>(Το API του image manipulator έχει αλλάξει ανάμεσα στις εκδόσεις. Αν δεν δουλεύει έτσι, δες την τεκμηρίωση της δικής σου έκδοσης.)</p>
+<h3>5. Πρόοδος, σφάλματα, UX</h3>
+<ul>
+<li>Όσο ανεβαίνει: spinner πάνω στο avatar, κουμπί απενεργοποιημένο.</li>
+<li>Δείξε <strong>αμέσως</strong> την τοπική εικόνα (optimistic) και αντικατέστησέ την με το URL μόλις ανέβει.</li>
+<li>Σε σφάλμα: επέστρεψε στην παλιά εικόνα και δείξε toast.</li>
+</ul>
+<h3>6. Διαγραφή παλιών αρχείων</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">await</span> supabase.<span class="hljs-property">storage</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;avatars&quot;</span>).<span class="hljs-title function_">remove</span>([oldPath]);
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Φτιάξε το bucket <code>avatars</code> (public) και τις 3 policies.</li>
+<li>Στο Προφίλ: επιλογή φωτογραφίας (εβδ. 9) → μείωση σε 400px → ανέβασμα → αποθήκευση του URL στο <code>profiles.avatar_url</code>.</li>
+<li>Spinner όσο ανεβαίνει, optimistic προεπισκόπηση, toast σε επιτυχία/σφάλμα.</li>
+<li>Το avatar φαίνεται δίπλα στις κριτικές σου (χθεσινό join) και στο Προφίλ, και από άλλο κινητό/λογαριασμό.</li>
+<li>Όταν αλλάζεις φωτογραφία, σβήσε την παλιά από το Storage.</li>
+<li>Δοκίμασε από τον δεύτερο λογαριασμό να ανεβάσεις στον φάκελο του πρώτου (άλλαξε προσωρινά το <code>path</code>): η RLS πρέπει να το αρνηθεί.</li>
+<li><strong>Bonus:</strong> επεξεργασία <code>username</code> στο Προφίλ, με έλεγχο ότι δεν υπάρχει ήδη (το <code>unique</code> της βάσης θα βγάλει σφάλμα, δείξε φιλικό μήνυμα).</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 17 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week17/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week17/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 12 – Μέρα 3: as const, satisfies, discriminated unions</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week12/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week12/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 12 – Μέρα 3: <code>as const</code>, <code>satisfies</code>, discriminated unions</h1>
+<p>Τρία εργαλεία που κάνουν τον κώδικα <strong>ασφαλή χωρίς να γράφεις πολλούς τύπους</strong>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>as const</code>: «αυτές οι τιμές δεν αλλάζουν»</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> genres = [<span class="hljs-string">&quot;drama&quot;</span>, <span class="hljs-string">&quot;action&quot;</span>, <span class="hljs-string">&quot;comedy&quot;</span>];
+<span class="hljs-comment">// string[]: χάθηκαν οι συγκεκριμένες τιμές</span>
+
+<span class="hljs-keyword">const</span> genres2 = [<span class="hljs-string">&quot;drama&quot;</span>, <span class="hljs-string">&quot;action&quot;</span>, <span class="hljs-string">&quot;comedy&quot;</span>] <span class="hljs-keyword">as</span> <span class="hljs-keyword">const</span>;
+<span class="hljs-comment">// readonly [&quot;drama&quot;, &quot;action&quot;, &quot;comedy&quot;]</span>
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Genre</span> = (<span class="hljs-keyword">typeof</span> genres2)[<span class="hljs-built_in">number</span>]; <span class="hljs-comment">// &quot;drama&quot; | &quot;action&quot; | &quot;comedy&quot;</span>
+</code></pre><p>Έτσι έχεις <strong>μία</strong> πηγή αλήθειας: τον πίνακα (για το UI, π.χ. κουμπιά φίλτρων) και τον τύπο (για τον έλεγχο), χωρίς να τα γράφεις δύο φορές.</p>
+<h3>2. Αντί για <code>enum</code></h3>
+<p>Η TS έχει <code>enum</code>, αλλά δεν δουλεύει με το «σκέτο» <code>node</code> και φτιάχνει παράξενο κώδικα. Το μοντέρνο μοτίβο:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title class_">Status</span> = {
+  <span class="hljs-title class_">Idle</span>: <span class="hljs-string">&quot;idle&quot;</span>,
+  <span class="hljs-title class_">Loading</span>: <span class="hljs-string">&quot;loading&quot;</span>,
+  <span class="hljs-title class_">Error</span>: <span class="hljs-string">&quot;error&quot;</span>,
+} <span class="hljs-keyword">as</span> <span class="hljs-keyword">const</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Status</span> = (<span class="hljs-keyword">typeof</span> <span class="hljs-title class_">Status</span>)[keyof <span class="hljs-keyword">typeof</span> <span class="hljs-title class_">Status</span>]; <span class="hljs-comment">// &quot;idle&quot; | &quot;loading&quot; | &quot;error&quot;</span>
+
+<span class="hljs-keyword">let</span> <span class="hljs-attr">s</span>: <span class="hljs-title class_">Status</span> = <span class="hljs-title class_">Status</span>.<span class="hljs-property">Loading</span>;
+</code></pre><h3>3. <code>satisfies</code>: έλεγχος χωρίς να χάσεις την ακρίβεια</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Colors</span> = <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">string</span>&gt;;
+
+<span class="hljs-keyword">const</span> <span class="hljs-attr">palette1</span>: <span class="hljs-title class_">Colors</span> = { <span class="hljs-attr">bg</span>: <span class="hljs-string">&quot;#111&quot;</span>, <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;#fff&quot;</span> };
+palette1.<span class="hljs-property">bgg</span>; <span class="hljs-comment">// ✅ η TS δεν διαμαρτύρεται, γιατί για αυτήν είναι απλώς Record&lt;string, string&gt;</span>
+
+<span class="hljs-keyword">const</span> palette2 = { <span class="hljs-attr">bg</span>: <span class="hljs-string">&quot;#111&quot;</span>, <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;#fff&quot;</span> } <span class="hljs-keyword">satisfies</span> <span class="hljs-title class_">Colors</span>;
+palette2.<span class="hljs-property">bgg</span>; <span class="hljs-comment">// ❌ Property &#x27;bgg&#x27; does not exist</span>
+palette2.<span class="hljs-property">bg</span>;  <span class="hljs-comment">// ✅ και ξέρει ακριβώς ποια κλειδιά υπάρχουν</span>
+</code></pre><p>Με το <code>satisfies</code> η TS <strong>ελέγχει</strong> ότι η τιμή ταιριάζει στον τύπο, αλλά <strong>κρατάει</strong> τον ακριβή τύπο της. Ιδανικό για ρυθμίσεις, θέματα (themes), routes.</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> theme = {
+  <span class="hljs-attr">colors</span>: { <span class="hljs-attr">bg</span>: <span class="hljs-string">&quot;#111&quot;</span>, <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;#fff&quot;</span>, <span class="hljs-attr">accent</span>: <span class="hljs-string">&quot;#e50914&quot;</span> },
+  <span class="hljs-attr">spacing</span>: { <span class="hljs-attr">s</span>: <span class="hljs-number">8</span>, <span class="hljs-attr">m</span>: <span class="hljs-number">16</span>, <span class="hljs-attr">l</span>: <span class="hljs-number">24</span> },
+} <span class="hljs-keyword">as</span> <span class="hljs-keyword">const</span> <span class="hljs-keyword">satisfies</span> { <span class="hljs-attr">colors</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">string</span>&gt;; <span class="hljs-attr">spacing</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">number</span>&gt; };
+</code></pre><h3>4. Discriminated unions σε βάθος</h3>
+<p>Το μοτίβο του <code>LoadState</code> (εβδ. 2) είναι το πιο χρήσιμο της TS. Ένα πεδίο-«ταμπέλα» (<code>type</code>, <code>status</code>, <code>kind</code>) που λέει ποια παραλλαγή είναι:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Notification</span> =
+  | { <span class="hljs-attr">kind</span>: <span class="hljs-string">&quot;newMovie&quot;</span>; <span class="hljs-attr">movieId</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span> }
+  | { <span class="hljs-attr">kind</span>: <span class="hljs-string">&quot;reminder&quot;</span>; <span class="hljs-attr">at</span>: <span class="hljs-title class_">Date</span> }
+  | { <span class="hljs-attr">kind</span>: <span class="hljs-string">&quot;friendRequest&quot;</span>; <span class="hljs-attr">from</span>: <span class="hljs-built_in">string</span> };
+
+<span class="hljs-keyword">const</span> text = (<span class="hljs-attr">n</span>: <span class="hljs-title class_">Notification</span>): <span class="hljs-function"><span class="hljs-params">string</span> =&gt;</span> {
+  <span class="hljs-keyword">switch</span> (n.<span class="hljs-property">kind</span>) {
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;newMovie&quot;</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">`Νέα ταινία: <span class="hljs-subst">${n.title}</span>`</span>;
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;reminder&quot;</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">`Υπενθύμιση στις <span class="hljs-subst">${n.at.toLocaleTimeString(<span class="hljs-string">&quot;el-GR&quot;</span>)}</span>`</span>;
+    <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;friendRequest&quot;</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">`Αίτημα φιλίας από <span class="hljs-subst">${n.<span class="hljs-keyword">from</span>}</span>`</span>;
+  }
+};
+</code></pre><p>Ήδη το χρησιμοποίησες στα actions του <code>useReducer</code>.</p>
+<h3>5. «Αδύνατες καταστάσεις» που δεν μπορείς καν να γράψεις</h3>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// ❌ επιτρέπει loading: true ΚΑΙ error ταυτόχρονα</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Bad</span> = { <span class="hljs-attr">loading</span>: <span class="hljs-built_in">boolean</span>; <span class="hljs-attr">error</span>?: <span class="hljs-built_in">string</span>; <span class="hljs-attr">data</span>?: <span class="hljs-title class_">Movie</span>[] };
+
+<span class="hljs-comment">// ✅ μόνο έγκυροι συνδυασμοί</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Good</span> =
+  | { <span class="hljs-attr">status</span>: <span class="hljs-string">&quot;loading&quot;</span> }
+  | { <span class="hljs-attr">status</span>: <span class="hljs-string">&quot;error&quot;</span>; <span class="hljs-attr">error</span>: <span class="hljs-built_in">string</span> }
+  | { <span class="hljs-attr">status</span>: <span class="hljs-string">&quot;success&quot;</span>; <span class="hljs-attr">data</span>: <span class="hljs-title class_">Movie</span>[] };
+</code></pre><p>Λέγεται «make impossible states impossible»: αν μια κατάσταση δεν πρέπει να υπάρχει, φτιάξε τον τύπο ώστε να μην μπορεί να γραφτεί.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>week12/day03/index.ts</code>:</p>
+<ol>
+<li><code>const GENRES = [...] as const</code> και <code>type Genre</code> από αυτό. Γράψε <code>isGenre(x: string): x is Genre</code>.</li>
+<li>Αντικατέστησε ένα <code>enum</code> (γράψ&#39; το πρώτα ως σχόλιο) με το μοτίβο <code>as const</code> object.</li>
+<li>Φτιάξε ένα <code>theme</code> με <code>as const satisfies ...</code> και δείξε ότι η TS πιάνει λάθος όνομα χρώματος.</li>
+<li>Φτιάξε <code>type PlayerState</code> (<code>idle</code>, <code>loading</code>, <code>playing</code> με <code>position</code>, <code>paused</code> με <code>position</code>, <code>error</code> με <code>message</code>) και ένα <code>reducer</code> με actions που μετακινεί ανάμεσα στις καταστάσεις. Η TS να μην σε αφήνει να διαβάσεις <code>position</code> στο <code>idle</code>.</li>
+<li>Ξαναγράψε έναν «κακό» τύπο με 3 booleans (<code>isLoading</code>, <code>isError</code>, <code>isEmpty</code>) σε discriminated union.</li>
+<li><strong>Bonus:</strong> ένα <code>const ROUTES = { home: &quot;/&quot;, movie: (id: number) =&gt; \</code>/movie/${id}` } as const` και χρήση του.</li>
+</ol>
+<pre><code class="hljs">npx tsc --noEmit
+</code></pre><h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 12 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week12/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week12/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

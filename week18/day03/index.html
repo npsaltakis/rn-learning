@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 18 – Μέρα 3: Mocking: API, stores, modules 🎭</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week18/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week18/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 18 – Μέρα 3: Mocking: API, stores, modules 🎭</h1>
+<p>Τα tests πρέπει να είναι <strong>γρήγορα</strong> και <strong>σταθερά</strong>: δεν μπορούν να εξαρτώνται από το internet, το TMDB, ή το αν η βάση έχει δεδομένα σήμερα. Γι&#39; αυτό «παριστάνεις» (mock) ό,τι βρίσκεται έξω από τον κώδικα που ελέγχεις.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>jest.fn()</code>: ψεύτικη function</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> onPress = jest.<span class="hljs-title function_">fn</span>();
+<span class="hljs-keyword">const</span> getMovie = jest.<span class="hljs-title function_">fn</span>().<span class="hljs-title function_">mockResolvedValue</span>({ <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span> }); <span class="hljs-comment">// async που πετυχαίνει</span>
+<span class="hljs-keyword">const</span> failing = jest.<span class="hljs-title function_">fn</span>().<span class="hljs-title function_">mockRejectedValue</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Δίκτυο&quot;</span>));        <span class="hljs-comment">// async που αποτυγχάνει</span>
+</code></pre><h3>2. Mock ενός ολόκληρου module</h3>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// στην κορυφή του test</span>
+jest.<span class="hljs-title function_">mock</span>(<span class="hljs-string">&quot;@/src/features/movies/api&quot;</span>, <span class="hljs-function">() =&gt;</span> ({
+  <span class="hljs-attr">getMovie</span>: jest.<span class="hljs-title function_">fn</span>(),
+  <span class="hljs-attr">searchMovies</span>: jest.<span class="hljs-title function_">fn</span>(),
+}));
+
+<span class="hljs-keyword">import</span> { getMovie } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@/src/features/movies/api&quot;</span>;
+<span class="hljs-keyword">const</span> mockGetMovie = jest.<span class="hljs-title function_">mocked</span>(getMovie); <span class="hljs-comment">// με τύπους</span>
+
+<span class="hljs-title function_">beforeEach</span>(<span class="hljs-function">() =&gt;</span> {
+  mockGetMovie.<span class="hljs-title function_">mockReset</span>();
+});
+
+<span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;δείχνει τον τίτλο της ταινίας&quot;</span>, <span class="hljs-title function_">async</span> () =&gt; {
+  mockGetMovie.<span class="hljs-title function_">mockResolvedValue</span>({ <span class="hljs-attr">id</span>: <span class="hljs-number">1366</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">1976</span> } <span class="hljs-keyword">as</span> <span class="hljs-title class_">Movie</span>);
+  <span class="hljs-title function_">renderWithProviders</span>(<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieDetailsScreen</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;1366&quot;</span> /&gt;</span></span>);
+  <span class="hljs-title function_">expect</span>(<span class="hljs-keyword">await</span> screen.<span class="hljs-title function_">findByText</span>(<span class="hljs-string">&quot;Rocky&quot;</span>)).<span class="hljs-title function_">toBeOnTheScreen</span>();
+});
+
+<span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;δείχνει μήνυμα σφάλματος&quot;</span>, <span class="hljs-title function_">async</span> () =&gt; {
+  mockGetMovie.<span class="hljs-title function_">mockRejectedValue</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Δίκτυο&quot;</span>));
+  <span class="hljs-title function_">renderWithProviders</span>(<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">MovieDetailsScreen</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;1366&quot;</span> /&gt;</span></span>);
+  <span class="hljs-title function_">expect</span>(<span class="hljs-keyword">await</span> screen.<span class="hljs-title function_">findByText</span>(<span class="hljs-regexp">/κάτι πήγε στραβά/i</span>)).<span class="hljs-title function_">toBeOnTheScreen</span>();
+});
+</code></pre><p>Αυτός είναι ο λόγος που άξιζε να βάλεις όλες τις κλήσεις σε <code>api.ts</code>: έχεις <strong>ένα</strong> σημείο να «παραστήσεις».</p>
+<h3>3. Mock του <code>fetch</code></h3>
+<p>Αν θες να ελέγξεις και τη function του API:</p>
+<pre><code class="hljs language-ts"><span class="hljs-variable language_">global</span>.<span class="hljs-property">fetch</span> = jest.<span class="hljs-title function_">fn</span>().<span class="hljs-title function_">mockResolvedValue</span>({
+  <span class="hljs-attr">ok</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-attr">json</span>: <span class="hljs-title function_">async</span> () =&gt; ({ <span class="hljs-attr">results</span>: [{ <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span> }] }),
+}) <span class="hljs-keyword">as</span> jest.<span class="hljs-property">Mock</span>;
+</code></pre><p>Μια πιο ρεαλιστική εναλλακτική είναι το <strong>MSW</strong> (Mock Service Worker): παριστάνει ολόκληρο τον server και πιάνει τα αιτήματα στο επίπεδο του δικτύου.</p>
+<h3>4. Mock του Supabase</h3>
+<pre><code class="hljs language-ts">jest.<span class="hljs-title function_">mock</span>(<span class="hljs-string">&quot;@/src/lib/supabase&quot;</span>, <span class="hljs-function">() =&gt;</span> ({
+  <span class="hljs-attr">supabase</span>: {
+    <span class="hljs-attr">from</span>: jest.<span class="hljs-title function_">fn</span>(<span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">select</span>: jest.<span class="hljs-title function_">fn</span>().<span class="hljs-title function_">mockReturnThis</span>(),
+      <span class="hljs-attr">eq</span>: jest.<span class="hljs-title function_">fn</span>().<span class="hljs-title function_">mockReturnThis</span>(),
+      <span class="hljs-attr">order</span>: jest.<span class="hljs-title function_">fn</span>().<span class="hljs-title function_">mockResolvedValue</span>({ <span class="hljs-attr">data</span>: [], <span class="hljs-attr">error</span>: <span class="hljs-literal">null</span> }),
+    })),
+  },
+}));
+</code></pre><p>Γίνεται γρήγορα περίπλοκο. Γι&#39; αυτό: κάνε mock τις <strong>δικές σου</strong> functions (<code>getReviews</code>), όχι το Supabase από μέσα.</p>
+<h3>5. Mock των Expo modules</h3>
+<p>Πολλά native modules δεν υπάρχουν στο περιβάλλον του Jest. Το <code>jest-expo</code> παριστάνει αρκετά από μόνο του. Για τα υπόλοιπα:</p>
+<pre><code class="hljs language-ts">jest.<span class="hljs-title function_">mock</span>(<span class="hljs-string">&quot;expo-haptics&quot;</span>, <span class="hljs-function">() =&gt;</span> ({ <span class="hljs-attr">impactAsync</span>: jest.<span class="hljs-title function_">fn</span>(), <span class="hljs-attr">selectionAsync</span>: jest.<span class="hljs-title function_">fn</span>(), <span class="hljs-attr">notificationAsync</span>: jest.<span class="hljs-title function_">fn</span>() }));
+jest.<span class="hljs-title function_">mock</span>(<span class="hljs-string">&quot;expo-router&quot;</span>, <span class="hljs-function">() =&gt;</span> ({ <span class="hljs-attr">router</span>: { <span class="hljs-attr">push</span>: jest.<span class="hljs-title function_">fn</span>(), <span class="hljs-attr">back</span>: jest.<span class="hljs-title function_">fn</span>() }, <span class="hljs-attr">useLocalSearchParams</span>: <span class="hljs-function">() =&gt;</span> ({ <span class="hljs-attr">id</span>: <span class="hljs-string">&quot;1366&quot;</span> }) }));
+</code></pre><p>Και ελέγχεις: <code>expect(router.push).toHaveBeenCalledWith(&quot;/movie/1366&quot;)</code>.</p>
+<h3>6. Χρόνος</h3>
+<pre><code class="hljs language-ts">jest.<span class="hljs-title function_">useFakeTimers</span>();
+<span class="hljs-comment">// ... κώδικας με setTimeout/debounce</span>
+jest.<span class="hljs-title function_">advanceTimersByTime</span>(<span class="hljs-number">500</span>);
+jest.<span class="hljs-title function_">useRealTimers</span>();
+</code></pre><h3>7. Μην κάνεις mock τα πάντα</h3>
+<p>Αν κάνεις mock όλα όσα ακουμπάει ένα component, ελέγχεις τα mocks σου, όχι τον κώδικα. Mock <strong>μόνο</strong> στα όρια: δίκτυο, βάση, native modules, χρόνος.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Test για την οθόνη αναζήτησης με mock του <code>searchMovies</code>: γράφεις «rocky» → εμφανίζονται τα αποτελέσματα.</li>
+<li>Το ίδιο, με αποτυχία: εμφανίζεται μήνυμα σφάλματος.</li>
+<li>Το ίδιο, με άδεια αποτελέσματα: «Δεν βρέθηκε…».</li>
+<li>Με fake timers, έλεγξε ότι το debounce κάνει <strong>μία</strong> κλήση όταν γράφεις γρήγορα «r», «ro», «roc».</li>
+<li>Mock του <code>expo-router</code>: πάτημα σε αποτέλεσμα → <code>router.push</code> με το σωστό path.</li>
+<li>Mock του <code>expo-haptics</code>: η καρδιά καλεί το <code>notificationAsync</code> όταν γίνεται αγαπημένη.</li>
+<li><strong>Bonus:</strong> γράψε ένα test για τη <code>fetchJson</code>/<code>retry</code> της εβδ. 11 με mock του <code>fetch</code> που αποτυγχάνει 2 φορές και πετυχαίνει την 3η.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 18 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week18/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week18/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

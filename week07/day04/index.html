@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 7 – Μέρα 4: Expo Router: Tabs</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week07/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week07/day05/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 7 – Μέρα 4: Expo Router: Tabs</h1>
+<p>Η μπάρα με τα εικονίδια στο κάτω μέρος, όπως στο Instagram ή στο YouTube.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Groups: φάκελοι με παρενθέσεις</h3>
+<p>Ένας φάκελος με όνομα σε παρενθέσεις <strong>δεν</strong> μπαίνει στη διεύθυνση. Ομαδοποιεί οθόνες που μοιράζονται layout.</p>
+<pre><code class="hljs">app/
+├── _layout.tsx          ← Stack (για όλη την app)
+├── (tabs)/
+│   ├── _layout.tsx      ← Tabs
+│   ├── index.tsx        ← &quot;/&quot;          tab «Ταινίες»
+│   ├── favorites.tsx    ← &quot;/favorites&quot; tab «Αγαπημένα»
+│   └── profile.tsx      ← &quot;/profile&quot;   tab «Προφίλ»
+├── about.tsx            ← ανοίγει ΠΑΝΩ από τα tabs (χωρίς μπάρα)
+└── add-movie.tsx        ← modal
+</code></pre><h3>2. Το layout των tabs: <code>app/(tabs)/_layout.tsx</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Tabs</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-router&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">Ionicons</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@expo/vector-icons/Ionicons&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">TabsLayout</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Tabs</span> <span class="hljs-attr">screenOptions</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">tabBarActiveTintColor:</span> &quot;#<span class="hljs-attr">e50914</span>&quot; }}&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Tabs.Screen</span>
+        <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;index&quot;</span>
+        <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span>
+          <span class="hljs-attr">title:</span> &quot;<span class="hljs-attr">Ταινίες</span>&quot;,
+          <span class="hljs-attr">tabBarIcon:</span> ({ <span class="hljs-attr">color</span>, <span class="hljs-attr">size</span> }) =&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">Ionicons</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;film&quot;</span> <span class="hljs-attr">color</span>=<span class="hljs-string">{color}</span> <span class="hljs-attr">size</span>=<span class="hljs-string">{size}</span> /&gt;</span>,
+        }}
+      /&gt;
+      <span class="hljs-tag">&lt;<span class="hljs-name">Tabs.Screen</span>
+        <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;favorites&quot;</span>
+        <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span>
+          <span class="hljs-attr">title:</span> &quot;<span class="hljs-attr">Αγαπημένα</span>&quot;,
+          <span class="hljs-attr">tabBarIcon:</span> ({ <span class="hljs-attr">color</span>, <span class="hljs-attr">size</span> }) =&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">Ionicons</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;heart&quot;</span> <span class="hljs-attr">color</span>=<span class="hljs-string">{color}</span> <span class="hljs-attr">size</span>=<span class="hljs-string">{size}</span> /&gt;</span>,
+        }}
+      /&gt;
+      <span class="hljs-tag">&lt;<span class="hljs-name">Tabs.Screen</span>
+        <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;profile&quot;</span>
+        <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span>
+          <span class="hljs-attr">title:</span> &quot;<span class="hljs-attr">Προφίλ</span>&quot;,
+          <span class="hljs-attr">tabBarIcon:</span> ({ <span class="hljs-attr">color</span>, <span class="hljs-attr">size</span> }) =&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">Ionicons</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;person&quot;</span> <span class="hljs-attr">color</span>=<span class="hljs-string">{color}</span> <span class="hljs-attr">size</span>=<span class="hljs-string">{size}</span> /&gt;</span>,
+        }}
+      /&gt;
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Tabs</span>&gt;</span></span>
+  );
+}
+</code></pre><h3>3. Το root layout: <code>app/_layout.tsx</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Stack</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-router&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">RootLayout</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Stack</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;(tabs)&quot;</span> <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">headerShown:</span> <span class="hljs-attr">false</span> }} /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;about&quot;</span> <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">title:</span> &quot;<span class="hljs-attr">Σχετικά</span>&quot; }} /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Stack.Screen</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;add-movie&quot;</span> <span class="hljs-attr">options</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">presentation:</span> &quot;<span class="hljs-attr">modal</span>&quot;, <span class="hljs-attr">title:</span> &quot;<span class="hljs-attr">Νέα</span> <span class="hljs-attr">ταινία</span>&quot; }} /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Stack</span>&gt;</span></span>
+  );
+}
+</code></pre><p>Το <code>headerShown: false</code> γιατί τα tabs έχουν ήδη τη δική τους κεφαλίδα (αλλιώς θα δεις δύο).</p>
+<h3>4. Εικονίδια</h3>
+<p>Το <code>@expo/vector-icons</code> είναι ήδη εγκατεστημένο. Ψάξε εικονίδια στο <a href="https://icons.expo.fyi">icons.expo.fyi</a>. Το <code>Ionicons</code> είναι μια καλή αρχή.</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Ionicons</span> name=<span class="hljs-string">&quot;heart-outline&quot;</span> size={<span class="hljs-number">24</span>} color=<span class="hljs-string">&quot;white&quot;</span> /&gt;
+</code></pre><h3>5. Badge σε tab</h3>
+<pre><code class="hljs language-tsx">options={{ <span class="hljs-attr">tabBarBadge</span>: <span class="hljs-number">3</span> }}
+</code></pre><h3>6. Η δομή που θα χρησιμοποιείς σχεδόν πάντα</h3>
+<p><strong>Stack</strong> για όλη την app → μέσα του <strong>Tabs</strong> → και οθόνες λεπτομερειών/modals στο Stack, πάνω από τα tabs.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Αναδιοργάνωσε το <code>rn-lab</code> με τη δομή της θεωρίας: μετέφερε το <code>index.tsx</code> μέσα στο <code>(tabs)/</code>.</li>
+<li>Φτιάξε τα 3 tabs με εικονίδια: Ταινίες (η λίστα σου), Αγαπημένα (προς το παρόν «Κανένα αγαπημένο ακόμα»), Προφίλ (η οθόνη του Σαββατοκύριακου της εβδ. 6!).</li>
+<li>Χρώμα ενεργού tab κόκκινο, σκούρο φόντο στη μπάρα (<code>tabBarStyle: { backgroundColor: &quot;#111&quot; }</code>).</li>
+<li>Το «Σχετικά» να ανοίγει <strong>πάνω</strong> από τα tabs (η μπάρα κρύβεται). Βάλε <code>Link</code> προς αυτό από το Προφίλ.</li>
+<li>Το modal «Νέα ταινία» να ανοίγει από κουμπί στην κεφαλίδα του tab «Ταινίες».</li>
+<li><strong>Bonus:</strong> πρόσθεσε <code>tabBarBadge</code> στα Αγαπημένα με έναν αριθμό, και άλλαξε το εικονίδιο σε <code>heart-outline</code> όταν το tab δεν είναι ενεργό. Υπόδειξη: το <code>tabBarIcon</code> παίρνει και <code>focused</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 7 – Μέρα 4&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week07/day03/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week07/day05/index.html">Επόμενη →</a></footer>
+</body>
+</html>

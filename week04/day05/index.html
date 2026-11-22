@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 4 – Μέρα 5: Fetch με loading / error</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week04/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 4 – Μέρα 5: Fetch με loading / error</h1>
+<p>Φέρνεις δεδομένα από API μέσα σε component και δείχνεις τις 3 καταστάσεις: <strong>φόρτωση</strong>, <strong>σφάλμα</strong>, <strong>δεδομένα</strong>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Το βασικό μοτίβο</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useEffect, useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Show</span> = { <span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">rating</span>: { <span class="hljs-attr">average</span>: <span class="hljs-built_in">number</span> | <span class="hljs-literal">null</span> } };
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">SearchResult</span> = { <span class="hljs-attr">show</span>: <span class="hljs-title class_">Show</span> };
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">ShowSearch</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> [shows, setShows] = useState&lt;<span class="hljs-title class_">Show</span>[]&gt;([]);
+  <span class="hljs-keyword">const</span> [loading, setLoading] = <span class="hljs-title function_">useState</span>(<span class="hljs-literal">true</span>);
+  <span class="hljs-keyword">const</span> [error, setError] = useState&lt;<span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">load</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+      <span class="hljs-keyword">try</span> {
+        <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&quot;https://api.tvmaze.com/search/shows?q=rocky&quot;</span>);
+        <span class="hljs-keyword">if</span> (!res.<span class="hljs-property">ok</span>) {
+          <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`HTTP <span class="hljs-subst">${res.status}</span>`</span>);
+        }
+        <span class="hljs-keyword">const</span> <span class="hljs-attr">data</span>: <span class="hljs-title class_">SearchResult</span>[] = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">json</span>();
+        <span class="hljs-title function_">setShows</span>(data.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-property">show</span>));
+      } <span class="hljs-keyword">catch</span> (e) {
+        <span class="hljs-title function_">setError</span>(e <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Error</span> ? e.<span class="hljs-property">message</span> : <span class="hljs-string">&quot;Άγνωστο σφάλμα&quot;</span>);
+      } <span class="hljs-keyword">finally</span> {
+        <span class="hljs-title function_">setLoading</span>(<span class="hljs-literal">false</span>); <span class="hljs-comment">// τρέχει πάντα, είτε πέτυχε είτε όχι</span>
+      }
+    };
+    <span class="hljs-title function_">load</span>();
+  }, []);
+
+  <span class="hljs-keyword">if</span> (loading) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Φόρτωση…<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+  <span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Σφάλμα: {error}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+      {shows.map((s) =&gt; <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{s.id}</span>&gt;</span>{s.name}<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>)}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span></span>
+  );
+};
+</code></pre><ul>
+<li>Η function μέσα στο <code>useEffect</code> <strong>δεν</strong> μπορεί να είναι <code>async</code>. Γι&#39; αυτό φτιάχνεις μια <code>load</code> μέσα της και την καλείς.</li>
+<li>Το <code>finally</code> τρέχει πάντα, οπότε το «φόρτωση» σβήνει σε κάθε περίπτωση.</li>
+</ul>
+<h3>2. Fetch όταν αλλάζει η αναζήτηση</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [query, setQuery] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;rocky&quot;</span>);
+
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">let</span> ignore = <span class="hljs-literal">false</span>;           <span class="hljs-comment">// προστασία από «παλιές» απαντήσεις</span>
+  <span class="hljs-title function_">setLoading</span>(<span class="hljs-literal">true</span>);
+  <span class="hljs-title function_">setError</span>(<span class="hljs-literal">null</span>);
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">load</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+    <span class="hljs-keyword">try</span> {
+      <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`https://api.tvmaze.com/search/shows?q=<span class="hljs-subst">${<span class="hljs-built_in">encodeURIComponent</span>(query)}</span>`</span>);
+      <span class="hljs-keyword">const</span> <span class="hljs-attr">data</span>: <span class="hljs-title class_">SearchResult</span>[] = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">json</span>();
+      <span class="hljs-keyword">if</span> (!ignore) <span class="hljs-title function_">setShows</span>(data.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-property">show</span>));
+    } <span class="hljs-keyword">catch</span> (e) {
+      <span class="hljs-keyword">if</span> (!ignore) <span class="hljs-title function_">setError</span>(<span class="hljs-string">&quot;Αποτυχία φόρτωσης&quot;</span>);
+    } <span class="hljs-keyword">finally</span> {
+      <span class="hljs-keyword">if</span> (!ignore) <span class="hljs-title function_">setLoading</span>(<span class="hljs-literal">false</span>);
+    }
+  };
+  <span class="hljs-title function_">load</span>();
+
+  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> {
+    ignore = <span class="hljs-literal">true</span>;              <span class="hljs-comment">// αν αλλάξει το query πριν έρθει η απάντηση</span>
+  };
+}, [query]);
+</code></pre><p>Αν γράψεις γρήγορα «r», «ro», «roc», οι απαντήσεις μπορεί να έρθουν με λάθος σειρά. Το <code>ignore</code> πετάει τις παλιές.</p>
+<h3>3. Το <code>encodeURIComponent</code></h3>
+<p>Μετατρέπει κενά και ελληνικά σε ασφαλή μορφή για URL: <code>&quot;star wars&quot;</code> γίνεται <code>&quot;star%20wars&quot;</code>.</p>
+<h3>4. Καλά νέα 🙂</h3>
+<p>Όλο αυτό είναι πολύς κώδικας για κάθε fetch. Στην εβδομάδα 8 θα το αντικαταστήσουμε με το <strong>TanStack Query</strong>, που τα κάνει όλα σε 3 γραμμές. Αλλά πρέπει πρώτα να καταλάβεις τι κάνει από κάτω.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>src/lessons/w04d05/ShowSearch.tsx</code>:</p>
+<ol>
+<li>Φόρτωσε σειρές από το TVmaze με το βασικό μοτίβο, με loading, error και λίστα.</li>
+<li>Πρόσθεσε input αναζήτησης. Η αναζήτηση γίνεται με κουμπί «Ψάξε» (submit φόρμας), όχι σε κάθε πλήκτρο. Υπόδειξη: δύο state, <code>input</code> (τι γράφεις) και <code>query</code> (τι ψάχνεις). Το submit κάνει <code>setQuery(input)</code>.</li>
+<li>Δείξε για κάθε σειρά: εικόνα (<code>show.image?.medium</code>), όνομα, rating (ή «—»).</li>
+<li>Αν δεν βρεθεί τίποτα: «Δεν βρέθηκαν σειρές για &quot;xyz&quot;».</li>
+<li>Δοκίμασε σφάλμα: άλλαξε προσωρινά το URL σε λάθος και δες το μήνυμα.</li>
+<li><strong>Bonus:</strong> πρόσθεσε το <code>ignore</code> cleanup και κάνε την αναζήτηση ζωντανή (σε κάθε πλήκτρο). Άνοιξε το Network tab (F12) για να δεις τις κλήσεις.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 4 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week04/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 8 – Μέρα 1: AsyncStorage</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week07/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week08/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 8 – Μέρα 1: AsyncStorage</h1>
+<p>Το Todo σου χάνει τα πάντα όταν κλείνει η app. Στον browser είχες <code>localStorage</code>. Στο κινητό έχεις το <strong>AsyncStorage</strong>: την ίδια ιδέα, αλλά <strong>ασύγχρονη</strong> (με <code>await</code>).</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Εγκατάσταση</h3>
+<pre><code class="hljs">npx expo install @react-native-async-storage/async-storage
+</code></pre><h3>2. Τα βασικά</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> <span class="hljs-title class_">AsyncStorage</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@react-native-async-storage/async-storage&quot;</span>;
+
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;Nick&quot;</span>);      <span class="hljs-comment">// αποθήκευση (μόνο strings)</span>
+<span class="hljs-keyword">const</span> name = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;name&quot;</span>); <span class="hljs-comment">// ανάγνωση → string | null</span>
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">removeItem</span>(<span class="hljs-string">&quot;name&quot;</span>);           <span class="hljs-comment">// διαγραφή</span>
+</code></pre><table>
+<thead>
+<tr>
+<th><code>localStorage</code> (web)</th>
+<th><code>AsyncStorage</code> (RN)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>localStorage.setItem(k, v)</code></td>
+<td><code>await AsyncStorage.setItem(k, v)</code></td>
+</tr>
+<tr>
+<td><code>localStorage.getItem(k)</code></td>
+<td><code>await AsyncStorage.getItem(k)</code></td>
+</tr>
+<tr>
+<td>σύγχρονο</td>
+<td><strong>ασύγχρονο</strong>, θέλει <code>await</code></td>
+</tr>
+</tbody></table>
+<h3>3. Objects και πίνακες</h3>
+<p>Μόνο strings, οπότε <code>JSON</code> όπως στο web:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&quot;todos&quot;</span>, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(todos));
+
+<span class="hljs-keyword">const</span> raw = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;todos&quot;</span>);
+<span class="hljs-keyword">const</span> <span class="hljs-attr">todos</span>: <span class="hljs-title class_">Todo</span>[] = raw ? <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(raw) : [];
+</code></pre><h3>4. Φόρτωση στην αρχή, αποθήκευση σε κάθε αλλαγή</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [todos, setTodos] = useState&lt;<span class="hljs-title class_">Todo</span>[]&gt;([]);
+<span class="hljs-keyword">const</span> [loaded, setLoaded] = <span class="hljs-title function_">useState</span>(<span class="hljs-literal">false</span>);
+
+<span class="hljs-comment">// 1. φόρτωση μία φορά</span>
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">load</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+    <span class="hljs-keyword">const</span> raw = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;todos&quot;</span>);
+    <span class="hljs-keyword">if</span> (raw) <span class="hljs-title function_">setTodos</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(raw));
+    <span class="hljs-title function_">setLoaded</span>(<span class="hljs-literal">true</span>);
+  };
+  <span class="hljs-title function_">load</span>();
+}, []);
+
+<span class="hljs-comment">// 2. αποθήκευση όταν αλλάζουν (ΜΟΝΟ αφού φορτώσουν)</span>
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">if</span> (!loaded) <span class="hljs-keyword">return</span>;
+  <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&quot;todos&quot;</span>, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(todos));
+}, [todos, loaded]);
+</code></pre><p>⚠️ Χωρίς το <code>loaded</code>, το δεύτερο effect τρέχει <strong>πριν</strong> τελειώσει η φόρτωση και σώζει τον άδειο πίνακα πάνω από τα δεδομένα σου.</p>
+<h3>5. Με <code>useReducer</code></h3>
+<p>Ίδια ιδέα. Πρόσθεσε ένα action <code>{ type: &quot;load&quot;; todos: Todo[] }</code> και κάνε <code>dispatch</code> όταν φορτώσουν.</p>
+<h3>6. Τι <strong>δεν</strong> βάζεις στο AsyncStorage</h3>
+<ul>
+<li><strong>Κωδικούς και tokens</strong>: δεν είναι κρυπτογραφημένο. Για αυτά υπάρχει το <code>expo-secure-store</code> (θα το δούμε στο Supabase).</li>
+<li>Μεγάλα δεδομένα (χιλιάδες εγγραφές): γι&#39; αυτά υπάρχει το <code>expo-sqlite</code>.</li>
+</ul>
+<h3>7. Debug: καθάρισμα</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">clear</span>(); <span class="hljs-comment">// σβήνει ΤΑ ΠΑΝΤΑ</span>
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>projects/todo-app</code>:</p>
+<ol>
+<li>Εγκατάστησε το AsyncStorage.</li>
+<li>Στο <code>TodosContext</code>: φόρτωση των todos όταν ανοίγει η app, αποθήκευση σε κάθε αλλαγή, με τη σημαία <code>loaded</code>.</li>
+<li>Όσο φορτώνει, δείξε <code>&lt;ActivityIndicator size=&quot;large&quot; /&gt;</code> (από το <code>react-native</code>).</li>
+<li>Δοκίμασε: πρόσθεσε εργασίες, <strong>κλείσε εντελώς</strong> το Expo Go (όχι απλώς background) και άνοιξέ το ξανά.</li>
+<li>Βγάλε προσωρινά τον έλεγχο <code>loaded</code> και κάνε το ίδιο τεστ. Τι γίνεται; (Μετά ξαναβάλ&#39; τον!)</li>
+<li><strong>Bonus:</strong> φτιάξε ένα generic hook <code>usePersistentState&lt;T&gt;(key, initial)</code> που επιστρέφει <code>[value, setValue, loaded]</code>, το αντίστοιχο του <code>useLocalStorage</code> της εβδ. 5. Χρησιμοποίησέ το για μια ρύθμιση «Σκούρο θέμα» στο Προφίλ του <code>rn-lab</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 8 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week07/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week08/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

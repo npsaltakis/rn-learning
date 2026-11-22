@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 3 – Σαββατοκύριακο: Movie Picker 🎬</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week03/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day01/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 3 – Σαββατοκύριακο: Movie Picker 🎬</h1>
+<p>Μια σελίδα στο <code>react-lab</code> με λίστα ταινιών, βαθμολογίες και αγαπημένα. Ενώνει components, props, λίστες, conditional rendering και state.</p>
+<p><strong>Χρόνος:</strong> 1 ώρα.</p>
+<h2>Τι φτιάχνεις</h2>
+<pre><code class="hljs">🎬 Movie Picker                 ❤️ Αγαπημένα: 2
+──────────────────────────────────────────────
+[ Rocky (1976)       ★★★★☆   ❤️ ]
+[ Rambo (1982)       ★★★☆☆   🤍 ]
+[ Creed (2015)       ★★★★★   ❤️ ]
+──────────────────────────────────────────────
+[ Τυχαία πρόταση 🎲 ]   → Απόψε δες: Creed!
+</code></pre><h2>Βήματα</h2>
+<p>Στο <code>src/lessons/w03weekend/</code>:</p>
+<ol>
+<li><code>movies.ts</code>: πίνακας με 6+ ταινίες (<code>id</code>, <code>title</code>, <code>year</code>, <code>genre</code>).</li>
+<li><code>MovieRow.tsx</code>: δείχνει μία ταινία, με δικό της <code>StarRating</code> και <code>LikeButton</code> (από την Παρασκευή).</li>
+<li><code>MoviePicker.tsx</code>: δείχνει όλες με <code>map</code> και <code>key</code>.</li>
+<li><strong>Τυχαία πρόταση:</strong> κουμπί που διαλέγει τυχαία ταινία και τη δείχνει από κάτω. Κράτα σε state την επιλεγμένη (<code>useState&lt;Movie | null&gt;(null)</code>). Υπόδειξη: <code>movies[Math.floor(Math.random() * movies.length)]</code>.</li>
+<li>Αν δεν έχει επιλεγεί ακόμα ταινία, δείξε «Πάτα το 🎲 για πρόταση».</li>
+<li><strong>Bonus:</strong> μετρητής αγαπημένων στην κορυφή. Θα δεις ότι είναι δύσκολο, γιατί το state του κάθε <code>LikeButton</code> είναι «κλειδωμένο» μέσα του. Αυτό ακριβώς λύνουμε στην Εβδ. 4 – Μέρα 2 με το <strong>lifting state up</strong>. Αν δεν το βγάλεις, είναι εντελώς φυσιολογικό.</li>
+</ol>
+<h2>Κλείσιμο</h2>
+<p>Τσέκαρε το Σ/Κ στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 3 – Movie Picker&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week03/day05/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day01/index.html">Επόμενη →</a></footer>
+</body>
+</html>

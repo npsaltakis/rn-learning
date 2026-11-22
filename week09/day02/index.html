@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 9 – Μέρα 2: Notifications 🔔</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week09/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day03/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 9 – Μέρα 2: Notifications 🔔</h1>
+<p>Ειδοποιήσεις: «Η ταινία που ήθελες να δεις βγαίνει απόψε!»</p>
+<h2>Δύο είδη</h2>
+<ul>
+<li><strong>Τοπικές (local):</strong> τις προγραμματίζει <strong>η ίδια η app</strong> στο κινητό. Δουλεύουν και χωρίς internet. ✅ Δουλεύουν στο Expo Go.</li>
+<li><strong>Push (remote):</strong> τις στέλνει ένας <strong>server</strong>. Χρειάζονται development build και ρυθμίσεις (Firebase για Android, λογαριασμό Apple για iOS). ⚠️ <strong>Δεν</strong> δουλεύουν πια στο Expo Go στο Android.</li>
+</ul>
+<p>Σήμερα κάνουμε <strong>τοπικές</strong>. Οι push βγαίνουν μετά την εβδ. 10, όταν θα έχεις δικά σου builds.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Εγκατάσταση</h3>
+<pre><code class="hljs">npx expo install expo-notifications
+</code></pre><h3>2. Πώς εμφανίζονται όταν η app είναι ανοιχτή</h3>
+<p>Μία φορά, έξω από components (π.χ. στην κορυφή του <code>app/_layout.tsx</code>):</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> <span class="hljs-title class_">Notifications</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-notifications&quot;</span>;
+
+<span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">setNotificationHandler</span>({
+  <span class="hljs-attr">handleNotification</span>: <span class="hljs-title function_">async</span> () =&gt; ({
+    <span class="hljs-attr">shouldShowBanner</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">shouldShowList</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">shouldPlaySound</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">shouldSetBadge</span>: <span class="hljs-literal">false</span>,
+  }),
+});
+</code></pre><h3>3. Άδεια</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">askPermission</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> { status } = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">requestPermissionsAsync</span>();
+  <span class="hljs-keyword">return</span> status === <span class="hljs-string">&quot;granted&quot;</span>;
+};
+</code></pre><h3>4. Προγραμματισμός</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// σε 5 δευτερόλεπτα</span>
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">scheduleNotificationAsync</span>({
+  <span class="hljs-attr">content</span>: {
+    <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;🎬 Ώρα για ταινία!&quot;</span>,
+    <span class="hljs-attr">body</span>: <span class="hljs-string">&quot;Απόψε: Rocky (1976)&quot;</span>,
+    <span class="hljs-attr">data</span>: { <span class="hljs-attr">movieId</span>: <span class="hljs-number">1366</span> }, <span class="hljs-comment">// κρυφά δεδομένα για όταν πατηθεί</span>
+  },
+  <span class="hljs-attr">trigger</span>: {
+    <span class="hljs-attr">type</span>: <span class="hljs-title class_">Notifications</span>.<span class="hljs-property">SchedulableTriggerInputTypes</span>.<span class="hljs-property">TIME_INTERVAL</span>,
+    <span class="hljs-attr">seconds</span>: <span class="hljs-number">5</span>,
+  },
+});
+
+<span class="hljs-comment">// κάθε μέρα στις 21:00</span>
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">scheduleNotificationAsync</span>({
+  <span class="hljs-attr">content</span>: { <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;🍿 Movie night&quot;</span>, <span class="hljs-attr">body</span>: <span class="hljs-string">&quot;Τι θα δεις σήμερα;&quot;</span> },
+  <span class="hljs-attr">trigger</span>: {
+    <span class="hljs-attr">type</span>: <span class="hljs-title class_">Notifications</span>.<span class="hljs-property">SchedulableTriggerInputTypes</span>.<span class="hljs-property">DAILY</span>,
+    <span class="hljs-attr">hour</span>: <span class="hljs-number">21</span>,
+    <span class="hljs-attr">minute</span>: <span class="hljs-number">0</span>,
+  },
+});
+</code></pre><p>Το <code>scheduleNotificationAsync</code> επιστρέφει ένα <strong>id</strong>, με το οποίο την ακυρώνεις:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">await</span> <span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">cancelScheduledNotificationAsync</span>(id);
+<span class="hljs-keyword">await</span> <span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">cancelAllScheduledNotificationsAsync</span>(); <span class="hljs-comment">// όλες</span>
+</code></pre><h3>5. Όταν ο χρήστης πατήσει την ειδοποίηση</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> sub = <span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">addNotificationResponseReceivedListener</span>(<span class="hljs-function">(<span class="hljs-params">response</span>) =&gt;</span> {
+    <span class="hljs-keyword">const</span> movieId = response.<span class="hljs-property">notification</span>.<span class="hljs-property">request</span>.<span class="hljs-property">content</span>.<span class="hljs-property">data</span>.<span class="hljs-property">movieId</span>;
+    <span class="hljs-keyword">if</span> (movieId) router.<span class="hljs-title function_">push</span>(<span class="hljs-string">`/movie/<span class="hljs-subst">${movieId}</span>`</span>);
+  });
+  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> sub.<span class="hljs-title function_">remove</span>(); <span class="hljs-comment">// cleanup, θυμάσαι;</span>
+}, []);
+</code></pre><h3>6. Android: κανάλι</h3>
+<p>Στο Android οι ειδοποιήσεις ανήκουν σε «κανάλια» (ο χρήστης τα ρυθμίζει χωριστά):</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">if</span> (<span class="hljs-title class_">Platform</span>.<span class="hljs-property">OS</span> === <span class="hljs-string">&quot;android&quot;</span>) {
+  <span class="hljs-keyword">await</span> <span class="hljs-title class_">Notifications</span>.<span class="hljs-title function_">setNotificationChannelAsync</span>(<span class="hljs-string">&quot;default&quot;</span>, {
+    <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;Γενικές&quot;</span>,
+    <span class="hljs-attr">importance</span>: <span class="hljs-title class_">Notifications</span>.<span class="hljs-property">AndroidImportance</span>.<span class="hljs-property">HIGH</span>,
+  });
+}
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Ρύθμισε <code>setNotificationHandler</code>, κανάλι Android και ζήτα άδεια (με κουμπί, όχι αυτόματα).</li>
+<li>Κουμπί «Δοκιμή» που στέλνει ειδοποίηση σε 5 δευτερόλεπτα. Βγες από την app και περίμενε.</li>
+<li>Στις λεπτομέρειες ταινίας: κουμπί «⏰ Θύμισέ μου απόψε» που προγραμματίζει ειδοποίηση για τις 21:00 σήμερα (ή αύριο, αν πέρασε η ώρα), με το <code>movieId</code> στο <code>data</code>. Υπόδειξη: trigger <code>{ type: ...DATE, date: new Date(...) }</code>.</li>
+<li>Πατώντας την ειδοποίηση, ανοίγουν οι λεπτομέρειες της ταινίας.</li>
+<li>Στο Προφίλ: διακόπτης (<code>&lt;Switch&gt;</code> από το <code>react-native</code>) «Καθημερινή υπενθύμιση 21:00» που ενεργοποιεί/ακυρώνει μια ημερήσια ειδοποίηση. Κράτα το id στο Zustand.</li>
+<li><strong>Bonus:</strong> οθόνη «Υπενθυμίσεις» που δείχνει όλες τις προγραμματισμένες με <code>Notifications.getAllScheduledNotificationsAsync()</code>, με κουμπί ακύρωσης σε καθεμία.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 9 – Μέρα 2&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week09/day01/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week09/day03/index.html">Επόμενη →</a></footer>
+</body>
+</html>

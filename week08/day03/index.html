@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 8 – Μέρα 3: TanStack Query (2)</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week08/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week08/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 8 – Μέρα 3: TanStack Query (2)</h1>
+<p>Χθες <strong>διάβαζες</strong> δεδομένα. Σήμερα: λεπτομέρειες με <code>id</code>, φόρτωση «σελίδα-σελίδα» καθώς κάνεις scroll, και <strong>αλλαγή</strong> δεδομένων με <code>useMutation</code>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Query που εξαρτάται από παράμετρο</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">ShowDetails</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> { id } = useLocalSearchParams&lt;{ <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span> }&gt;();
+
+  <span class="hljs-keyword">const</span> { <span class="hljs-attr">data</span>: show, isPending } = <span class="hljs-title function_">useQuery</span>({
+    <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;show&quot;</span>, id],
+    <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">getShow</span>(id),
+  });
+  ...
+}
+</code></pre><h3>2. <code>enabled</code>: «μην κάνεις fetch ακόμα»</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useQuery</span>({
+  <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;shows&quot;</span>, query],
+  <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">searchShows</span>(query),
+  <span class="hljs-attr">enabled</span>: query.<span class="hljs-property">length</span> &gt;= <span class="hljs-number">2</span>, <span class="hljs-comment">// περιμένει τουλάχιστον 2 γράμματα</span>
+});
+</code></pre><h3>3. <code>staleTime</code>: πόσο «φρέσκα» θεωρούνται τα δεδομένα</h3>
+<p>Από προεπιλογή, όταν ξαναμπαίνεις σε μια οθόνη γίνεται νέο fetch στο παρασκήνιο. Για δεδομένα που αλλάζουν σπάνια:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useQuery</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;show&quot;</span>, id], <span class="hljs-attr">queryFn</span>: ..., <span class="hljs-attr">staleTime</span>: <span class="hljs-number">5</span> * <span class="hljs-number">60</span> * <span class="hljs-number">1000</span> }); <span class="hljs-comment">// 5 λεπτά</span>
+</code></pre><p>Ή για όλη την app: <code>new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } })</code>.</p>
+<h3>4. Άπειρο scroll με <code>useInfiniteQuery</code></h3>
+<p>Το TVmaze δίνει όλες τις σειρές σε σελίδες: <code>https://api.tvmaze.com/shows?page=0</code>, <code>?page=1</code>…</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useInfiniteQuery } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@tanstack/react-query&quot;</span>;
+
+<span class="hljs-keyword">const</span> { data, fetchNextPage, hasNextPage, isFetchingNextPage } = <span class="hljs-title function_">useInfiniteQuery</span>({
+  <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;allShows&quot;</span>],
+  <span class="hljs-attr">queryFn</span>: <span class="hljs-function">(<span class="hljs-params">{ pageParam }</span>) =&gt;</span> <span class="hljs-title function_">getShowsPage</span>(pageParam),
+  <span class="hljs-attr">initialPageParam</span>: <span class="hljs-number">0</span>,
+  <span class="hljs-attr">getNextPageParam</span>: <span class="hljs-function">(<span class="hljs-params">lastPage, allPages</span>) =&gt;</span> (lastPage.<span class="hljs-property">length</span> &gt; <span class="hljs-number">0</span> ? allPages.<span class="hljs-property">length</span> : <span class="hljs-literal">undefined</span>),
+});
+
+<span class="hljs-keyword">const</span> shows = data?.<span class="hljs-property">pages</span>.<span class="hljs-title function_">flat</span>() ?? []; <span class="hljs-comment">// όλες οι σελίδες σε έναν πίνακα</span>
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">FlatList</span>
+  <span class="hljs-attr">data</span>=<span class="hljs-string">{shows}</span>
+  <span class="hljs-attr">onEndReached</span>=<span class="hljs-string">{()</span> =&gt;</span> hasNextPage &amp;&amp; fetchNextPage()}
+  onEndReachedThreshold={0.5}
+  ListFooterComponent={isFetchingNextPage ? <span class="hljs-tag">&lt;<span class="hljs-name">ActivityIndicator</span> /&gt;</span> : null}
+  ...
+/&gt;</span>
+</code></pre><h3>5. <code>useMutation</code>: όταν <strong>αλλάζεις</strong> δεδομένα (POST, PUT, DELETE)</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useMutation, useQueryClient } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@tanstack/react-query&quot;</span>;
+
+<span class="hljs-keyword">const</span> queryClient = <span class="hljs-title function_">useQueryClient</span>();
+
+<span class="hljs-keyword">const</span> addComment = <span class="hljs-title function_">useMutation</span>({
+  <span class="hljs-attr">mutationFn</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span></span>) =&gt;</span>
+    <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&quot;https://jsonplaceholder.typicode.com/comments&quot;</span>, {
+      <span class="hljs-attr">method</span>: <span class="hljs-string">&quot;POST&quot;</span>,
+      <span class="hljs-attr">headers</span>: { <span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span> },
+      <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">body</span>: text }),
+    }).<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-title function_">json</span>()),
+  <span class="hljs-attr">onSuccess</span>: <span class="hljs-function">() =&gt;</span> {
+    queryClient.<span class="hljs-title function_">invalidateQueries</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;comments&quot;</span>] }); <span class="hljs-comment">// «ξαναφέρε τα σχόλια»</span>
+  },
+});
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">AppButton</span>
+  <span class="hljs-attr">title</span>=<span class="hljs-string">{addComment.isPending</span> ? &quot;<span class="hljs-attr">Αποστολή</span>…&quot; <span class="hljs-attr">:</span> &quot;<span class="hljs-attr">Στείλε</span>&quot;}
+  <span class="hljs-attr">onPress</span>=<span class="hljs-string">{()</span> =&gt;</span> addComment.mutate(text)}
+  disabled={addComment.isPending}
+/&gt;</span>
+</code></pre><ul>
+<li><code>mutate(...)</code>: την τρέχεις</li>
+<li><code>isPending</code>, <code>isError</code>, <code>isSuccess</code>: κατάσταση</li>
+<li><code>invalidateQueries</code>: λέει «αυτά τα δεδομένα άλλαξαν, ξαναφέρ&#39; τα»</li>
+</ul>
+<p>(Το <code>jsonplaceholder</code> είναι ψεύτικο API για δοκιμές: δέχεται το POST αλλά δεν σώζει τίποτα στ&#39; αλήθεια.)</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>rn-lab</code>:</p>
+<ol>
+<li>Οθόνη <code>app/show/[id].tsx</code> με <code>useQuery([&quot;show&quot;, id])</code>: εικόνα, όνομα, είδη, rating, και περίληψη (<code>summary</code>, έρχεται με HTML tags: καθάρισέ τα με <code>summary.replace(/&lt;[^&gt;]+&gt;/g, &quot;&quot;)</code>).</li>
+<li>Βάλε <code>staleTime: 5 λεπτά</code> στις λεπτομέρειες.</li>
+<li>Στο tab «Σειρές», η αναζήτηση γίνεται μόνο με 2+ γράμματα (<code>enabled</code>). Αλλιώς δείξε «Γράψε τουλάχιστον 2 γράμματα».</li>
+<li>Νέο tab «Ανακάλυψε» με <code>useInfiniteQuery</code> στο <code>https://api.tvmaze.com/shows?page=N</code>: πλέγμα αφισών (<code>numColumns={3}</code>) που φορτώνει κι άλλες στο scroll.</li>
+<li>Στις λεπτομέρειες μιας σειράς, φόρμα «Σχόλιο» με <code>useMutation</code> προς το jsonplaceholder. Όταν πετύχει: <code>Alert.alert(&quot;Ευχαριστούμε!&quot;)</code> και καθάρισμα του πεδίου.</li>
+<li><strong>Bonus:</strong> δείξε τους ηθοποιούς της σειράς από το <code>https://api.tvmaze.com/shows/${id}/cast</code> σε οριζόντια λίστα, με δεύτερο <code>useQuery</code>.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 8 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week08/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week08/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

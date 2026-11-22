@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 6 – Μέρα 5: Flexbox εξάσκηση</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week06/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 6 – Μέρα 5: Flexbox εξάσκηση</h1>
+<p>Μία μέρα ακόμα στο Flexbox, γιατί είναι <strong>το</strong> εργαλείο για κάθε οθόνη. Σήμερα αντιγράφεις διατάξεις από πραγματικές εφαρμογές.</p>
+<h2>Ζέσταμα (10&#39;)</h2>
+<p>Συνέχισε το <a href="https://flexboxfroggy.com/#el">Flexbox Froggy</a> από εκεί που σταμάτησες (μέχρι το επίπεδο 18).</p>
+<h2>Θεωρία: πώς «διαβάζεις» μια οθόνη (10&#39;)</h2>
+<p>Πριν γράψεις κώδικα, χώρισε την οθόνη σε κουτιά:</p>
+<ol>
+<li>Ποια κουτιά είναι <strong>το ένα κάτω από το άλλο</strong>; → <code>column</code></li>
+<li>Ποια είναι <strong>το ένα δίπλα στο άλλο</strong>; → <code>row</code></li>
+<li>Ποιο πρέπει να <strong>γεμίσει</strong> τον χώρο που περισσεύει; → <code>flex: 1</code></li>
+<li>Πώς στοιχίζονται; → <code>justifyContent</code> / <code>alignItems</code></li>
+</ol>
+<p>Παράδειγμα, μια γραμμή επαφής:</p>
+<pre><code class="hljs">┌──────────────────────────────────────┐
+│ (●)  Νίκος Π.                 12:30  │   ← row, alignItems: center
+│      Τα λέμε αύριο!                  │
+└──────────────────────────────────────┘
+  ↑         ↑ flex: 1 (column)    ↑
+avatar   όνομα + μήνυμα         ώρα
+</code></pre><pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">View</span> style={{ <span class="hljs-attr">flexDirection</span>: <span class="hljs-string">&quot;row&quot;</span>, <span class="hljs-attr">alignItems</span>: <span class="hljs-string">&quot;center&quot;</span>, <span class="hljs-attr">gap</span>: <span class="hljs-number">12</span>, <span class="hljs-attr">padding</span>: <span class="hljs-number">12</span> }}&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">width:</span> <span class="hljs-attr">48</span>, <span class="hljs-attr">height:</span> <span class="hljs-attr">48</span>, <span class="hljs-attr">borderRadius:</span> <span class="hljs-attr">24</span>, <span class="hljs-attr">backgroundColor:</span> &quot;#<span class="hljs-attr">555</span>&quot; }} /&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span> }}&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">fontWeight:</span> &quot;<span class="hljs-attr">bold</span>&quot; }}&gt;</span>Νίκος Π.<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">numberOfLines</span>=<span class="hljs-string">{1}</span>&gt;</span>Τα λέμε αύριο!<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>12:30<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">View</span>&gt;
+</code></pre><p>💡 Το <code>borderRadius</code> στο μισό του πλάτους κάνει κύκλο.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Φτιάξε 3 διατάξεις, σε 3 components στο <code>components/layouts/</code>, και δείξε τες μία μία στο <code>app/index.tsx</code>:</p>
+<h3>1. Γραμμή συνομιλίας (όπως στο WhatsApp)</h3>
+<p>Όπως το παράδειγμα πάνω, και επιπλέον ένα πράσινο κυκλάκι με αριθμό αδιάβαστων κάτω από την ώρα. Φτιάξε μια λίστα 5 τέτοιων γραμμών με <code>map</code>.</p>
+<h3>2. Μπάρα στο κάτω μέρος (όπως στο Instagram)</h3>
+<pre><code class="hljs">┌──────────────────────────────────────┐
+│                                      │
+│          (περιεχόμενο, flex: 1)      │
+│                                      │
+├──────────────────────────────────────┤
+│   🏠      🔍      ➕      ❤️      👤   │   ← row, space-around
+└──────────────────────────────────────┘
+</code></pre><p>Το εικονίδιο που πατήθηκε τελευταίο (state) να ξεχωρίζει.</p>
+<h3>3. Πλέγμα αφισών, 3 σε κάθε σειρά</h3>
+<pre><code class="hljs">┌────┐ ┌────┐ ┌────┐
+│    │ │    │ │    │
+└────┘ └────┘ └────┘
+┌────┐ ┌────┐ ┌────┐
+</code></pre><p>Υπόδειξη: γονιός με <code>flexDirection: &quot;row&quot;</code>, <code>flexWrap: &quot;wrap&quot;</code>, <code>gap: 8</code>, και κάθε αφίσα <code>width: &quot;31%&quot;</code> και <code>aspectRatio: 2 / 3</code>.</p>
+<h3>Bonus</h3>
+<p>Κάνε το πλέγμα να έχει 2 στήλες όταν το κινητό είναι όρθιο και 4 όταν είναι πλαγιαστό. Υπόδειξη: <code>const { width, height } = useWindowDimensions();</code> από το <code>react-native</code>.</p>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 6 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week06/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

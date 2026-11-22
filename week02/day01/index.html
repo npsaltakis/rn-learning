@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 2 – Μέρα 1: TypeScript: types, type inference</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week01/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week02/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 2 – Μέρα 1: TypeScript: types, type inference</h1>
+<p>Η TypeScript είναι JavaScript <strong>με τύπους</strong>. Σου λέει τα λάθη <strong>πριν</strong> τρέξεις τον κώδικα: γράφεις <code>movie.titel</code> αντί για <code>movie.title</code> και το VS Code το κοκκινίζει αμέσως. Όλα τα σοβαρά React Native projects γράφονται σε TS.</p>
+<h2>Μία φορά: στήσιμο</h2>
+<p>Στον φάκελο του repo τρέξε:</p>
+<pre><code class="hljs">npm install
+</code></pre><p>Εγκαθιστά την TypeScript (είναι ήδη δηλωμένη στο <code>package.json</code>). Ο φάκελος <code>node_modules</code> δεν ανεβαίνει στο GitHub, οπότε στη δουλειά κάνεις κι εκεί μία φορά <code>npm install</code>.</p>
+<p><strong>Δύο εντολές θα χρησιμοποιείς:</strong></p>
+<pre><code class="hljs">node week02/day01/index.ts     # τρέχει τον κώδικα
+npx tsc --noEmit               # ελέγχει τους τύπους σε όλα τα .ts αρχεία
+</code></pre><p>⚠️ Το <code>node</code> <strong>δεν</strong> ελέγχει τύπους, απλώς τους αγνοεί και τρέχει. Τα λάθη τύπων τα βλέπεις στο VS Code (κόκκινη γραμμή) ή με το <code>npx tsc --noEmit</code>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Βασικοί τύποι</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span> = <span class="hljs-string">&quot;Rocky&quot;</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span> = <span class="hljs-number">1976</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-attr">isClassic</span>: <span class="hljs-built_in">boolean</span> = <span class="hljs-literal">true</span>;
+
+<span class="hljs-keyword">let</span> <span class="hljs-attr">rating</span>: <span class="hljs-built_in">number</span> = <span class="hljs-number">8</span>;
+rating = <span class="hljs-string">&quot;πολύ καλό&quot;</span>; <span class="hljs-comment">// ❌ Type &#x27;string&#x27; is not assignable to type &#x27;number&#x27;</span>
+</code></pre><h3>2. Type inference: η TS μαντεύει μόνη της</h3>
+<p>Τις περισσότερες φορές <strong>δεν</strong> χρειάζεται να γράψεις τύπο:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> title = <span class="hljs-string">&quot;Rocky&quot;</span>; <span class="hljs-comment">// η TS ξέρει ότι είναι string</span>
+<span class="hljs-keyword">let</span> views = <span class="hljs-number">0</span>;         <span class="hljs-comment">// number</span>
+views = <span class="hljs-string">&quot;πολλά&quot;</span>;       <span class="hljs-comment">// ❌ σφάλμα, χωρίς να γράψεις τίποτα</span>
+</code></pre><p>Κανόνας: αφήνεις την TS να μαντεύει στις μεταβλητές και γράφεις τύπους <strong>στα ορίσματα των functions</strong>.</p>
+<h3>3. Πίνακες</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">titles</span>: <span class="hljs-built_in">string</span>[] = [<span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-string">&quot;Rambo&quot;</span>];
+<span class="hljs-keyword">const</span> years = [<span class="hljs-number">1976</span>, <span class="hljs-number">1982</span>]; <span class="hljs-comment">// number[] αυτόματα</span>
+titles.<span class="hljs-title function_">push</span>(<span class="hljs-number">42</span>); <span class="hljs-comment">// ❌</span>
+</code></pre><h3>4. Functions</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> movieAge = (<span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span>): <span class="hljs-function"><span class="hljs-params">number</span> =&gt;</span> {
+  <span class="hljs-keyword">return</span> <span class="hljs-number">2026</span> - year;
+};
+
+<span class="hljs-title function_">movieAge</span>(<span class="hljs-number">1976</span>);    <span class="hljs-comment">// ✅</span>
+<span class="hljs-title function_">movieAge</span>(<span class="hljs-string">&quot;1976&quot;</span>);  <span class="hljs-comment">// ❌ Argument of type &#x27;string&#x27; is not assignable…</span>
+</code></pre><p>Το <code>: number</code> μετά τις παρενθέσεις είναι ο τύπος που <strong>επιστρέφει</strong>. Συνήθως το μαντεύει κι αυτό.</p>
+<h3>5. Objects</h3>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">movie</span>: { <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span> } = {
+  <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span>,
+  <span class="hljs-attr">year</span>: <span class="hljs-number">1976</span>,
+};
+movie.<span class="hljs-property">titel</span>; <span class="hljs-comment">// ❌ Property &#x27;titel&#x27; does not exist… Did you mean &#x27;title&#x27;?</span>
+</code></pre><p>Αύριο θα δούμε πώς δίνουμε όνομα σε τέτοιους τύπους.</p>
+<h3>6. <code>any</code> και <code>unknown</code></h3>
+<ul>
+<li><code>any</code>: «κλείσε τα μάτια», η TS δεν ελέγχει τίποτα. <strong>Απόφυγέ το.</strong></li>
+<li><code>unknown</code>: «δεν ξέρω τι είναι», η TS σε αναγκάζει να ελέγξεις πριν το χρησιμοποιήσεις.</li>
+</ul>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>week02/day01/index.ts</code>:</p>
+<ol>
+<li>Ξαναγράψε σε TS την άσκηση της Μέρας 1 (<code>movieAge</code>, <code>describe</code>, <code>addView</code>, <code>rating</code>), με τύπους στα ορίσματα.</li>
+<li>Κάλεσε επίτηδες τη <code>movieAge(&quot;1976&quot;)</code> με string. Δες το κόκκινο στο VS Code και τρέξε <code>npx tsc --noEmit</code> για να δεις το σφάλμα. Μετά διόρθωσέ το.</li>
+<li>Φτιάξε έναν πίνακα <code>string[]</code> με 3 ταινίες και δοκίμασε να κάνεις <code>push</code> έναν αριθμό. Τι λέει η TS;</li>
+<li>Πέρνα το ποντίκι πάνω από μεταβλητές που <strong>δεν</strong> έχουν τύπο: το VS Code σού δείχνει τι μάντεψε η TS.</li>
+<li><strong>Bonus:</strong> γράψε <code>const formatPrice = (price: number, currency: string): string =&gt; ...</code> που επιστρέφει <code>&quot;12.50 €&quot;</code>.</li>
+</ol>
+<pre><code class="hljs">node week02/day01/index.ts
+</code></pre><pre><code class="hljs">npx tsc --noEmit
+</code></pre><h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 2 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week01/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week02/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 4 – Μέρα 1: State σε objects και arrays</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week03/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 4 – Μέρα 1: State σε objects και arrays</h1>
+<p>Ο πιο σημαντικός κανόνας του React: <strong>ποτέ δεν αλλάζεις το state απευθείας</strong>. Φτιάχνεις <strong>νέο</strong> object ή πίνακα με τις αλλαγές. Εδώ χρησιμοποιείς το spread της εβδομάδας 1 και τα <code>map</code>/<code>filter</code>.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Γιατί;</h3>
+<p>Το React καταλαβαίνει ότι άλλαξε το state συγκρίνοντας <strong>αν είναι το ίδιο object</strong>. Αν το πειράξεις από μέσα, είναι ακόμα το ίδιο object, οπότε το React δεν ξαναζωγραφίζει.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [movies, setMovies] = useState&lt;<span class="hljs-title class_">Movie</span>[]&gt;([]);
+
+movies.<span class="hljs-title function_">push</span>(newMovie);  <span class="hljs-comment">// ❌ αλλάζει τον ίδιο πίνακα, η οθόνη δεν ενημερώνεται</span>
+<span class="hljs-title function_">setMovies</span>(movies);      <span class="hljs-comment">// ❌ ίδιος πίνακας, το React λέει «δεν άλλαξε τίποτα»</span>
+</code></pre><h3>2. Objects: spread + αλλαγή</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [movie, setMovie] = <span class="hljs-title function_">useState</span>({ <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">1976</span>, <span class="hljs-attr">rating</span>: <span class="hljs-number">0</span> });
+
+<span class="hljs-comment">// ❌ movie.rating = 5;</span>
+<span class="hljs-title function_">setMovie</span>({ ...movie, <span class="hljs-attr">rating</span>: <span class="hljs-number">5</span> }); <span class="hljs-comment">// ✅ νέο object, όλα ίδια εκτός από το rating</span>
+</code></pre><h3>3. Arrays: οι 4 βασικές κινήσεις</h3>
+<table>
+<thead>
+<tr>
+<th>Θέλω να…</th>
+<th>Γράφω</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>προσθέσω</strong></td>
+<td><code>setMovies([...movies, newMovie])</code></td>
+</tr>
+<tr>
+<td><strong>αφαιρέσω</strong></td>
+<td><code>setMovies(movies.filter((m) =&gt; m.id !== id))</code></td>
+</tr>
+<tr>
+<td><strong>αλλάξω ένα</strong></td>
+<td><code>setMovies(movies.map((m) =&gt; m.id === id ? { ...m, rating: 5 } : m))</code></td>
+</tr>
+<tr>
+<td><strong>ταξινομήσω</strong></td>
+<td><code>setMovies([...movies].sort((a, b) =&gt; a.year - b.year))</code></td>
+</tr>
+</tbody></table>
+<p>Θυμάσαι το <code>map</code> με ternary: «αν είναι αυτό που ψάχνω, φτιάξε αντίγραφο με την αλλαγή, αλλιώς άφησέ το όπως είναι».</p>
+<h3>4. Με <code>prev</code> (ο ασφαλής τρόπος)</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">setMovies</span>(<span class="hljs-function">(<span class="hljs-params">prev</span>) =&gt;</span> [...prev, newMovie]);
+<span class="hljs-title function_">setMovies</span>(<span class="hljs-function">(<span class="hljs-params">prev</span>) =&gt;</span> prev.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> m.<span class="hljs-property">id</span> !== id));
+</code></pre><h3>5. Τύπος στο <code>useState</code></h3>
+<p>Όταν η αρχική τιμή είναι άδειος πίνακας ή <code>null</code>, η TS δεν μπορεί να μαντέψει. Της το λες:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [movies, setMovies] = useState&lt;<span class="hljs-title class_">Movie</span>[]&gt;([]);
+<span class="hljs-keyword">const</span> [selected, setSelected] = useState&lt;<span class="hljs-title class_">Movie</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+</code></pre><h3>6. Μοναδικά id</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> newMovie = { <span class="hljs-attr">id</span>: crypto.<span class="hljs-title function_">randomUUID</span>(), <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Alien&quot;</span> };
+<span class="hljs-comment">// ή, για απλότητα:</span>
+<span class="hljs-keyword">const</span> newMovie = { <span class="hljs-attr">id</span>: <span class="hljs-title class_">Date</span>.<span class="hljs-title function_">now</span>(), <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Alien&quot;</span> };
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>src/lessons/w04d01/WatchList.tsx</code> φτιάξε μια λίστα ταινιών για να δεις, με state <code>useState&lt;Movie[]&gt;(...)</code> και 3 αρχικές ταινίες (<code>id</code>, <code>title</code>, <code>watched: boolean</code>):</p>
+<ol>
+<li>Δείξε τη λίστα. Όσες έχουν <code>watched: true</code> να είναι <del>διαγραμμένες</del> (<code>textDecoration: &quot;line-through&quot;</code>).</li>
+<li>Κουμπί «✓» σε κάθε ταινία που εναλλάσσει το <code>watched</code> (με <code>map</code>).</li>
+<li>Κουμπί «🗑» σε κάθε ταινία που τη διαγράφει (με <code>filter</code>).</li>
+<li>Κουμπί «+ Τυχαία ταινία» που προσθέτει μια ταινία από έναν έτοιμο πίνακα προτάσεων (με spread).</li>
+<li>Κουμπί «Ταξινόμηση Α–Ω» (θυμήσου το <code>localeCompare</code>).</li>
+<li>Από πάνω: «Είδες 2 από 5».</li>
+<li><strong>Bonus:</strong> κουμπί «Καθάρισε όσες είδα» που σβήνει όλες τις <code>watched</code> με μία κίνηση.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 4 – Μέρα 1&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week03/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week04/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>

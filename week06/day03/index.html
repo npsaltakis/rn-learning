@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 6 – Μέρα 3: Pressable, TextInput</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week06/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/day04/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 6 – Μέρα 3: <code>Pressable</code>, <code>TextInput</code></h1>
+<p>Πώς ο χρήστης <strong>αλληλεπιδρά</strong>: πατάει και γράφει.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. <code>Pressable</code>: οτιδήποτε πατιέται</h3>
+<p>Το <code>&lt;Button&gt;</code> του React Native δεν παίρνει στυλ. Στην πράξη φτιάχνεις κουμπιά με <code>Pressable</code>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Pressable</span>, <span class="hljs-title class_">Text</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span>
+  <span class="hljs-attr">onPress</span>=<span class="hljs-string">{()</span> =&gt;</span> setCount(count + 1)}
+  style={{ backgroundColor: &quot;#e50914&quot;, padding: 14, borderRadius: 10 }}
+&gt;
+  <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">color:</span> &quot;<span class="hljs-attr">white</span>&quot;, <span class="hljs-attr">fontWeight:</span> &quot;<span class="hljs-attr">bold</span>&quot;, <span class="hljs-attr">textAlign:</span> &quot;<span class="hljs-attr">center</span>&quot; }}&gt;</span>+1<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>
+</code></pre><h3>2. Αλλαγή εμφάνισης όταν είναι πατημένο</h3>
+<p>Το <code>style</code> μπορεί να είναι function που παίρνει <code>{ pressed }</code>:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Pressable</span>
+  onPress={handlePress}
+  style={<span class="hljs-function">(<span class="hljs-params">{ pressed }</span>) =&gt;</span> ({
+    <span class="hljs-attr">backgroundColor</span>: <span class="hljs-string">&quot;#e50914&quot;</span>,
+    <span class="hljs-attr">padding</span>: <span class="hljs-number">14</span>,
+    <span class="hljs-attr">borderRadius</span>: <span class="hljs-number">10</span>,
+    <span class="hljs-attr">opacity</span>: pressed ? <span class="hljs-number">0.6</span> : <span class="hljs-number">1</span>,
+  })}
+&gt;
+</code></pre><h3>3. Άλλα events</h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Pressable</span> onPress={...} onLongPress={<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">alert</span>(<span class="hljs-string">&quot;Παρατεταμένο πάτημα!&quot;</span>)}&gt;
+</code></pre><p>Ολόκληρη κάρτα μπορεί να είναι <code>Pressable</code>, π.χ. πατάς την ταινία και ανοίγει η λεπτομέρεια.</p>
+<h3>4. Δικό σου κουμπί</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// components/AppButton.tsx</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Props</span> = { <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">onPress</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span>; <span class="hljs-attr">disabled</span>?: <span class="hljs-built_in">boolean</span> };
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">AppButton</span>(<span class="hljs-params">{ title, onPress, disabled = <span class="hljs-literal">false</span> }: <span class="hljs-title class_">Props</span></span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Pressable</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{onPress}</span> <span class="hljs-attr">disabled</span>=<span class="hljs-string">{disabled}</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{({</span> <span class="hljs-attr">pressed</span> }) =&gt;</span> ({ ... })}&gt;
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>
+  );
+}
+</code></pre><h3>5. <code>TextInput</code></h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">TextInput</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-keyword">const</span> [query, setQuery] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;&quot;</span>);
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">TextInput</span>
+  <span class="hljs-attr">value</span>=<span class="hljs-string">{query}</span>
+  <span class="hljs-attr">onChangeText</span>=<span class="hljs-string">{setQuery}</span>
+  <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;Αναζήτηση ταινίας…&quot;</span>
+  <span class="hljs-attr">placeholderTextColor</span>=<span class="hljs-string">&quot;#888&quot;</span>
+  <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">borderWidth:</span> <span class="hljs-attr">1</span>, <span class="hljs-attr">borderColor:</span> &quot;#<span class="hljs-attr">444</span>&quot;, <span class="hljs-attr">borderRadius:</span> <span class="hljs-attr">8</span>, <span class="hljs-attr">padding:</span> <span class="hljs-attr">12</span>, <span class="hljs-attr">color:</span> &quot;<span class="hljs-attr">white</span>&quot; }}
+/&gt;</span></span>
+</code></pre><ul>
+<li><code>onChangeText</code> σου δίνει <strong>κατευθείαν το κείμενο</strong> (όχι event όπως στο web).</li>
+<li>Χωρίς <code>style</code> είναι αόρατο! Βάλε πάντα border ή φόντο.</li>
+</ul>
+<h3>6. Χρήσιμα props του <code>TextInput</code></h3>
+<table>
+<thead>
+<tr>
+<th>Prop</th>
+<th>Τι κάνει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>keyboardType=&quot;numeric&quot;</code></td>
+<td>αριθμητικό πληκτρολόγιο</td>
+</tr>
+<tr>
+<td><code>keyboardType=&quot;email-address&quot;</code></td>
+<td>πληκτρολόγιο με @</td>
+</tr>
+<tr>
+<td><code>secureTextEntry</code></td>
+<td>κωδικός (τελείες)</td>
+</tr>
+<tr>
+<td><code>autoCapitalize=&quot;none&quot;</code></td>
+<td>χωρίς κεφαλαίο στην αρχή (για email)</td>
+</tr>
+<tr>
+<td><code>onSubmitEditing={fn}</code></td>
+<td>όταν πατηθεί το «Enter» του πληκτρολογίου</td>
+</tr>
+<tr>
+<td><code>returnKeyType=&quot;search&quot;</code></td>
+<td>αλλάζει το κουμπί Enter σε «Αναζήτηση»</td>
+</tr>
+<tr>
+<td><code>multiline</code></td>
+<td>πολλές γραμμές</td>
+</tr>
+</tbody></table>
+<h3>7. Το πληκτρολόγιο κρύβει τα πεδία;</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">KeyboardAvoidingView</span>, <span class="hljs-title class_">Platform</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">KeyboardAvoidingView</span> <span class="hljs-attr">behavior</span>=<span class="hljs-string">{Platform.OS</span> === <span class="hljs-string">&quot;ios&quot;</span> ? &quot;<span class="hljs-attr">padding</span>&quot; <span class="hljs-attr">:</span> &quot;<span class="hljs-attr">height</span>&quot;} <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span> }}&gt;</span>
+  ...
+<span class="hljs-tag">&lt;/<span class="hljs-name">KeyboardAvoidingView</span>&gt;</span></span>
+</code></pre><h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Φτιάξε το <code>components/AppButton.tsx</code> με αλλαγή opacity όταν πατιέται και γκρι εμφάνιση όταν είναι <code>disabled</code>.</li>
+<li>Ξαναφτιάξε τον μετρητή με το <code>AppButton</code> (−1, +1, Μηδενισμός).</li>
+<li>Φτιάξε οθόνη «Νέα ταινία»: <code>TextInput</code> για τίτλο, <code>TextInput</code> με <code>keyboardType=&quot;numeric&quot;</code> για χρονιά, και <code>AppButton</code> «Προσθήκη» που είναι <code>disabled</code> όσο ο τίτλος είναι κενός.</li>
+<li>Με την προσθήκη, η ταινία μπαίνει σε λίστα από κάτω (state, spread) και τα πεδία καθαρίζουν.</li>
+<li>Το Enter του πληκτρολογίου στο πεδίο του τίτλου να κάνει κι αυτό προσθήκη (<code>onSubmitEditing</code>).</li>
+<li><strong>Bonus:</strong> με <code>onLongPress</code> σε μια ταινία της λίστας, να διαγράφεται.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 6 – Μέρα 3&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week06/day02/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/day04/index.html">Επόμενη →</a></footer>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 19 – Μέρα 5: Performance: FlashList, εικόνες, profiling ⚡</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week19/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week19/weekend/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 19 – Μέρα 5: Performance: FlashList, εικόνες, profiling ⚡</h1>
+<p>Η app σου τρέχει καλά στο δικό σου κινητό. Στο φθηνό κινητό ενός χρήστη, με 500 ταινίες και αργό δίκτυο, ίσως όχι. Σήμερα μετράς και βελτιώνεις.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Πρώτα μετράς, μετά αλλάζεις</h3>
+<ul>
+<li><strong>Performance Monitor</strong> (<code>m</code> στο terminal): <strong>JS</strong> fps και <strong>UI</strong> fps.<ul>
+<li>JS fps πέφτει: η JavaScript είναι απασχολημένη (πολλά renders, βαρύς υπολογισμός).</li>
+<li>UI fps πέφτει: πολλά/βαριά στοιχεία στην οθόνη, βαριές εικόνες, animations σε <code>width</code>/<code>height</code>.</li>
+</ul>
+</li>
+<li><strong>React DevTools → Profiler</strong>: ποια components ξανατρέχουν και πόσο αργούν.</li>
+<li>⚠️ Μέτρα σε <strong>release/preview build</strong>, όχι σε development: το development mode είναι πολύ πιο αργό.</li>
+</ul>
+<h3>2. FlashList: λίστες χωρίς κόλλημα</h3>
+<p>Η <strong>FlashList</strong> της Shopify «ανακυκλώνει» τα components των γραμμών που φεύγουν από την οθόνη, αντί να τα πετάει και να φτιάχνει νέα.</p>
+<pre><code class="hljs">npx expo install @shopify/flash-list
+</code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">FlashList</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@shopify/flash-list&quot;</span>;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">FlashList</span>
+  <span class="hljs-attr">data</span>=<span class="hljs-string">{movies}</span>
+  <span class="hljs-attr">renderItem</span>=<span class="hljs-string">{({</span> <span class="hljs-attr">item</span> }) =&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">MovieRow</span> <span class="hljs-attr">movie</span>=<span class="hljs-string">{item}</span> /&gt;</span>}
+  keyExtractor={(m) =&gt; String(m.id)}
+/&gt;</span>
+</code></pre><p>Σχεδόν ίδια props με το <code>FlatList</code>. Κανόνες για να αποδώσει:</p>
+<ul>
+<li>Οι γραμμές <strong>δεν</strong> πρέπει να κρατάνε τοπικό state που ανήκει σε συγκεκριμένο στοιχείο (λόγω ανακύκλωσης, θα «περάσει» σε άλλη γραμμή). Αν χρειάζεται, κλειδί από το id.</li>
+<li>Διαφορετικά είδη γραμμών; Δήλωσέ τα με <code>getItemType</code>.</li>
+<li>Χωρίς βαριά λογική μέσα στο <code>renderItem</code>.</li>
+</ul>
+<h3>3. Αν μείνεις στο <code>FlatList</code></h3>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">FlatList</span>
+  data={movies}
+  renderItem={renderItem}                 <span class="hljs-comment">// useCallback</span>
+  keyExtractor={keyExtractor}
+  initialNumToRender={<span class="hljs-number">8</span>}
+  maxToRenderPerBatch={<span class="hljs-number">8</span>}
+  windowSize={<span class="hljs-number">7</span>}                          <span class="hljs-comment">// πόσες «οθόνες» κρατάει στη μνήμη</span>
+  removeClippedSubviews                   <span class="hljs-comment">// Android: αφαιρεί όσα δεν φαίνονται</span>
+  getItemLayout={<span class="hljs-function">(<span class="hljs-params">_, index</span>) =&gt;</span> ({ <span class="hljs-attr">length</span>: <span class="hljs-variable constant_">ROW_HEIGHT</span>, <span class="hljs-attr">offset</span>: <span class="hljs-variable constant_">ROW_HEIGHT</span> * index, index })} <span class="hljs-comment">// αν όλες οι γραμμές έχουν ίδιο ύψος</span>
+/&gt;
+</code></pre><p>Με <code>MovieRow</code> σε <code>memo</code> (εβδ. 13).</p>
+<h3>4. Εικόνες: ο συνηθισμένος ένοχος</h3>
+<ul>
+<li>Ζήτα το <strong>μέγεθος</strong> που χρειάζεσαι (<code>w185</code> για μικρή κάρτα, όχι <code>original</code>).</li>
+<li><code>expo-image</code> με <code>cachePolicy=&quot;memory-disk&quot;</code> και <code>recyclingKey</code> σε λίστες.</li>
+<li>Προφόρτωση εικόνων που θα χρειαστούν σύντομα: <code>Image.prefetch(urls)</code>.</li>
+</ul>
+<h3>5. Γρηγορότερο άνοιγμα της app</h3>
+<ul>
+<li>Μην φορτώνεις στην αρχή ό,τι δεν χρειάζεται η πρώτη οθόνη.</li>
+<li>Κράτα το splash μόνο για τα απαραίτητα (session, γραμματοσειρές).</li>
+<li>Το persist του TanStack Query (εβδ. 16) δείχνει δεδομένα <strong>αμέσως</strong>, πριν απαντήσει το δίκτυο.</li>
+</ul>
+<h3>6. Μέγεθος της app</h3>
+<p>Λιγότερα και μικρότερα assets, όχι βιβλιοθήκες «για μία function». Έλεγχος του JS bundle: <code>npx expo export</code> και κοίτα τα μεγέθη, ή το εργαλείο <strong>Expo Atlas</strong>. Στο PowerShell: <code>$env:EXPO_ATLAS=&quot;true&quot;; npx expo start</code>, και στο terminal του Expo πάτα <code>Shift+M</code> για να το ανοίξεις.</p>
+<h3>7. Δίκτυο</h3>
+<ul>
+<li>Μην κάνεις 20 κλήσεις όταν φτάνει μία (<code>Promise.all</code>, ή ένα endpoint που τα φέρνει μαζί, π.χ. το <code>append_to_response</code> του TMDB: <code>/movie/1366?append_to_response=credits,videos,similar</code>).</li>
+<li><code>staleTime</code> εκεί που τα δεδομένα αλλάζουν σπάνια.</li>
+</ul>
+<h2>Άσκηση (40&#39;)</h2>
+<p>Στο <code>movies-app</code>:</p>
+<ol>
+<li>Φτιάξε ένα <strong>preview build</strong> και μέτρα με το Performance Monitor κάνοντας γρήγορο scroll στη λίστα δημοφιλών (με το infinite scroll να φορτώνει 10+ σελίδες). Σημείωσε JS/UI fps.</li>
+<li>Αντικατέστησε το <code>FlatList</code> της λίστας με <code>FlashList</code>. Ξαναμέτρα.</li>
+<li>Έλεγξε ότι όλες οι εικόνες ζητάνε σωστό μέγεθος TMDB για το σημείο τους.</li>
+<li>Στις λεπτομέρειες ταινίας: ένωσε τις κλήσεις (λεπτομέρειες, ηθοποιοί, videos, παρόμοιες) σε <strong>μία</strong> με <code>append_to_response</code>.</li>
+<li>Με τον Profiler, βρες το component που ξανατρέχει πιο συχνά χωρίς λόγο και διόρθωσέ το.</li>
+<li><strong>Bonus:</strong> δοκίμασε το Expo Atlas και βρες τη μεγαλύτερη βιβλιοθήκη στο bundle σου.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 19 – Μέρα 5&quot;</code>, <code>git push</code>.</p>
+</main>
+<footer class="bottom"><a href="../../week19/day04/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week19/weekend/index.html">Επόμενη →</a></footer>
+</body>
+</html>

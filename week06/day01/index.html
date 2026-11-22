@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Εβδ. 6 – Μέρα 1: Expo: η πρώτη σου app στο κινητό 📱</title>
+<link rel="stylesheet" href="../../tools/site.css">
+</head>
+<body>
+<header class="top"><a href="../../week05/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/day02/index.html">Επόμενη →</a></header>
+<main><h1>Εβδ. 6 – Μέρα 1: Expo: η πρώτη σου app στο κινητό 📱</h1>
+<p>Σήμερα τρέχεις την πρώτη σου εφαρμογή <strong>στο κινητό σου</strong>.</p>
+<h2>Τι είναι το Expo</h2>
+<p>Ένα σύνολο εργαλείων πάνω από το React Native που σου γλιτώνει τα δύσκολα (Android Studio, Xcode, ρυθμίσεις). Είναι ο τρόπος που προτείνει και η ίδια η ομάδα του React Native για νέα projects.</p>
+<ul>
+<li><strong>Expo Go</strong>: η εφαρμογή στο κινητό που τρέχει τον κώδικά σου ζωντανά.</li>
+<li><strong>Expo Router</strong>: πλοήγηση ανάμεσα σε οθόνες με βάση τα αρχεία (εβδ. 7).</li>
+<li><strong>EAS</strong>: builds στο cloud για Play Store / App Store (εβδ. 10).</li>
+</ul>
+<h2>Στήσιμο του <code>rn-lab</code> (μία φορά)</h2>
+<p>Από τον φάκελο του repo:</p>
+<pre><code class="hljs">npx create-expo-app@latest projects/rn-lab
+</code></pre><pre><code class="hljs">cd projects/rn-lab
+</code></pre><p>Το πρότυπο έρχεται με παραδείγματα. Τα μεταφέρουμε σε άλλον φάκελο για να ξεκινήσουμε καθαρά:</p>
+<pre><code class="hljs">npm run reset-project
+</code></pre><p>(Αν ρωτήσει αν θες να κρατήσεις τα παραδείγματα, απάντησε <code>y</code>. Πάνε στο <code>app-example/</code> για να τα κοιτάς.)</p>
+<p>Ξεκίνα τον server:</p>
+<pre><code class="hljs">npx expo start
+</code></pre><p><strong>Στο κινητό</strong> (στο ίδιο Wi-Fi με το PC):</p>
+<ul>
+<li><strong>Android:</strong> άνοιξε το Expo Go και σκάναρε το QR από το terminal.</li>
+<li><strong>iPhone:</strong> σκάναρε το QR με την κάμερα και πάτα την ειδοποίηση.</li>
+</ul>
+<p>Αν δεν συνδέεται (εταιρικό Wi-Fi, firewall):</p>
+<pre><code class="hljs">npx expo start --tunnel
+</code></pre><p><strong>Χρήσιμα πλήκτρα στο terminal του Expo:</strong> <code>r</code> ξαναφορτώνει την app, <code>j</code> ανοίγει τα DevTools, <code>Ctrl+C</code> σταματάει.</p>
+<h2>Θεωρία (20&#39;)</h2>
+<h3>1. Τι δημιουργήθηκε</h3>
+<pre><code class="hljs">rn-lab/
+├── app/
+│   ├── _layout.tsx   ← «σκελετός» για όλες τις οθόνες
+│   └── index.tsx     ← η πρώτη οθόνη  ← εδώ δουλεύεις
+├── assets/           ← εικόνες, γραμματοσειρές
+├── app.json          ← ρυθμίσεις της app (όνομα, εικονίδιο)
+└── package.json
+</code></pre><h3>2. Η πρώτη οθόνη</h3>
+<p>Άνοιξε το <code>app/index.tsx</code>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Text</span>, <span class="hljs-title class_">View</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">Index</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span>, <span class="hljs-attr">justifyContent:</span> &quot;<span class="hljs-attr">center</span>&quot;, <span class="hljs-attr">alignItems:</span> &quot;<span class="hljs-attr">center</span>&quot; }}&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Edit app/index.tsx to edit this screen.<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  );
+}
+</code></pre><p>Το αναγνωρίζεις; <strong>Είναι React.</strong> Component, JSX, <code>export default</code>, <code>style={{ }}</code>. Οι μόνες διαφορές:</p>
+<table>
+<thead>
+<tr>
+<th>Web</th>
+<th>React Native</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;div&gt;</code></td>
+<td><code>&lt;View&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;p&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;h1&gt;</code></td>
+<td><code>&lt;Text&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;img&gt;</code></td>
+<td><code>&lt;Image&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;button&gt;</code></td>
+<td><code>&lt;Pressable&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;input&gt;</code></td>
+<td><code>&lt;TextInput&gt;</code></td>
+</tr>
+<tr>
+<td><code>onClick</code></td>
+<td><code>onPress</code></td>
+</tr>
+<tr>
+<td>CSS αρχεία</td>
+<td><code>StyleSheet</code> / <code>style={{ }}</code></td>
+</tr>
+</tbody></table>
+<h3>3. Ο σημαντικότερος κανόνας</h3>
+<p><strong>Κάθε κείμενο πρέπει να είναι μέσα σε <code>&lt;Text&gt;</code>.</strong></p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">View</span>&gt;Γεια&lt;<span class="hljs-regexp">/View&gt;              /</span>/ ❌ κρασάρει
+&lt;<span class="hljs-title class_">View</span>&gt;<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Γεια<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>&lt;<span class="hljs-regexp">/View&gt; /</span>/ ✅
+</code></pre><h3>4. Fast Refresh</h3>
+<p>Σώζεις το αρχείο και η app στο κινητό αλλάζει σε 1 δευτερόλεπτο, χωρίς να χάνεται το state.</p>
+<h3>5. Όλα όσα ξέρεις ισχύουν</h3>
+<p><code>useState</code>, <code>useEffect</code>, props, <code>map</code>, custom hooks, context, TypeScript. Όλα ίδια.</p>
+<h2>Άσκηση (40&#39;)</h2>
+<ol>
+<li>Στήσε το project και δες την app στο κινητό σου. 🎉</li>
+<li>Άλλαξε το κείμενο σε «Γεια σου από το React Native!» και δες το να αλλάζει αμέσως.</li>
+<li>Πρόσθεσε έναν μετρητή με <code>useState</code> και ένα κουμπί. Προς το παρόν χρησιμοποίησε <code>&lt;Button title=&quot;+1&quot; onPress={...} /&gt;</code> από το <code>react-native</code> (αύριο θα δούμε το <code>Pressable</code>).</li>
+<li>Γράψε επίτηδες κείμενο έξω από <code>&lt;Text&gt;</code> και δες το κόκκινο σφάλμα στο κινητό. Διάβασέ το και διόρθωσέ το.</li>
+<li>Πάτα <code>r</code> στο terminal: ο μετρητής μηδενίζει. Τώρα άλλαξε κάτι στον κώδικα και σώσε: ο μετρητής <strong>κρατάει</strong> την τιμή του (Fast Refresh).</li>
+<li><strong>Bonus:</strong> άνοιξε το <code>app.json</code> και άλλαξε το <code>&quot;name&quot;</code> σε κάτι δικό σου.</li>
+</ol>
+<h2>Κλείσιμο της μέρας</h2>
+<p>Τσέκαρε τη μέρα στο <code>PROGRAM.md</code> και κάνε <code>git add .</code>, <code>git commit -m &quot;Εβδ. 6 – Μέρα 1: πρώτη app!&quot;</code>, <code>git push</code>.
+Στη δουλειά, μετά το <code>git pull</code>: <code>cd projects/rn-lab</code> και <code>npm install</code> μία φορά.</p>
+</main>
+<footer class="bottom"><a href="../../week05/weekend/index.html">← Προηγούμενη</a><a href="../../index.html">📋 Πρόγραμμα</a><a href="../../week06/day02/index.html">Επόμενη →</a></footer>
+</body>
+</html>
