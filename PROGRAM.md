@@ -23,9 +23,9 @@
 - [x] [Μ2: Destructuring, spread/rest, `?.`, `??`](week01/day02/README.md)
 - [x] [Μ3: `map`, `filter`, `find`](week01/day03/README.md)
 - [x] [Μ4: `reduce`, εξάσκηση με arrays](week01/day04/README.md)
-- [ ] [Μ5: Promises, `async/await`, `fetch`](week01/day05/README.md)
-- [ ] [Σ/Κ: Show Finder (script με API)](week01/weekend/README.md)
-- [ ] [📝 Κουίζ εβδομάδας](week01/QUIZ.md)
+- [x] [Μ5: Promises, `async/await`, `fetch`](week01/day05/README.md)
+- [x] [Σ/Κ: Show Finder (script με API)](week01/weekend/README.md)
+- [x] [📝 Κουίζ εβδομάδας](week01/QUIZ.md)
 ## Εβδ. 2: TypeScript τα βασικά
 - [ ] [Μ1: Types, type inference](week02/day01/README.md)
 - [ ] [Μ2: Interfaces / type aliases](week02/day02/README.md)
