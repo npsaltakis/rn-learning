@@ -21,6 +21,21 @@
     const quiz = document.querySelector(".quiz");
     if (!quiz) return;
     const id = quiz.dataset.quiz;
+
+    // Ανακάτεμα (Fisher–Yates): νέα σειρά σε κάθε φόρτωμα / «Ξανά από την αρχή»
+    const shuffle = (arr) => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
+    shuffle([...quiz.querySelectorAll(":scope > .q")]).forEach((q) => quiz.appendChild(q));
+    // Οι απαντήσεις ανακατεύονται, εκτός από τα Σωστό/Λάθος που μένουν με τη σειρά τους
+    quiz.querySelectorAll(".opts:not(.tf)").forEach((box) => {
+      shuffle([...box.querySelectorAll(":scope > .opt")]).forEach((o) => box.appendChild(o));
+    });
+
     const qs = [...quiz.querySelectorAll(".q")];
     const result = document.querySelector(".quiz-result");
     let answered = 0;
