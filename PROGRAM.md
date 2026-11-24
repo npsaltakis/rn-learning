@@ -30,7 +30,7 @@
 - [x] [Μ1: Types, type inference](week02/day01/README.md)
 - [x] [Μ2: Interfaces / type aliases](week02/day02/README.md)
 - [x] [Μ3: Union types, optional πεδία](week02/day03/README.md)
-- [ ] [Μ4: Generics (τα βασικά)](week02/day04/README.md)
+- [x] [Μ4: Generics (τα βασικά)](week02/day04/README.md)
 - [ ] [Μ5: Modules import/export](week02/day05/README.md)
 - [ ] [Σ/Κ: Show Finder σε TypeScript](week02/weekend/README.md)
 - [ ] [📝 Κουίζ εβδομάδας](week02/QUIZ.md)
