@@ -33,8 +33,7 @@
 - [x] [Μ4: Generics (τα βασικά)](week02/day04/README.md)
 - [x] [Μ5: Modules import/export](week02/day05/README.md)
 - [ ] [Σ/Κ: Show Finder σε TypeScript](week02/weekend/README.md)
-- [ ] [📝 Κουίζ εβδομάδας](week02/QUIZ.md)
-
+- [x] [📝 Κουίζ εβδομάδας](week02/QUIZ.md)
 ## Εβδ. 3: React (1)
 - [ ] [Μ1: Setup με Vite, components, JSX](week03/day01/README.md)
 - [ ] [Μ2: Props](week03/day02/README.md)
