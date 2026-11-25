@@ -32,7 +32,7 @@
 - [x] [Μ3: Union types, optional πεδία](week02/day03/README.md)
 - [x] [Μ4: Generics (τα βασικά)](week02/day04/README.md)
 - [x] [Μ5: Modules import/export](week02/day05/README.md)
-- [ ] [Σ/Κ: Show Finder σε TypeScript](week02/weekend/README.md)
+- [x] [Σ/Κ: Show Finder σε TypeScript](week02/weekend/README.md)
 - [x] [📝 Κουίζ εβδομάδας](week02/QUIZ.md)
 ## Εβδ. 3: React (1)
 - [ ] [Μ1: Setup με Vite, components, JSX](week03/day01/README.md)
