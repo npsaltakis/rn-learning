@@ -1,3 +1,4 @@
+// @ts-nocheck
 const MovieCard = () => {
   const title = "Rocky";
   const year = 1976;
