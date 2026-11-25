@@ -101,7 +101,9 @@ for (const week of (await readdir(root)).filter((d) => /^week\d\d$/.test(d)).sor
 //         - [ ] λάθος απάντηση
 //         - [x] σωστή απάντηση
 //         > εξήγηση
-const project = path.basename(root);
+// Σταθερό κλειδί για τα σκορ στο localStorage. ΟΧΙ το όνομα του φακέλου:
+// αλλιώς ένα clone σε φάκελο με άλλο όνομα αλλάζει τα κλειδιά και «χάνει» τα σκορ.
+const project = "rn-learning";
 const parseQuiz = (text, file) => {
   const qs = [];
   let q = null;
