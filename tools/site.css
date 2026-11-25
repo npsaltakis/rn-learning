@@ -67,6 +67,7 @@ code {
   background: var(--inline-bg);
   padding: 0.12em 0.4em;
   border-radius: 5px;
+  overflow-wrap: anywhere;
 }
 pre {
   background: var(--code-bg);
