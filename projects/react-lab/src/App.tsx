@@ -6,9 +6,9 @@ const App = () => {
   return (
     <div>
       <Header />
-      <MovieCard title="Rocky 1" director="John G. Avildsen" year={1976} badgeLabel = "drama" badgeColor="green"/>
-      <MovieCard title="Rocky 1" director="John G. Avildsen" year={1976} badgeLabel = "drama" badgeColor="blue"/>
-      <MovieCard title="Rocky 1" director="John G. Avildsen" year={1976} badgeLabel = "comedy" badgeColor="red"/>
+      <MovieCard title="Rocky 1" director="John G. Avildsen" year={1976} rating={10} badgeLabel="drama" badgeColor="green"/>
+      <MovieCard title="Rocky 1" director="John G. Avildsen" year={1976} badgeLabel="drama" badgeColor="blue"/>
+      <MovieCard title="Rocky 1" director="John G. Avildsen" year={1976} badgeLabel="comedy" badgeColor="red"/>
       <Footer />
     </div>
   );
