@@ -35,7 +35,7 @@
 - [x] [Σ/Κ: Show Finder σε TypeScript](week02/weekend/README.md)
 - [x] [📝 Κουίζ εβδομάδας](week02/QUIZ.md)
 ## Εβδ. 3: React (1)
-- [ ] [Μ1: Setup με Vite, components, JSX](week03/day01/README.md)
+- [x] [Μ1: Setup με Vite, components, JSX](week03/day01/README.md)
 - [ ] [Μ2: Props](week03/day02/README.md)
 - [ ] [Μ3: Conditional rendering](week03/day03/README.md)
 - [ ] [Μ4: Λίστες και `key`](week03/day04/README.md)
