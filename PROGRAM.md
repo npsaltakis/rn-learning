@@ -37,7 +37,7 @@
 ## Εβδ. 3: React (1)
 - [x] [Μ1: Setup με Vite, components, JSX](week03/day01/README.md)
 - [x] [Μ2: Props](week03/day02/README.md)
-- [ ] [Μ3: Conditional rendering](week03/day03/README.md)
+- [x] [Μ3: Conditional rendering](week03/day03/README.md)
 - [ ] [Μ4: Λίστες και `key`](week03/day04/README.md)
 - [ ] [Μ5: `useState`, events](week03/day05/README.md)
 - [ ] [Σ/Κ: Movie Picker](week03/weekend/README.md)
