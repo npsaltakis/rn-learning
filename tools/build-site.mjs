@@ -82,6 +82,16 @@ for (const line of program.split(/\r?\n/)) {
     weeks.at(-1).items.push({ done: it[1] !== " ", label: it[2], md: it[3], href, exists: existsSync(path.join(root, it[3])) });
   }
 }
+
+// Στο VPS η πρόοδος ζει σε αρχείο JSON έξω από τον κώδικα ({ "week03/day04/README.md": true, ... }),
+// ώστε να μη χάνεται σε κάθε release. Ό,τι γράφει εκεί υπερισχύει του PROGRAM.md.
+const progressFile = process.env.RN_PROGRESS_FILE;
+if (progressFile && existsSync(progressFile)) {
+  const saved = JSON.parse(await readFile(progressFile, "utf8"));
+  for (const i of weeks.flatMap((w) => [...w.items, ...(w.quiz ? [w.quiz] : [])])) {
+    if (typeof saved[i.md] === "boolean") i.done = saved[i.md];
+  }
+}
 const doneByMd = new Map(weeks.flatMap((w) => [...w.items, ...(w.quiz ? [w.quiz] : [])].map((i) => [i.md, i.done])));
 
 // Όλες οι μέρες με τη σειρά

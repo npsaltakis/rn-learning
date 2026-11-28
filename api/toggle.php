@@ -23,12 +23,25 @@ $file = "$root/PROGRAM.md";
 $text = file_get_contents($file);
 if ($text === false) $fail(500, 'Δεν διαβάζεται το PROGRAM.md');
 
+// Το μάθημα πρέπει να υπάρχει στο PROGRAM.md
 $re = '#^- \[[ xX]\] (\[.+\]\(' . preg_quote($path, '#') . '\))\s*$#m';
-$count = 0;
-$text = preg_replace_callback($re, fn($m) => '- [' . ($done ? 'x' : ' ') . '] ' . $m[1], $text, 1, $count);
-if ($count === 0) $fail(404, 'Το μάθημα δεν βρέθηκε στο PROGRAM.md');
+if (!preg_match($re, $text)) $fail(404, 'Το μάθημα δεν βρέθηκε στο PROGRAM.md');
 
-if (file_put_contents($file, $text) === false) $fail(500, 'Δεν γράφεται το PROGRAM.md');
+// Στο VPS η πρόοδος γράφεται σε JSON έξω από τον κώδικα (το ορίζει το nginx με fastcgi_param),
+// αλλιώς (τοπικά) τσεκάρεται απευθείας στο PROGRAM.md.
+$progressFile = $_SERVER['RN_PROGRESS_FILE'] ?? getenv('RN_PROGRESS_FILE') ?: '';
+if ($progressFile !== '') {
+    $saved = is_file($progressFile) ? json_decode((string) file_get_contents($progressFile), true) : [];
+    if (!is_array($saved)) $fail(500, 'Χαλασμένο αρχείο προόδου');
+    $saved[$path] = $done;
+    ksort($saved);
+    $json = json_encode($saved, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+    if (file_put_contents($progressFile, $json, LOCK_EX) === false) $fail(500, 'Δεν γράφεται το αρχείο προόδου');
+    putenv("RN_PROGRESS_FILE=$progressFile"); // για το build που ακολουθεί
+} else {
+    $text = preg_replace_callback($re, fn($m) => '- [' . ($done ? 'x' : ' ') . '] ' . $m[1], $text, 1);
+    if (file_put_contents($file, $text) === false) $fail(500, 'Δεν γράφεται το PROGRAM.md');
+}
 
 // Ξαναφτιάχνει dashboard + σελίδες.
 // Ο Apache του WAMP συχνά δεν έχει το node στο PATH, γι' αυτό ψάχνουμε και στις συνηθισμένες θέσεις.
