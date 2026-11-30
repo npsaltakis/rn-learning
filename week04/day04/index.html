@@ -16,13 +16,36 @@
 <p>Το <code>useEffect</code> τρέχει κώδικα <strong>μετά</strong> τη ζωγραφική της οθόνης, για πράγματα «έξω» από το React: φόρτωση δεδομένων, timers, τίτλος σελίδας, αποθήκευση.</p>
 <p>⚠️ Είναι το hook που χρησιμοποιείται <strong>λάθος</strong> πιο συχνά από κάθε άλλο. Μάθε και πότε <strong>δεν</strong> το χρειάζεσαι.</p>
 <h2>Θεωρία (20&#39;)</h2>
+<h3>0. Τι είναι «effect»;</h3>
+<p>Ένα component κανονικά κάνει <strong>ένα</strong> πράγμα: παίρνει state/props και επιστρέφει JSX. Σαν συνταγή: ίδια υλικά, ίδιο φαγητό.</p>
+<p><strong>Παρενέργεια (side effect)</strong> είναι ό,τι αγγίζει τον «έξω κόσμο», έξω από το React:</p>
+<ul>
+<li>να ζητήσεις δεδομένα από έναν server (<code>fetch</code>),</li>
+<li>να ξεκινήσεις ένα χρονόμετρο (<code>setInterval</code>),</li>
+<li>να αλλάξεις τον τίτλο της καρτέλας (<code>document.title</code>),</li>
+<li>να γράψεις στο <code>localStorage</code>,</li>
+<li>να ακούς πλήκτρα ή αλλαγή μεγέθους παραθύρου (<code>addEventListener</code>).</li>
+</ul>
+<p>Αυτά <strong>δεν</strong> τα γράφεις κατευθείαν στο σώμα του component, γιατί το σώμα ξανατρέχει σε <strong>κάθε</strong> render. Ένα <code>setInterval</code> εκεί θα ξεκινούσε καινούριο χρονόμετρο σε κάθε ζωγραφική. Τα βάζεις στο <code>useEffect</code>.</p>
 <h3>1. Η μορφή</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useEffect } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
 
 <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
   <span class="hljs-comment">// κώδικας που τρέχει μετά τη ζωγραφική</span>
 }, [<span class="hljs-comment">/* dependencies */</span>]);
-</code></pre><h3>2. Το dependency array αποφασίζει <strong>πότε</strong> τρέχει</h3>
+</code></pre><h4>Με ποια σειρά τρέχουν τα πράγματα;</h4>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">Demo</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;1. render&quot;</span>);
+
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;3. effect&quot;</span>);
+  }, []);
+
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;2. τέλος render&quot;</span>);
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Γεια<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+};
+</code></pre><p>Στο Console βλέπεις <code>1</code>, <code>2</code> και μετά <code>3</code>. Το React πρώτα ζωγραφίζει (ο χρήστης βλέπει κάτι αμέσως) και <strong>μετά</strong> τρέχει το effect.</p>
+<h3>2. Το dependency array αποφασίζει <strong>πότε</strong> τρέχει</h3>
 <table>
 <thead>
 <tr>
@@ -46,7 +69,18 @@
 <pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
   <span class="hljs-variable language_">document</span>.<span class="hljs-property">title</span> = <span class="hljs-string">`<span class="hljs-subst">${favorites.length}</span> αγαπημένα`</span>;
 }, [favorites]);
-</code></pre><h3>3. Cleanup: καθάρισμα</h3>
+</code></pre><p>Μετά από κάθε render, το React συγκρίνει τα dependencies με τα προηγούμενα. Αν <strong>κάτι</strong> άλλαξε, ξανατρέχει το effect:</p>
+<pre><code class="hljs">render 1: favorites = []      → πρώτη φορά, τρέχει   → τίτλος «0 αγαπημένα»
+render 2: favorites = []      → ίδιο, ΔΕΝ τρέχει
+render 3: favorites = [3]     → άλλαξε, τρέχει       → τίτλος «1 αγαπημένα»
+</code></pre><h4>Τι βάζω στα dependencies;</h4>
+<p><strong>Ό,τι χρησιμοποιείς μέσα στο effect και μπορεί να αλλάξει</strong>: state, props, μεταβλητές του component.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-variable language_">document</span>.<span class="hljs-property">title</span> = <span class="hljs-string">`<span class="hljs-subst">${user}</span>: <span class="hljs-subst">${count}</span> κλικ`</span>;
+}, [user, count]);   <span class="hljs-comment">// χρησιμοποιεί και τα δύο → και τα δύο εδώ</span>
+</code></pre><p>Αν ξεχάσεις κάποιο, το effect θα δουλεύει με <strong>παλιά</strong> τιμή. Το ESLint του Vite (<code>react-hooks/exhaustive-deps</code>) σου βγάζει προειδοποίηση. Άκουσέ το.</p>
+<p>Δεν χρειάζεται να βάλεις τα <code>setX</code> (δεν αλλάζουν ποτέ) ούτε πράγματα εκτός component (π.χ. σταθερές στην κορυφή του αρχείου).</p>
+<h3>3. Cleanup: καθάρισμα</h3>
 <p>Αν το effect ξεκινάει κάτι που συνεχίζει (timer, σύνδεση), επιστρέφεις μια function που το σταματάει:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
   <span class="hljs-keyword">const</span> id = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =&gt;</span> {
@@ -57,7 +91,30 @@
     <span class="hljs-built_in">clearInterval</span>(id); <span class="hljs-comment">// τρέχει όταν φύγει το component</span>
   };
 }, []);
-</code></pre><h3>4. Πότε <strong>δεν</strong> χρειάζεσαι <code>useEffect</code></h3>
+</code></pre><p>Το cleanup τρέχει σε <strong>δύο</strong> περιπτώσεις:</p>
+<ol>
+<li>Όταν το component <strong>φεύγει</strong> από την οθόνη (unmount).</li>
+<li><strong>Πριν</strong> ξανατρέξει το effect, επειδή άλλαξε κάποιο dependency. Πρώτα καθαρίζει το παλιό και μετά στήνει το καινούριο.</li>
+</ol>
+<pre><code class="hljs">εμφανίζεται   → effect (ξεκινάει timer A)
+αλλάζει dep   → cleanup (σταματάει A) → effect (ξεκινάει timer B)
+φεύγει        → cleanup (σταματάει B)
+</code></pre><p>Χωρίς cleanup, ο timer θα συνέχιζε να τρέχει <strong>για πάντα</strong>, ακόμα κι αφού κλείσει το component.</p>
+<p>Άλλο ένα κλασικό παράδειγμα: ακούω πλήκτρα.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">handleKey</span> = (<span class="hljs-params"><span class="hljs-attr">e</span>: <span class="hljs-title class_">KeyboardEvent</span></span>) =&gt; {
+    <span class="hljs-keyword">if</span> (e.<span class="hljs-property">key</span> === <span class="hljs-string">&quot;Escape&quot;</span>) <span class="hljs-title function_">setOpen</span>(<span class="hljs-literal">false</span>);
+  };
+  <span class="hljs-variable language_">window</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&quot;keydown&quot;</span>, handleKey);
+
+  <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-variable language_">window</span>.<span class="hljs-title function_">removeEventListener</span>(<span class="hljs-string">&quot;keydown&quot;</span>, handleKey); <span class="hljs-comment">// ίδια function με το add</span>
+  };
+}, []);
+</code></pre><p>Κανόνας: ό,τι <strong>ανοίγεις</strong> στο effect, το <strong>κλείνεις</strong> στο cleanup (<code>setInterval</code>/<code>clearInterval</code>, <code>addEventListener</code>/<code>removeEventListener</code>).</p>
+<h4>Γιατί <code>setSeconds((s) =&gt; s + 1)</code> και όχι <code>setSeconds(seconds + 1)</code>;</h4>
+<p>Με <code>[]</code> το effect τρέχει <strong>μία</strong> φορά, άρα «βλέπει» μόνο το <code>seconds</code> της πρώτης ζωγραφικής, δηλαδή το 0. Το <code>seconds + 1</code> θα έδινε συνέχεια 1. Με τη μορφή <code>prev</code> το React δίνει πάντα την τρέχουσα τιμή.</p>
+<h3>4. Πότε <strong>δεν</strong> χρειάζεσαι <code>useEffect</code></h3>
 <pre><code class="hljs language-tsx"><span class="hljs-comment">// ❌ state + effect για κάτι που υπολογίζεται</span>
 <span class="hljs-keyword">const</span> [results, setResults] = <span class="hljs-title function_">useState</span>([]);
 <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
@@ -69,15 +126,80 @@
 </code></pre><pre><code class="hljs language-tsx"><span class="hljs-comment">// ❌ effect για να αντιδράσεις σε κλικ</span>
 <span class="hljs-comment">// ✅ βάλε τον κώδικα κατευθείαν στο onClick</span>
 </code></pre><p>Κανόνας: <code>useEffect</code> <strong>μόνο</strong> για συγχρονισμό με κάτι εξωτερικό (δίκτυο, timer, browser API, αποθήκευση).</p>
-<h3>5. Strict Mode: γιατί τρέχει 2 φορές;</h3>
+<p>Ακόμα ένα συχνό:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// ❌ «όταν προστεθεί ταινία, καθάρισε τη φόρμα»</span>
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> { <span class="hljs-title function_">setTitle</span>(<span class="hljs-string">&quot;&quot;</span>); }, [movies]);
+
+<span class="hljs-comment">// ✅ καθάρισέ τη εκεί που προσθέτεις</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">handleSubmit</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-title function_">onAdd</span>(title);
+  <span class="hljs-title function_">setTitle</span>(<span class="hljs-string">&quot;&quot;</span>);
+};
+</code></pre><p>Ρώτα τον εαυτό σου: <strong>«Αυτό συμβαίνει επειδή εμφανίστηκε/άλλαξε κάτι στην οθόνη, ή επειδή ο χρήστης έκανε κάτι;»</strong> Αν το προκάλεσε ο χρήστης, ο κώδικας πάει στον handler (<code>onClick</code>, <code>onSubmit</code>).</p>
+<h3>5. ⚠️ Ο ατελείωτος βρόχος</h3>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [count, setCount] = <span class="hljs-title function_">useState</span>(<span class="hljs-number">0</span>);
+
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-title function_">setCount</span>(count + <span class="hljs-number">1</span>);   <span class="hljs-comment">// αλλάζει state → νέο render → effect ξανά → αλλάζει state → …</span>
+});                      <span class="hljs-comment">// χωρίς dependencies = μετά από ΚΑΘΕ render</span>
+</code></pre><p>Αν η σελίδα «κολλήσει» και ο ανεμιστήρας του laptop πάρει μπρος, ψάξε για effect που αλλάζει state χωρίς σωστά dependencies.</p>
+<h3>6. Strict Mode: γιατί τρέχει 2 φορές;</h3>
 <p>Σε development, το React τρέχει κάθε effect <strong>δύο φορές</strong> επίτηδες, για να σε βοηθήσει να βρεις effects που δεν καθαρίζουν σωστά. Είναι φυσιολογικό και δεν συμβαίνει στην τελική έκδοση.</p>
-<h3>6. Αποθήκευση στον browser</h3>
+<p>Η σειρά που θα δεις είναι: effect → cleanup → effect. Αν το cleanup σου είναι σωστό, ο χρήστης δεν καταλαβαίνει τίποτα. Αν λείπει, θα δεις π.χ. το χρονόμετρο να μετράει <strong>ανά 2</strong>, και έτσι καταλαβαίνεις ότι κάτι δεν κλείνει.</p>
+<h3>7. Αποθήκευση στον browser</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [notes, setNotes] = <span class="hljs-title function_">useState</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">localStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;notes&quot;</span>) ?? <span class="hljs-string">&quot;&quot;</span>);
 
 <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
   <span class="hljs-variable language_">localStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&quot;notes&quot;</span>, notes);
 }, [notes]);
 </code></pre><p>Η function μέσα στο <code>useState(() =&gt; ...)</code> τρέχει μόνο την πρώτη φορά. Στο React Native το αντίστοιχο είναι το AsyncStorage (εβδ. 8).</p>
+<ul>
+<li><strong>Ανάγνωση</strong> γίνεται μία φορά, στην αρχή (στο <code>useState</code>).</li>
+<li><strong>Εγγραφή</strong> γίνεται κάθε φορά που αλλάζει η τιμή (στο <code>useEffect</code>).</li>
+</ul>
+<p>Το <code>localStorage</code> κρατάει <strong>μόνο strings</strong>. Για πίνακες και objects χρειάζεσαι JSON:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [movies, setMovies] = useState&lt;<span class="hljs-title class_">Movie</span>[]&gt;(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> saved = <span class="hljs-variable language_">localStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;movies&quot;</span>);
+  <span class="hljs-keyword">return</span> saved ? <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(saved) : initialMovies;   <span class="hljs-comment">// αν δεν υπάρχει τίποτα, οι αρχικές</span>
+});
+
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-variable language_">localStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&quot;movies&quot;</span>, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(movies));
+}, [movies]);
+</code></pre><ul>
+<li><code>JSON.stringify([{ id: 1 }])</code> → <code>&#39;[{&quot;id&quot;:1}]&#39;</code> (πίνακας → κείμενο)</li>
+<li><code>JSON.parse(&#39;[{&quot;id&quot;:1}]&#39;)</code> → <code>[{ id: 1 }]</code> (κείμενο → πίνακας)</li>
+</ul>
+<p>💡 Μπορείς να δεις τι έχει σωθεί στο F12 → Application → Local Storage.</p>
+<h3>8. Σύνοψη</h3>
+<table>
+<thead>
+<tr>
+<th>Θέλω να…</th>
+<th>Γράφω</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>τρέξει κάτι μία φορά στην αρχή</td>
+<td><code>useEffect(() =&gt; {...}, [])</code></td>
+</tr>
+<tr>
+<td>τρέξει κάθε φορά που αλλάζει το <code>x</code></td>
+<td><code>useEffect(() =&gt; {...}, [x])</code></td>
+</tr>
+<tr>
+<td>σταματήσω κάτι όταν φεύγει το component</td>
+<td><code>return () =&gt; {...}</code> μέσα στο effect</td>
+</tr>
+<tr>
+<td>υπολογίσω κάτι από state</td>
+<td><strong>όχι</strong> effect, απλή <code>const</code></td>
+</tr>
+<tr>
+<td>αντιδράσω σε κλικ</td>
+<td><strong>όχι</strong> effect, κώδικας στο <code>onClick</code></td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>src/lessons/w04d04/</code>:</p>
 <ol>

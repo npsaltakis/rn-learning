@@ -15,6 +15,13 @@
 <main><h1>Εβδ. 4 – Μέρα 5: Fetch με loading / error</h1>
 <p>Φέρνεις δεδομένα από API μέσα σε component και δείχνεις τις 3 καταστάσεις: <strong>φόρτωση</strong>, <strong>σφάλμα</strong>, <strong>δεδομένα</strong>.</p>
 <h2>Θεωρία (20&#39;)</h2>
+<h3>0. Οι 3 καταστάσεις</h3>
+<p>Ένα fetch δεν είναι ακαριαίο: παίρνει από λίγα ms μέχρι αρκετά δευτερόλεπτα, και μπορεί να αποτύχει (χωρίς internet, server πεσμένος, λάθος URL). Ο χρήστης πρέπει πάντα να ξέρει τι γίνεται:</p>
+<pre><code class="hljs">                 ┌──→ ✅ δεδομένα   «εδώ είναι οι σειρές»
+⏳ φόρτωση ──────┤
+                 └──→ ❌ σφάλμα     «κάτι πήγε στραβά»
+</code></pre><p>Γι&#39; αυτό κρατάς <strong>τρία</strong> state: τα δεδομένα, αν φορτώνει, και το σφάλμα (αν υπάρχει).</p>
+<p>Θυμήσου από την εβδ. 1: το <code>fetch</code> επιστρέφει Promise, και με <code>await</code> περιμένεις την απάντηση. Εδώ το ίδιο, απλώς μέσα σε <code>useEffect</code>, γιατί το δίκτυο είναι «εξωτερικός κόσμος» (Μέρα 4).</p>
 <h3>1. Το βασικό μοτίβο</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useEffect, useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
 
@@ -57,7 +64,78 @@
 <li>Η function μέσα στο <code>useEffect</code> <strong>δεν</strong> μπορεί να είναι <code>async</code>. Γι&#39; αυτό φτιάχνεις μια <code>load</code> μέσα της και την καλείς.</li>
 <li>Το <code>finally</code> τρέχει πάντα, οπότε το «φόρτωση» σβήνει σε κάθε περίπτωση.</li>
 </ul>
-<h3>2. Fetch όταν αλλάζει η αναζήτηση</h3>
+<h4>Τι γίνεται στον χρόνο</h4>
+<pre><code class="hljs">render 1: loading=true                       → «Φόρτωση…»
+effect:   ξεκινάει το fetch (ο χρήστης ήδη βλέπει «Φόρτωση…»)
+   … περιμένουμε το δίκτυο …
+απάντηση: setShows([...]) + setLoading(false)
+render 2: loading=false, error=null          → η λίστα
+</code></pre><p>Αν αποτύχει: <code>setError(&quot;...&quot;)</code> + <code>setLoading(false)</code> → render με «Σφάλμα: …».</p>
+<h4>Γιατί όχι <code>useEffect(async () =&gt; ...)</code>;</h4>
+<p>Μια <code>async</code> function επιστρέφει <strong>πάντα</strong> Promise. Το React όμως περιμένει από το effect να επιστρέψει είτε τίποτα είτε μια <strong>cleanup function</strong>. Αν του δώσεις Promise, μπερδεύεται (και σου βγάζει προειδοποίηση). Γι&#39; αυτό η <code>async</code> μπαίνει <strong>μέσα</strong>.</p>
+<h4>Γιατί το <code>if (!res.ok)</code>;</h4>
+<p>Το <code>fetch</code> πετάει σφάλμα <strong>μόνο</strong> όταν δεν υπάρχει καθόλου απάντηση (π.χ. χωρίς internet). Αν ο server απαντήσει «404 Not Found» ή «500», για το <code>fetch</code> αυτό είναι «επιτυχία»: ήρθε απάντηση!</p>
+<table>
+<thead>
+<tr>
+<th>Τι έγινε</th>
+<th><code>res.ok</code></th>
+<th>Πάει στο <code>catch</code>;</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>200 OK</td>
+<td><code>true</code></td>
+<td>όχι</td>
+</tr>
+<tr>
+<td>404, 500 κ.λπ.</td>
+<td><code>false</code></td>
+<td><strong>μόνο</strong> αν κάνεις εσύ <code>throw</code></td>
+</tr>
+<tr>
+<td>χωρίς δίκτυο / λάθος domain</td>
+<td>—</td>
+<td>ναι, μόνο του</td>
+</tr>
+</tbody></table>
+<p>Γι&#39; αυτό ελέγχεις το <code>res.ok</code> και κάνεις <code>throw</code> μόνος σου.</p>
+<h4>Ο τύπος των δεδομένων</h4>
+<p>Το <code>res.json()</code> επιστρέφει <code>any</code>, δηλαδή η TS δεν ξέρει τι ήρθε. Με το <code>const data: SearchResult[]</code> της λες τι <strong>περιμένεις</strong>. Δεν το ελέγχει όμως στην πραγματικότητα: αν το API στείλει κάτι άλλο, θα το δεις μόνο όταν σκάσει. (Στην εβδ. 8 το Zod θα το ελέγχει κανονικά.)</p>
+<p>Δες πρώτα τι επιστρέφει το API, ανοίγοντας το URL στον browser, και φτιάξε τον τύπο <strong>μόνο</strong> με τα πεδία που χρειάζεσαι:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;score&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0.9</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;show&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Rocky&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;rating&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;average&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">7.1</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;image&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;medium&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://...&quot;</span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span>
+</code></pre><pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Show</span> = {
+  <span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span>;
+  <span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">rating</span>: { <span class="hljs-attr">average</span>: <span class="hljs-built_in">number</span> | <span class="hljs-literal">null</span> };      <span class="hljs-comment">// μπορεί να μην έχει βαθμολογία</span>
+  <span class="hljs-attr">image</span>: { <span class="hljs-attr">medium</span>: <span class="hljs-built_in">string</span> } | <span class="hljs-literal">null</span>;        <span class="hljs-comment">// μπορεί να μην έχει εικόνα</span>
+};
+</code></pre><h3>2. Πώς δείχνεις τις καταστάσεις</h3>
+<p>Με <strong>early returns</strong> (όπως πάνω): κάθε <code>if</code> κόβει νωρίς.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">if</span> (loading) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Φόρτωση…<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+<span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">color:</span> &quot;<span class="hljs-attr">red</span>&quot; }}&gt;</span>Σφάλμα: {error}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+<span class="hljs-keyword">if</span> (shows.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Δεν βρέθηκαν σειρές.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+<span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span></span>;
+</code></pre><p>Ή, όταν θες κάτι να μένει πάντα στην οθόνη (π.χ. το πεδίο αναζήτησης), με conditional rendering μέσα στο JSX:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">return</span> (
+  <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>                              {/* φαίνεται πάντα */}
+    {loading &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Φόρτωση…<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>}
+    {error &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">color:</span> &quot;<span class="hljs-attr">red</span>&quot; }}&gt;</span>{error}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>}
+    {!loading &amp;&amp; !error &amp;&amp; shows.length === 0 &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Δεν βρέθηκε τίποτα.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>}
+    {!loading &amp;&amp; !error &amp;&amp; (
+      <span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>{shows.map((s) =&gt; <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{s.id}</span>&gt;</span>{s.name}<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>)}<span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>
+    )}
+  <span class="hljs-tag">&lt;/&gt;</span></span>
+);
+</code></pre><p>Μην ξεχνάς την <strong>4η</strong> κατάσταση: «φόρτωσε σωστά, αλλά είναι άδειο». Είναι διαφορετικό από το σφάλμα.</p>
+<p>Για πεδία που μπορεί να λείπουν:</p>
+<pre><code class="hljs language-tsx">{s.<span class="hljs-property">image</span>?.<span class="hljs-property">medium</span> &amp;&amp; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">img</span> <span class="hljs-attr">src</span>=<span class="hljs-string">{s.image.medium}</span> <span class="hljs-attr">alt</span>=<span class="hljs-string">{s.name}</span> /&gt;</span></span>}
+&lt;span&gt;{s.<span class="hljs-property">rating</span>.<span class="hljs-property">average</span> ?? <span class="hljs-string">&quot;—&quot;</span>}&lt;/span&gt;
+</code></pre><p>Το <code>?.</code> και το <code>??</code> της εβδ. 1 εδώ σε σώζουν από το «Cannot read properties of null».</p>
+<h3>3. Fetch όταν αλλάζει η αναζήτηση</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [query, setQuery] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;rocky&quot;</span>);
 
 <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
@@ -70,7 +148,7 @@
       <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`https://api.tvmaze.com/search/shows?q=<span class="hljs-subst">${<span class="hljs-built_in">encodeURIComponent</span>(query)}</span>`</span>);
       <span class="hljs-keyword">const</span> <span class="hljs-attr">data</span>: <span class="hljs-title class_">SearchResult</span>[] = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">json</span>();
       <span class="hljs-keyword">if</span> (!ignore) <span class="hljs-title function_">setShows</span>(data.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-property">show</span>));
-    } <span class="hljs-keyword">catch</span> (e) {
+    } <span class="hljs-keyword">catch</span> {
       <span class="hljs-keyword">if</span> (!ignore) <span class="hljs-title function_">setError</span>(<span class="hljs-string">&quot;Αποτυχία φόρτωσης&quot;</span>);
     } <span class="hljs-keyword">finally</span> {
       <span class="hljs-keyword">if</span> (!ignore) <span class="hljs-title function_">setLoading</span>(<span class="hljs-literal">false</span>);
@@ -83,9 +161,73 @@
   };
 }, [query]);
 </code></pre><p>Αν γράψεις γρήγορα «r», «ro», «roc», οι απαντήσεις μπορεί να έρθουν με λάθος σειρά. Το <code>ignore</code> πετάει τις παλιές.</p>
-<h3>3. Το <code>encodeURIComponent</code></h3>
+<ul>
+<li>Το <code>[query]</code> σημαίνει «ξαναφέρε δεδομένα κάθε φορά που αλλάζει η αναζήτηση».</li>
+<li>Το <code>setLoading(true)</code> και <code>setError(null)</code> στην αρχή «μηδενίζουν» την κατάσταση για τη νέα αναζήτηση.</li>
+</ul>
+<h4>Το πρόβλημα που λύνει το <code>ignore</code></h4>
+<pre><code class="hljs">γράφεις «ro»   → fetch A ξεκινάει
+γράφεις «roc»  → cleanup: A.ignore = true · fetch B ξεκινάει
+B απαντάει     → B.ignore = false → setShows(B) ✅
+A απαντάει (αργά) → A.ignore = true → αγνοείται ✅
+</code></pre><p>Χωρίς το <code>ignore</code>, η αργή απάντηση του «ro» θα έγραφε <strong>από πάνω</strong> τα σωστά αποτελέσματα του «roc», και θα έβλεπες λάθος λίστα. Κάθε εκτέλεση του effect έχει το <strong>δικό της</strong> <code>ignore</code>, και το cleanup «σημαδεύει» την παλιά.</p>
+<h4>Αναζήτηση με κουμπί αντί για κάθε πλήκτρο</h4>
+<p>Δύο state: τι <strong>γράφεις</strong> και τι <strong>ψάχνεις</strong>.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [input, setInput] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;&quot;</span>);      <span class="hljs-comment">// αλλάζει σε κάθε πλήκτρο (controlled input)</span>
+<span class="hljs-keyword">const</span> [query, setQuery] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;rocky&quot;</span>); <span class="hljs-comment">// αλλάζει μόνο στο submit → αυτό ενεργοποιεί το fetch</span>
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">onSubmit</span>=<span class="hljs-string">{(e)</span> =&gt;</span> { e.preventDefault(); setQuery(input); }}&gt;
+  <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{input}</span> <span class="hljs-attr">onChange</span>=<span class="hljs-string">{(e)</span> =&gt;</span> setInput(e.target.value)} /&gt;
+  <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;submit&quot;</span>&gt;</span>Ψάξε<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span></span>
+</code></pre><p>Το effect έχει <code>[query]</code>, οπότε το fetch γίνεται <strong>μόνο</strong> όταν πατάς «Ψάξε». Συνδυάζει τις Μέρες 3 και 4.</p>
+<h3>4. Το <code>encodeURIComponent</code></h3>
 <p>Μετατρέπει κενά και ελληνικά σε ασφαλή μορφή για URL: <code>&quot;star wars&quot;</code> γίνεται <code>&quot;star%20wars&quot;</code>.</p>
-<h3>4. Καλά νέα 🙂</h3>
+<pre><code class="hljs language-ts"><span class="hljs-built_in">encodeURIComponent</span>(<span class="hljs-string">&quot;star wars&quot;</span>); <span class="hljs-comment">// &quot;star%20wars&quot;</span>
+<span class="hljs-built_in">encodeURIComponent</span>(<span class="hljs-string">&quot;Tom &amp; Jerry&quot;</span>); <span class="hljs-comment">// &quot;Tom%20%26%20Jerry&quot;  ← το &amp; θα «έσπαγε» το URL</span>
+<span class="hljs-built_in">encodeURIComponent</span>(<span class="hljs-string">&quot;Ρόκι&quot;</span>);        <span class="hljs-comment">// &quot;%CE%A1%CF%8C%CE%BA%CE%B9&quot;</span>
+</code></pre><p>Βάζεις πάντα στο URL ό,τι γράφει ο χρήστης περασμένο από <code>encodeURIComponent</code>.</p>
+<h3>5. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>useEffect(async () =&gt; …)</code></td>
+<td>προειδοποίηση, χαλάει το cleanup</td>
+<td><code>async</code> function <strong>μέσα</strong> στο effect</td>
+</tr>
+<tr>
+<td>fetch στο σώμα του component</td>
+<td>fetch σε <strong>κάθε</strong> render (ατελείωτα)</td>
+<td>μέσα σε <code>useEffect</code></td>
+</tr>
+<tr>
+<td>ξεχνάς <code>setLoading(false)</code> στο σφάλμα</td>
+<td>«Φόρτωση…» για πάντα</td>
+<td><code>finally</code></td>
+</tr>
+<tr>
+<td>δεν ελέγχεις <code>res.ok</code></td>
+<td>το 404 φαίνεται σαν επιτυχία</td>
+<td><code>if (!res.ok) throw …</code></td>
+</tr>
+<tr>
+<td><code>s.image.medium</code> χωρίς <code>?.</code></td>
+<td>σκάει όταν δεν υπάρχει εικόνα</td>
+<td><code>s.image?.medium</code></td>
+</tr>
+<tr>
+<td>ξεχνάς το <code>[]</code></td>
+<td>fetch μετά από κάθε render</td>
+<td><code>[]</code> ή <code>[query]</code></td>
+</tr>
+</tbody></table>
+<h3>6. Καλά νέα 🙂</h3>
 <p>Όλο αυτό είναι πολύς κώδικας για κάθε fetch. Στην εβδομάδα 8 θα το αντικαταστήσουμε με το <strong>TanStack Query</strong>, που τα κάνει όλα σε 3 γραμμές. Αλλά πρέπει πρώτα να καταλάβεις τι κάνει από κάτω.</p>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>src/lessons/w04d05/ShowSearch.tsx</code>:</p>
