@@ -49,6 +49,17 @@ EXPO_PUBLIC_SUPABASE_KEY=το_publishable_key
   }
 );
 </code></pre><p>Το <code>!</code> λέει στην TS «ξέρω ότι υπάρχει, μην ανησυχείς».</p>
+<p>Κομμάτι-κομμάτι:</p>
+<ul>
+<li><strong><code>react-native-url-polyfill/auto</code></strong>: το Supabase χρησιμοποιεί το <code>URL</code> του browser, που στο React Native δεν υπάρχει ολόκληρο. Αυτό το import το «συμπληρώνει». Πρέπει να είναι το <strong>πρώτο</strong> import.</li>
+<li><strong><code>createClient(url, key, …)</code></strong>: φτιάχνει τη «σύνδεση» με το project σου. Τη φτιάχνεις <strong>μία</strong> φορά, εδώ, και την κάνεις import όπου χρειάζεται (<code>import { supabase } from &quot;@/lib/supabase&quot;</code>).</li>
+<li><strong><code>process.env.EXPO_PUBLIC_…</code></strong>: οι τιμές έρχονται από το <code>.env</code>. Το Expo βάζει στην app <strong>μόνο</strong> μεταβλητές που ξεκινάνε με <code>EXPO_PUBLIC_</code>. Μετά από αλλαγή στο <code>.env</code>, ξεκίνα ξανά το <code>npx expo start</code>.</li>
+<li><strong><code>auth: { storage: AsyncStorage, … }</code></strong>: πού θα κρατάει τη σύνδεση του χρήστη (αύριο).</li>
+</ul>
+<h4>Το key δεν είναι μυστικό;</h4>
+<p>Το <strong>publishable (anon) key</strong> είναι φτιαγμένο για να μπαίνει μέσα στην app: όποιος κατεβάσει την app μπορεί να το βρει. Αυτό είναι εντάξει, γιατί η πραγματική προστασία είναι οι κανόνες <strong>RLS</strong> της βάσης (§4). Το key λέει μόνο «αυτή η app μιλάει με αυτό το project».</p>
+<p>⚠️ Υπάρχει και το <strong>secret (service_role) key</strong>, που παρακάμπτει όλους τους κανόνες. Αυτό <strong>ποτέ</strong> σε app ή σε git.</p>
+<p>Το <code>.env</code> μπαίνει στο <code>.gitignore</code> (για να μη μπαίνουν κλειδιά στο git από συνήθεια). Αν θες να ξέρουν οι άλλοι τι μεταβλητές χρειάζονται, φτιάξε ένα <code>.env.example</code> με κενές τιμές.</p>
 <h3>3. Πίνακας στη βάση</h3>
 <p>Στο Supabase: <strong>Table Editor → New table</strong>:</p>
 <ul>
@@ -57,12 +68,59 @@ EXPO_PUBLIC_SUPABASE_KEY=το_publishable_key
 <li>✅ <strong>Enable Row Level Security (RLS)</strong></li>
 </ul>
 <p>Πρόσθεσε 5 ατάκες από ταινίες με <strong>Insert row</strong>.</p>
+<p>Ένας πίνακας μοιάζει με φύλλο Excel: κάθε <strong>στήλη</strong> είναι ένα πεδίο με συγκεκριμένο τύπο, κάθε <strong>γραμμή</strong> είναι μία εγγραφή.</p>
+<pre><code class="hljs">quotes
+┌────┬─────────────────────┬────────────────────────────┬──────────┬──────┐
+│ id │ created_at          │ text                       │ movie    │ year │
+├────┼─────────────────────┼────────────────────────────┼──────────┼──────┤
+│ 1  │ 2026-12-01 10:00:00 │ Yo, Adrian!                │ Rocky    │ 1976 │
+│ 2  │ 2026-12-01 10:01:00 │ I&#x27;ll be back.              │ Terminator│ 1984 │
+└────┴─────────────────────┴────────────────────────────┴──────────┴──────┘
+</code></pre><p>Από το Supabase στην app, κάθε γραμμή έρχεται ως <strong>object</strong> και ο πίνακας ως <strong>πίνακας από objects</strong>, όπως οι ταινίες στο <code>movies.ts</code>:</p>
+<pre><code class="hljs language-ts">[{ <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">created_at</span>: <span class="hljs-string">&quot;2026-12-01T10:00:00&quot;</span>, <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;Yo, Adrian!&quot;</span>, <span class="hljs-attr">movie</span>: <span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">1976</span> }, …]
+</code></pre><p>Οι τύποι στηλών που θα χρησιμοποιείς:</p>
+<table>
+<thead>
+<tr>
+<th>Τύπος Supabase</th>
+<th>Στη JS/TS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>text</code></td>
+<td><code>string</code></td>
+</tr>
+<tr>
+<td><code>int8</code> / <code>int4</code></td>
+<td><code>number</code></td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td><code>boolean</code></td>
+</tr>
+<tr>
+<td><code>timestamptz</code></td>
+<td><code>string</code> (ημερομηνία ως κείμενο)</td>
+</tr>
+<tr>
+<td><code>uuid</code></td>
+<td><code>string</code> (π.χ. <code>&quot;3b24…&quot;</code>)</td>
+</tr>
+</tbody></table>
 <h3>4. RLS: ποιος βλέπει τι</h3>
 <p>Με ενεργό RLS, <strong>κανείς</strong> δεν βλέπει τίποτα, μέχρι να βάλεις κανόνες (policies). Στο <strong>Authentication → Policies</strong> (ή στο SQL Editor):</p>
 <pre><code class="hljs language-sql"><span class="hljs-keyword">create</span> policy &quot;Όλοι διαβάζουν τις ατάκες&quot;
 <span class="hljs-keyword">on</span> quotes <span class="hljs-keyword">for</span> <span class="hljs-keyword">select</span>
 <span class="hljs-keyword">using</span> (<span class="hljs-literal">true</span>);
 </code></pre><p>Αύριο θα γράψουμε κανόνες «ο καθένας βλέπει <strong>μόνο τα δικά του</strong>».</p>
+<p>Γιατί όλο αυτό; Το key είναι μέσα στην app (§2), άρα <strong>οποιοσδήποτε</strong> μπορεί να στείλει requests στη βάση σου, με ή χωρίς την app σου. Το RLS είναι ο «πορτιέρης» της βάσης: για κάθε γραμμή, ελέγχει αν αυτός που ρωτάει έχει δικαίωμα.</p>
+<p>Διάβασε το policy σαν πρόταση:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create</span> policy &quot;Όλοι διαβάζουν τις ατάκες&quot;   <span class="hljs-comment">-- ένα όνομα, για σένα</span>
+<span class="hljs-keyword">on</span> quotes                                   <span class="hljs-comment">-- σε ποιον πίνακα</span>
+<span class="hljs-keyword">for</span> <span class="hljs-keyword">select</span>                                  <span class="hljs-comment">-- για ποια ενέργεια (select = διάβασμα)</span>
+<span class="hljs-keyword">using</span> (<span class="hljs-literal">true</span>);                               <span class="hljs-comment">-- ποιες γραμμές: true = όλες</span>
+</code></pre><p>Οι ενέργειες είναι <code>select</code> (διάβασμα), <code>insert</code> (προσθήκη), <code>update</code> (αλλαγή), <code>delete</code> (διαγραφή). Εδώ επιτρέψαμε <strong>μόνο</strong> το διάβασμα. Αν η app προσπαθήσει να κάνει <code>insert</code>, η βάση θα αρνηθεί.</p>
+<p>⚠️ Το πιο συχνό «γιατί δεν μου έρχεται τίποτα;» της μέρας: ενεργό RLS <strong>χωρίς</strong> policy. Το query δεν βγάζει σφάλμα, απλώς επιστρέφει <strong>άδειο</strong> πίνακα <code>[]</code>.</p>
 <h3>5. Queries</h3>
 <pre><code class="hljs language-ts"><span class="hljs-comment">// όλα</span>
 <span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>).<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;*&quot;</span>);
@@ -82,7 +140,61 @@ EXPO_PUBLIC_SUPABASE_KEY=το_publishable_key
 <span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>).<span class="hljs-title function_">delete</span>().<span class="hljs-title function_">eq</span>(<span class="hljs-string">&quot;id&quot;</span>, <span class="hljs-number">5</span>);
 </code></pre><p>Πάντα ελέγχεις το <code>error</code>:</p>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">throw</span> error;
-</code></pre><h3>6. Μαζί με TanStack Query</h3>
+</code></pre><p>Το query χτίζεται σαν αλυσίδα, και διαβάζεται σχεδόν σαν πρόταση:</p>
+<pre><code class="hljs">from(&quot;quotes&quot;)             από τον πίνακα quotes
+  .select(&quot;id, text, movie&quot;)   φέρε αυτές τις στήλες
+  .eq(&quot;movie&quot;, &quot;Rocky&quot;)        όπου movie = &quot;Rocky&quot;
+  .order(&quot;year&quot;, …)            ταξινόμησε κατά χρονιά, νεότερα πρώτα
+  .limit(10)                   το πολύ 10
+</code></pre><p>Είναι σαν τα <code>filter</code>, <code>sort</code>, <code>slice</code> που κάνεις σε πίνακες, μόνο που γίνονται <strong>στον server</strong>: στο κινητό έρχονται μόνο οι 10 γραμμές, όχι όλη η βάση.</p>
+<p>Περισσότερα φίλτρα:</p>
+<table>
+<thead>
+<tr>
+<th>Supabase</th>
+<th>Σημαίνει</th>
+<th>Σαν…</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.eq(&quot;year&quot;, 1976)</code></td>
+<td>ίσο</td>
+<td><code>===</code></td>
+</tr>
+<tr>
+<td><code>.neq(&quot;year&quot;, 1976)</code></td>
+<td>διάφορο</td>
+<td><code>!==</code></td>
+</tr>
+<tr>
+<td><code>.gt(&quot;year&quot;, 2000)</code> / <code>.gte</code></td>
+<td>μεγαλύτερο / ή ίσο</td>
+<td><code>&gt;</code> / <code>&gt;=</code></td>
+</tr>
+<tr>
+<td><code>.lt(&quot;year&quot;, 2000)</code> / <code>.lte</code></td>
+<td>μικρότερο / ή ίσο</td>
+<td><code>&lt;</code> / <code>&lt;=</code></td>
+</tr>
+<tr>
+<td><code>.ilike(&quot;text&quot;, &quot;%adrian%&quot;)</code></td>
+<td>περιέχει (χωρίς κεφαλαία/πεζά)</td>
+<td><code>includes</code></td>
+</tr>
+<tr>
+<td><code>.in(&quot;movie&quot;, [&quot;Rocky&quot;, &quot;Alien&quot;])</code></td>
+<td>ένα από</td>
+<td><code>[&quot;…&quot;].includes(x)</code></td>
+</tr>
+</tbody></table>
+<p>Με τα <code>insert</code>, <code>update</code>, <code>delete</code> οι αλλαγές <strong>δεν</strong> επιστρέφουν τις γραμμές, εκτός αν το ζητήσεις:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase
+  .<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>)
+  .<span class="hljs-title function_">insert</span>({ <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;Yo, Adrian!&quot;</span>, <span class="hljs-attr">movie</span>: <span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">1976</span> })
+  .<span class="hljs-title function_">select</span>()          <span class="hljs-comment">// «και δώσε μου πίσω τη γραμμή που μπήκε»</span>
+  .<span class="hljs-title function_">single</span>();         <span class="hljs-comment">// «είναι μία, όχι πίνακας»</span>
+</code></pre><p>Το Supabase <strong>δεν πετάει</strong> σφάλματα μόνο του: επιστρέφει <code>{ data, error }</code>. Γι&#39; αυτό το <code>if (error) throw error</code>, ώστε τα σφάλματα να φτάνουν σε <code>try/catch</code> ή στο <code>error</code> του TanStack Query.</p>
+<h3>6. Μαζί με TanStack Query</h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">useQuotes</span> = (<span class="hljs-params"></span>) =&gt;
   <span class="hljs-title function_">useQuery</span>({
     <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;quotes&quot;</span>],
@@ -92,8 +204,68 @@ EXPO_PUBLIC_SUPABASE_KEY=το_publishable_key
       <span class="hljs-keyword">return</span> data;
     },
   });
-</code></pre><h3>7. Τύποι από τη βάση (προαιρετικό)</h3>
+</code></pre><p>Είναι η ίδια συνταγή με το TVmaze της εβδ. 8: μια <code>queryFn</code> που ή επιστρέφει δεδομένα ή πετάει σφάλμα. Αλλάζει μόνο <strong>από πού</strong> έρχονται.</p>
+<p>Και για προσθήκη, ένα mutation που ανανεώνει τη λίστα:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">useAddQuote</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> queryClient = <span class="hljs-title function_">useQueryClient</span>();
+  <span class="hljs-keyword">return</span> <span class="hljs-title function_">useMutation</span>({
+    <span class="hljs-attr">mutationFn</span>: <span class="hljs-title function_">async</span> (<span class="hljs-attr">quote</span>: { <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">movie</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span> }) =&gt; {
+      <span class="hljs-keyword">const</span> { error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>).<span class="hljs-title function_">insert</span>(quote);
+      <span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">throw</span> error;
+    },
+    <span class="hljs-attr">onSuccess</span>: <span class="hljs-function">() =&gt;</span> queryClient.<span class="hljs-title function_">invalidateQueries</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;quotes&quot;</span>] }),
+  });
+};
+</code></pre><p>(Για να δουλέψει, ο πίνακας χρειάζεται και policy <code>for insert</code>.)</p>
+<h3>7. Τύποι από τη βάση (προαιρετικό)</h3>
 <p>Το Supabase μπορεί να βγάλει αυτόματα τύπους TypeScript για τους πίνακές σου (<code>npx supabase gen types</code>). Προς το παρόν γράψε τους με το χέρι.</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Quote</span> = { <span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">created_at</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">movie</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span> };
+
+<span class="hljs-keyword">const</span> getQuotes = <span class="hljs-title function_">async</span> (): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">Quote</span>[]&gt; =&gt; {
+  <span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-title function_">from</span>(<span class="hljs-string">&quot;quotes&quot;</span>).<span class="hljs-title function_">select</span>(<span class="hljs-string">&quot;*&quot;</span>);
+  <span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">throw</span> error;
+  <span class="hljs-keyword">return</span> data;   <span class="hljs-comment">// επιστρέφεται ως Quote[], οπότε όλη η app ξέρει τι έχει</span>
+};
+</code></pre><h3>8. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RLS χωρίς policy</td>
+<td><code>data</code> είναι <code>[]</code>, χωρίς σφάλμα</td>
+<td>policy <code>for select</code></td>
+</tr>
+<tr>
+<td>μεταβλητή χωρίς <code>EXPO_PUBLIC_</code></td>
+<td><code>undefined</code> στην app</td>
+<td><code>EXPO_PUBLIC_SUPABASE_URL</code></td>
+</tr>
+<tr>
+<td>άλλαξες το <code>.env</code> και δεν άλλαξε τίποτα</td>
+<td>το Expo διαβάζει το <code>.env</code> στην εκκίνηση</td>
+<td>ξεκίνα ξανά το <code>npx expo start</code></td>
+</tr>
+<tr>
+<td>δεν ελέγχεις το <code>error</code></td>
+<td>σιωπηλά «δεν δουλεύει»</td>
+<td><code>if (error) throw error</code></td>
+</tr>
+<tr>
+<td>service_role key στην app</td>
+<td>όποιος το βρει έχει πλήρη πρόσβαση</td>
+<td>μόνο το publishable/anon key</td>
+</tr>
+<tr>
+<td>λάθος όνομα στήλης στο <code>select</code></td>
+<td>σφάλμα «column does not exist»</td>
+<td>ίδιο όνομα με τη βάση</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <ol>
 <li>Φτιάξε το project, τον πίνακα <code>quotes</code> με 5+ εγγραφές και την policy ανάγνωσης.</li>

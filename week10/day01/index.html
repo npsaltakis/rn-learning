@@ -79,10 +79,62 @@
 </tr>
 </tbody></table>
 <p>Η μορφή του αναγνωριστικού είναι «ανάποδο domain»: <code>com.τοονομασου.τοονοματηςapp</code>.</p>
+<p>Γιατί τόσο αυστηρό: στο Play Store και στο App Store, η app σου <strong>είναι</strong> το αναγνωριστικό της. Το όνομα (<code>name</code>) μπορεί να το αλλάξεις όποτε θες, ενώ το <code>package</code> αν το αλλάξεις μετά τη δημοσίευση γίνεται <strong>άλλη app</strong>: οι χρήστες δεν θα πάρουν ενημέρωση και θα χαθούν οι κριτικές. Γι&#39; αυτό το διαλέγεις προσεκτικά <strong>πριν</strong> το πρώτο build.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>✅</th>
+<th>❌</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>package</code></td>
+<td><code>com.npsaltakis.cinelist</code></td>
+<td><code>com.example.app</code>, <code>CineList</code> (κεφαλαία, χωρίς τελείες)</td>
+</tr>
+<tr>
+<td><code>slug</code></td>
+<td><code>cinelist</code></td>
+<td><code>Cine List</code> (κενά)</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td><code>1.0.0</code> → <code>1.0.1</code> → <code>1.1.0</code></td>
+<td><code>1</code>, <code>v1</code></td>
+</tr>
+</tbody></table>
+<h4>Το <code>version</code> (semantic versioning)</h4>
+<p>Τρεις αριθμοί, <code>ΜΕΓΑΛΗ.ΜΙΚΡΗ.ΔΙΟΡΘΩΣΗ</code>:</p>
+<ul>
+<li><strong>1.0.0 → 1.0.1</strong>: διόρθωσες ένα bug</li>
+<li><strong>1.0.1 → 1.1.0</strong>: πρόσθεσες κάτι καινούριο (π.χ. αγαπημένα)</li>
+<li><strong>1.1.0 → 2.0.0</strong>: μεγάλη αλλαγή (νέος σχεδιασμός, αλλαγή λειτουργίας)</li>
+</ul>
+<p>Αυτό το βλέπει ο χρήστης στο store. Υπάρχει και ένας «εσωτερικός» αριθμός build (<code>versionCode</code> / <code>buildNumber</code>) που ανεβαίνει σε <strong>κάθε</strong> ανέβασμα, ακόμα και για την ίδια έκδοση. Θα τον αφήσουμε στο EAS (Μέρα 3).</p>
+<h4>Το <code>scheme</code></h4>
+<p>Με το <code>scheme: &quot;cinelist&quot;</code>, ένα link <code>cinelist://movie/42</code> (σε email, WhatsApp, ειδοποίηση) ανοίγει την app <strong>κατευθείαν</strong> στο <code>app/movie/[id].tsx</code> με <code>id = &quot;42&quot;</code>. Το Expo Router το κάνει μόνο του, αφού η διεύθυνση είναι ίδια με την οθόνη (εβδ. 7).</p>
+<h4><code>app.json</code> ή <code>app.config.ts</code>;</h4>
+<p>Αν χρειαστείς τιμές που αλλάζουν (π.χ. άλλο όνομα για τη δοκιμαστική έκδοση), υπάρχει και το <code>app.config.ts</code>, που είναι TypeScript και μπορεί να διαβάσει μεταβλητές. Για αρχή, το <code>app.json</code> αρκεί.</p>
 <h3>2. Εικονίδιο</h3>
 <ul>
 <li><code>icon.png</code>: <strong>1024×1024</strong>, PNG, χωρίς διαφάνεια (για iOS).</li>
 <li><code>adaptive-icon.png</code> (Android): 1024×1024, με το σχέδιο <strong>στο κέντρο</strong> (περίπου στο μεσαίο 66%), γιατί το Android το κόβει σε κύκλο, τετράγωνο ή σταγόνα ανάλογα με το κινητό. Το φόντο δίνεται από το <code>backgroundColor</code>.</li>
+</ul>
+<pre><code class="hljs">icon.png (iOS)               adaptive-icon.png (Android)
+┌──────────────┐             ┌──────────────┐
+│██████████████│             │              │  ← διαφανές: εδώ μπαίνει το backgroundColor
+│████ 🎬 ██████│             │   ┌──────┐   │
+│██████████████│             │   │  🎬  │   │  ← το σχέδιο στο μεσαίο ~66%
+│██████████████│             │   └──────┘   │
+└──────────────┘             └──────────────┘
+γεμάτο, χωρίς διαφάνεια      το Android το κόβει σε ⬤ ▢ ή σταγόνα
+(το iOS στρογγυλεύει μόνο του τις γωνίες)
+</code></pre><p>Κανόνες για ένα καλό εικονίδιο:</p>
+<ul>
+<li><strong>Απλό</strong>: φαίνεται σε μέγεθος νυχιού. Ένα σύμβολο, όχι λεπτομέρειες.</li>
+<li><strong>Χωρίς κείμενο</strong>: σε τόσο μικρό μέγεθος δεν διαβάζεται, και το όνομα γράφεται ήδη από κάτω.</li>
+<li><strong>Αντίθεση</strong>: να ξεχωρίζει και σε ανοιχτό και σε σκούρο φόντο οθόνης.</li>
 </ul>
 <p>Εργαλεία: Figma, Canva, ή ακόμα και ένα απλό emoji 🎬 σε χρωματιστό φόντο. Για να δεις πώς θα κοπεί: το δωρεάν εργαλείο <a href="https://icon.kitchen">Icon Kitchen</a> σε βοηθάει με τα adaptive icons.</p>
 <h3>3. Splash screen</h3>
@@ -101,8 +153,61 @@
   ...
 }
 </code></pre><p>Έτσι αντικαθιστάς το <code>ActivityIndicator</code> της εβδ. 9 με κάτι πολύ πιο επαγγελματικό.</p>
+<p>Η ροή:</p>
+<pre><code class="hljs">πατάς το εικονίδιο → splash (το λειτουργικό το δείχνει αμέσως, πριν καν τρέξει JavaScript)
+→ φορτώνει η JavaScript → preventAutoHideAsync: «μην το κρύψεις ακόμα»
+→ RootLayout: initialized = false → return null (πίσω από το splash, δεν φαίνεται)
+→ getSession() → initialized = true → useEffect → hideAsync()
+→ το splash φεύγει και φαίνεται ΚΑΤΕΥΘΕΙΑΝ η σωστή οθόνη (login ή tabs)
+</code></pre><ul>
+<li>Το <code>preventAutoHideAsync()</code> μπαίνει <strong>έξω</strong> από το component, ώστε να τρέξει όσο πιο νωρίς γίνεται, πριν αποφασίσει το Expo να το κρύψει μόνο του.</li>
+<li>Το <code>hideAsync()</code> μπαίνει σε <code>useEffect</code> με <code>[initialized]</code>: συγχρονίζει κάτι «εξωτερικό» (το splash) με το state (εβδ. 4).</li>
+<li>⚠️ Αν ξεχάσεις το <code>hideAsync()</code> (ή αν το <code>initialized</code> δεν γίνει ποτέ <code>true</code>), η app μένει <strong>για πάντα</strong> στο splash.</li>
+</ul>
+<p>Για να ταιριάζει ομαλά, βάλε στο splash το <strong>ίδιο</strong> <code>backgroundColor</code> με το φόντο της πρώτης οθόνης. Έτσι η μετάβαση δεν «αναβοσβήνει».</p>
 <h3>4. ⚠️ Στο Expo Go δεν τα βλέπεις</h3>
 <p>Το Expo Go έχει <strong>το δικό του</strong> εικονίδιο και όνομα. Τα δικά σου θα τα δεις στο build της Τρίτης. Το splash μπορεί να φαίνεται μερικώς.</p>
+<p>Γενικά, ό,τι είναι στο <code>app.json</code> αφορά το <strong>«κέλυφος»</strong> της app (εικονίδιο, όνομα, άδειες, splash), που φτιάχνεται στο build. Ό,τι είναι στον <strong>κώδικά</strong> σου (οθόνες, στυλ, λογική) το βλέπεις αμέσως με Fast Refresh. Γι&#39; αυτό, μετά από αλλαγή στο <code>app.json</code>, χρειάζεται νέο build για να τη δεις στην πραγματική app.</p>
+<h3>5. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>εικονίδιο όχι 1024×1024</td>
+<td>σφάλμα στο build ή θολό</td>
+<td>ακριβώς 1024×1024 PNG</td>
+</tr>
+<tr>
+<td>διαφάνεια στο <code>icon.png</code></td>
+<td>το iOS τη γεμίζει με μαύρο</td>
+<td>γεμάτο φόντο</td>
+</tr>
+<tr>
+<td>σχέδιο ως την άκρη στο adaptive icon</td>
+<td>κόβεται στον κύκλο</td>
+<td>στο μεσαίο ~66%</td>
+</tr>
+<tr>
+<td>αλλάζεις <code>package</code> μετά τη δημοσίευση</td>
+<td>νέα, άσχετη app στο store</td>
+<td>διάλεξέ το μία φορά</td>
+</tr>
+<tr>
+<td>ξεχνάς το <code>hideAsync()</code></td>
+<td>κολλημένο splash</td>
+<td>σε <code>useEffect</code> όταν είσαι έτοιμος</td>
+</tr>
+<tr>
+<td>JSON με κόμμα στο τέλος</td>
+<td>«Unexpected token»</td>
+<td>το JSON δεν δέχεται τελικό κόμμα</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

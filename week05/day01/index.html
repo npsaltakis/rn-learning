@@ -15,6 +15,36 @@
 <main><h1>Εβδ. 5 – Μέρα 1: <code>useRef</code></h1>
 <p>Το <code>useRef</code> κρατάει μια τιμή που <strong>επιβιώνει</strong> ανάμεσα στις ζωγραφικές, αλλά <strong>δεν</strong> προκαλεί ξαναζωγράφισμα όταν αλλάζει. Δύο χρήσεις: πρόσβαση σε στοιχείο της σελίδας και «κρυφή μνήμη».</p>
 <h2>Θεωρία (20&#39;)</h2>
+<h3>0. Τι είναι ένα ref</h3>
+<p>Ένα ref είναι ένα απλό object με <strong>ένα</strong> πεδίο, το <code>current</code>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> ref = <span class="hljs-title function_">useRef</span>(<span class="hljs-number">0</span>);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(ref);          <span class="hljs-comment">// { current: 0 }</span>
+ref.<span class="hljs-property">current</span> = <span class="hljs-number">5</span>;           <span class="hljs-comment">// το αλλάζεις κατευθείαν, χωρίς set</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(ref.<span class="hljs-property">current</span>);  <span class="hljs-comment">// 5</span>
+</code></pre><p>Το React σου δίνει <strong>το ίδιο</strong> object σε κάθε render. Ό,τι βάλεις στο <code>current</code> μένει εκεί μέχρι να το αλλάξεις, αλλά το React <strong>δεν ειδοποιείται</strong> όταν αλλάζει. Είναι σαν ένα συρτάρι που το ανοίγεις και το κλείνεις όποτε θες, χωρίς να το μάθει κανείς.</p>
+<p>Σύγκριση με όσα ξέρεις:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>κανονική μεταβλητή (<code>let x</code>)</th>
+<th><code>useState</code></th>
+<th><code>useRef</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Θυμάται την τιμή στο επόμενο render;</td>
+<td>❌ ξαναρχίζει</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Ξαναζωγραφίζει όταν αλλάζει;</td>
+<td>❌</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+</tbody></table>
 <h3>1. Πρόσβαση σε στοιχείο (π.χ. focus σε input)</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useRef } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
 
@@ -37,11 +67,59 @@
 <li><code>inputRef.current</code> είναι το ίδιο το στοιχείο (ή <code>null</code> πριν εμφανιστεί, γι&#39; αυτό το <code>?.</code>).</li>
 </ul>
 <p>💡 Στο React Native: <code>useRef&lt;TextInput&gt;(null)</code> και <code>ref.current?.focus()</code>, ακριβώς το ίδιο.</p>
+<h4>Τι γίνεται στον χρόνο</h4>
+<pre><code class="hljs">render:          inputRef.current = null      (το input δεν υπάρχει ακόμα στη σελίδα)
+μετά τη ζωγραφική: το React γράφει inputRef.current = &lt;input&gt;
+κλικ στο κουμπί: inputRef.current.focus()     → ο κέρσορας πάει στο input
+</code></pre><p>Γι&#39; αυτό <strong>δεν</strong> χρησιμοποιείς το <code>ref.current</code> στο σώμα του component (κατά το render). Το χρησιμοποιείς σε handlers (<code>onClick</code>) ή σε <code>useEffect</code>, που τρέχουν <strong>μετά</strong>.</p>
+<h4>Ο τύπος ανά στοιχείο</h4>
+<p>Το <code>&lt;...&gt;</code> λέει στην TS τι στοιχείο θα κρατάει το ref:</p>
+<table>
+<thead>
+<tr>
+<th>Στοιχείο</th>
+<th>Τύπος</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;input&gt;</code></td>
+<td><code>useRef&lt;HTMLInputElement&gt;(null)</code></td>
+</tr>
+<tr>
+<td><code>&lt;textarea&gt;</code></td>
+<td><code>useRef&lt;HTMLTextAreaElement&gt;(null)</code></td>
+</tr>
+<tr>
+<td><code>&lt;div&gt;</code></td>
+<td><code>useRef&lt;HTMLDivElement&gt;(null)</code></td>
+</tr>
+<tr>
+<td><code>&lt;button&gt;</code></td>
+<td><code>useRef&lt;HTMLButtonElement&gt;(null)</code></td>
+</tr>
+<tr>
+<td><code>&lt;video&gt;</code></td>
+<td><code>useRef&lt;HTMLVideoElement&gt;(null)</code></td>
+</tr>
+</tbody></table>
+<p>Και τι μπορείς να κάνεις μετά:</p>
+<pre><code class="hljs language-tsx">inputRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">focus</span>();          <span class="hljs-comment">// focus</span>
+inputRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">select</span>();         <span class="hljs-comment">// επιλογή όλου του κειμένου</span>
+videoRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">play</span>();           <span class="hljs-comment">// ξεκίνα το βίντεο</span>
+divRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">getBoundingClientRect</span>().<span class="hljs-property">height</span>; <span class="hljs-comment">// ύψος σε px</span>
+</code></pre><p>⚠️ Με το ref <strong>διαβάζεις</strong> ή <strong>χειρίζεσαι</strong> στοιχεία (focus, scroll, play). Το περιεχόμενο <strong>δεν</strong> το αλλάζεις έτσι: για κείμενο, χρώματα και λίστες συνεχίζεις με state και JSX.</p>
 <h3>2. Αυτόματο focus όταν ανοίγει</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
   inputRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">focus</span>();
 }, []);
-</code></pre><h3>3. Τιμή που δεν χρειάζεται να φαίνεται</h3>
+</code></pre><p>Το <code>useEffect</code> τρέχει μετά τη ζωγραφική, άρα το input υπάρχει ήδη. Με <code>[]</code> γίνεται <strong>μία</strong> φορά, όταν εμφανίζεται το component.</p>
+<p>Και μετά από μια ενέργεια:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">handleClear</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-title function_">setQuery</span>(<span class="hljs-string">&quot;&quot;</span>);                  <span class="hljs-comment">// άδειασε το κείμενο (state)</span>
+  inputRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">focus</span>();     <span class="hljs-comment">// και ξαναδώσε focus (ref)</span>
+};
+</code></pre><p>Εδώ συνεργάζονται: το state για <strong>τι γράφει</strong> το input, το ref για <strong>πού είναι ο κέρσορας</strong>.</p>
+<h3>3. Τιμή που δεν χρειάζεται να φαίνεται</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> intervalRef = useRef&lt;<span class="hljs-built_in">number</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
 
 <span class="hljs-keyword">const</span> <span class="hljs-title function_">start</span> = (<span class="hljs-params"></span>) =&gt; {
@@ -54,6 +132,29 @@
   }
 };
 </code></pre><p>Το id του timer δεν εμφανίζεται πουθενά, οπότε δεν χρειάζεται state.</p>
+<p>Γιατί δεν δουλεύει με απλή μεταβλητή;</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">let</span> <span class="hljs-attr">intervalId</span>: <span class="hljs-built_in">number</span> | <span class="hljs-literal">null</span> = <span class="hljs-literal">null</span>;   <span class="hljs-comment">// ❌</span>
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">start</span> = (<span class="hljs-params"></span>) =&gt; {
+  intervalId = <span class="hljs-built_in">setInterval</span>(...);        <span class="hljs-comment">// το setSeconds προκαλεί render…</span>
+};
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">stop</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-built_in">clearInterval</span>(intervalId!);           <span class="hljs-comment">// …και στο νέο render το intervalId ξαναέγινε null!</span>
+};
+</code></pre><p>Το σώμα του component ξανατρέχει σε κάθε render, οπότε το <code>let</code> «ξεχνάει». Το ref θυμάται.</p>
+<p>Λίγο πιο σωστό <code>start</code>, που δεν ξεκινάει δεύτερο timer αν πατήσεις δύο φορές:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">start</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">if</span> (intervalRef.<span class="hljs-property">current</span> !== <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span>;     <span class="hljs-comment">// τρέχει ήδη</span>
+  intervalRef.<span class="hljs-property">current</span> = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">setSeconds</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s + <span class="hljs-number">1</span>), <span class="hljs-number">1000</span>);
+};
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">stop</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">if</span> (intervalRef.<span class="hljs-property">current</span> !== <span class="hljs-literal">null</span>) {
+    <span class="hljs-built_in">clearInterval</span>(intervalRef.<span class="hljs-property">current</span>);
+    intervalRef.<span class="hljs-property">current</span> = <span class="hljs-literal">null</span>;                 <span class="hljs-comment">// «δεν τρέχει τίποτα»</span>
+  }
+};
+</code></pre><p>💡 Αν η TS σου πει ότι το <code>setInterval</code> επιστρέφει <code>Timeout</code> και όχι <code>number</code>, γράψε <code>useRef&lt;ReturnType&lt;typeof setInterval&gt; | null&gt;(null)</code>. Ταιριάζει σε όποιον τύπο κι αν επιστρέφει.</p>
 <h3>4. <code>useState</code> ή <code>useRef</code>;</h3>
 <table>
 <thead>
@@ -79,14 +180,84 @@
 <td>ό,τι <strong>δεν</strong> φαίνεται (ids, στοιχεία, προηγούμενες τιμές)</td>
 </tr>
 </tbody></table>
-<h3>5. Μέτρημα χωρίς ξαναζωγράφισμα</h3>
+<p>Η ερώτηση που κάνεις: <strong>«Αν αλλάξει αυτή η τιμή, πρέπει να αλλάξει κάτι στην οθόνη;»</strong></p>
+<ul>
+<li>Ναι → <code>useState</code> (δευτερόλεπτα χρονομέτρου, κείμενο, λίστα).</li>
+<li>Όχι → <code>useRef</code> (id timer, στοιχείο της σελίδας, «έχει ήδη σταλεί;»).</li>
+</ul>
+<p>Τι γίνεται αν διαλέξεις λάθος:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// ❌ ref για κάτι που φαίνεται: η οθόνη μένει «κολλημένη»</span>
+<span class="hljs-keyword">const</span> count = <span class="hljs-title function_">useRef</span>(<span class="hljs-number">0</span>);
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{()</span> =&gt;</span> { count.current++; }}&gt;{count.current}<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span></span>   <span class="hljs-comment">// πάντα δείχνει 0</span>
+
+<span class="hljs-comment">// ❌ state για κάτι που δεν φαίνεται: περιττά renders</span>
+<span class="hljs-keyword">const</span> [timerId, setTimerId] = useState&lt;<span class="hljs-built_in">number</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+</code></pre><h3>5. Μέτρημα χωρίς ξαναζωγράφισμα</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> renders = <span class="hljs-title function_">useRef</span>(<span class="hljs-number">0</span>);
 renders.<span class="hljs-property">current</span> = renders.<span class="hljs-property">current</span> + <span class="hljs-number">1</span>;
 <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`Ζωγραφίστηκε <span class="hljs-subst">${renders.current}</span> φορές`</span>);
+</code></pre><p>Αν το έκανες με state (<code>setRenders(r =&gt; r + 1)</code> στο σώμα), κάθε αλλαγή θα προκαλούσε νέο render, που θα άλλαζε ξανά το state… ατελείωτος βρόχος. Με ref μετράς <strong>χωρίς</strong> να επηρεάζεις τίποτα.</p>
+<p>Ένα ακόμα χρήσιμο μοτίβο: θυμάμαι την <strong>προηγούμενη</strong> τιμή.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [count, setCount] = <span class="hljs-title function_">useState</span>(<span class="hljs-number">0</span>);
+<span class="hljs-keyword">const</span> prevCount = <span class="hljs-title function_">useRef</span>(count);
+
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  prevCount.<span class="hljs-property">current</span> = count;     <span class="hljs-comment">// μετά από κάθε render, κράτα την τιμή για «την επόμενη φορά»</span>
+}, [count]);
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Τώρα: {count}, πριν: {prevCount.current}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>
 </code></pre><h3>6. Scroll σε στοιχείο</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> bottomRef = useRef&lt;<span class="hljs-title class_">HTMLDivElement</span>&gt;(<span class="hljs-literal">null</span>);
 bottomRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">scrollIntoView</span>({ <span class="hljs-attr">behavior</span>: <span class="hljs-string">&quot;smooth&quot;</span> });
-</code></pre><h2>Άσκηση (40&#39;)</h2>
+</code></pre><p>Ολοκληρωμένο, π.χ. σε ένα chat που πάει πάντα στο τελευταίο μήνυμα:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">Chat</span> = (<span class="hljs-params">{ messages }: { messages: <span class="hljs-built_in">string</span>[] }</span>) =&gt; {
+  <span class="hljs-keyword">const</span> bottomRef = useRef&lt;<span class="hljs-title class_">HTMLDivElement</span>&gt;(<span class="hljs-literal">null</span>);
+
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    bottomRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">scrollIntoView</span>({ <span class="hljs-attr">behavior</span>: <span class="hljs-string">&quot;smooth&quot;</span> });
+  }, [messages]);             <span class="hljs-comment">// κάθε φορά που έρχεται νέο μήνυμα</span>
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">height:</span> <span class="hljs-attr">200</span>, <span class="hljs-attr">overflowY:</span> &quot;<span class="hljs-attr">auto</span>&quot; }}&gt;</span>
+      {messages.map((m, i) =&gt; <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{i}</span>&gt;</span>{m}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>)}
+      <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">{bottomRef}</span> /&gt;</span>   {/* αόρατο «σημάδι» στο τέλος */}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+  );
+};
+</code></pre><ul>
+<li><code>behavior: &quot;smooth&quot;</code> → κυλάει ομαλά αντί να «πηδήξει».</li>
+<li><code>block: &quot;start&quot;</code> / <code>&quot;center&quot;</code> / <code>&quot;end&quot;</code> → πού θα σταθεί το στοιχείο στην οθόνη.</li>
+</ul>
+<h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ref.current.focus()</code> χωρίς <code>?.</code></td>
+<td><code>ref.current?.focus()</code> (μπορεί να είναι <code>null</code>)</td>
+</tr>
+<tr>
+<td>διαβάζεις <code>ref.current</code> στο JSX για να δείξεις κάτι</td>
+<td>state, αφού πρέπει να φαίνεται</td>
+</tr>
+<tr>
+<td><code>useRef()</code> χωρίς τύπο για στοιχείο</td>
+<td><code>useRef&lt;HTMLInputElement&gt;(null)</code></td>
+</tr>
+<tr>
+<td>ξεχνάς να μηδενίσεις το id μετά το <code>clearInterval</code></td>
+<td><code>intervalRef.current = null</code></td>
+</tr>
+<tr>
+<td>focus μέσα στο σώμα του component</td>
+<td>σε <code>useEffect</code> ή σε handler</td>
+</tr>
+</tbody></table>
+<h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>src/lessons/w05d01/</code>:</p>
 <ol>
 <li><code>SearchBox.tsx</code>: input που παίρνει αυτόματα focus όταν εμφανίζεται.</li>

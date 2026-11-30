@@ -43,12 +43,42 @@
 <td><strong>ασύγχρονο</strong>, θέλει <code>await</code></td>
 </tr>
 </tbody></table>
-<h3>3. Objects και πίνακες</h3>
+<p>Τι σημαίνει «ασύγχρονο» εδώ: η αποθήκευση γίνεται στη μνήμη του κινητού (σε αρχείο), και αυτό παίρνει λίγο χρόνο. Αντί να «παγώσει» η app μέχρι να τελειώσει, το <code>getItem</code> επιστρέφει <strong>Promise</strong> (εβδ. 1), δηλαδή «υπόσχεση ότι θα σου φέρω την τιμή». Με <code>await</code> περιμένεις την απάντηση.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> name = <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;name&quot;</span>);        <span class="hljs-comment">// ❌ name είναι Promise, όχι το κείμενο</span>
+<span class="hljs-keyword">const</span> name = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;name&quot;</span>);  <span class="hljs-comment">// ✅ &quot;Nick&quot; ή null</span>
+</code></pre><p>Το <code>await</code> δουλεύει μόνο μέσα σε <code>async</code> function, άρα:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">handleSave</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&quot;name&quot;</span>, name);
+  <span class="hljs-title class_">Alert</span>.<span class="hljs-title function_">alert</span>(<span class="hljs-string">&quot;Αποθηκεύτηκε!&quot;</span>);
+};
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">AppButton</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;Αποθήκευση&quot;</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{handleSave}</span> /&gt;</span></span>
+</code></pre><p>Τα δεδομένα μένουν όταν κλείνεις την app και όταν κάνεις επανεκκίνηση στο κινητό. Σβήνουν μόνο αν απεγκαταστήσεις την app ή καθαρίσεις τα δεδομένα της.</p>
+<h4>Το <code>null</code></h4>
+<p>Το <code>getItem</code> επιστρέφει <code>null</code> όταν <strong>δεν υπάρχει</strong> τέτοιο κλειδί (π.χ. την πρώτη φορά που ανοίγει η app). Πάντα το χειρίζεσαι:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> name = (<span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;name&quot;</span>)) ?? <span class="hljs-string">&quot;Επισκέπτης&quot;</span>;
+</code></pre><h3>3. Objects και πίνακες</h3>
 <p>Μόνο strings, οπότε <code>JSON</code> όπως στο web:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&quot;todos&quot;</span>, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(todos));
 
 <span class="hljs-keyword">const</span> raw = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;todos&quot;</span>);
 <span class="hljs-keyword">const</span> <span class="hljs-attr">todos</span>: <span class="hljs-title class_">Todo</span>[] = raw ? <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(raw) : [];
+</code></pre><p>Τι γράφεται στ&#39; αλήθεια:</p>
+<pre><code class="hljs">todos = [{ id: &quot;a&quot;, text: &quot;Γάλα&quot;, done: false }]
+           ↓ JSON.stringify
+&quot;[{\&quot;id\&quot;:\&quot;a\&quot;,\&quot;text\&quot;:\&quot;Γάλα\&quot;,\&quot;done\&quot;:false}]&quot;   ← αυτό το κείμενο σώζεται
+           ↓ JSON.parse (στην ανάγνωση)
+[{ id: &quot;a&quot;, text: &quot;Γάλα&quot;, done: false }]
+</code></pre><p>⚠️ Το JSON δεν κρατάει τα πάντα: ένα <code>Date</code> γίνεται string, ένα <code>Set</code>/<code>Map</code> γίνεται <code>{}</code>, οι functions χάνονται. Σώζε απλά δεδομένα (strings, numbers, booleans, πίνακες, objects).</p>
+<p>Αν το αποθηκευμένο κείμενο είναι χαλασμένο (π.χ. από παλιά έκδοση της app), το <code>JSON.parse</code> πετάει σφάλμα. Για ασφάλεια:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> loadTodos = <span class="hljs-title function_">async</span> (): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">Todo</span>[]&gt; =&gt; {
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">const</span> raw = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&quot;todos&quot;</span>);
+    <span class="hljs-keyword">return</span> raw ? <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(raw) : [];
+  } <span class="hljs-keyword">catch</span> {
+    <span class="hljs-keyword">return</span> [];   <span class="hljs-comment">// κάτι πήγε στραβά: ξεκίνα με άδεια λίστα</span>
+  }
+};
 </code></pre><h3>4. Φόρτωση στην αρχή, αποθήκευση σε κάθε αλλαγή</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [todos, setTodos] = useState&lt;<span class="hljs-title class_">Todo</span>[]&gt;([]);
 <span class="hljs-keyword">const</span> [loaded, setLoaded] = <span class="hljs-title function_">useState</span>(<span class="hljs-literal">false</span>);
@@ -69,8 +99,60 @@
   <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&quot;todos&quot;</span>, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(todos));
 }, [todos, loaded]);
 </code></pre><p>⚠️ Χωρίς το <code>loaded</code>, το δεύτερο effect τρέχει <strong>πριν</strong> τελειώσει η φόρτωση και σώζει τον άδειο πίνακα πάνω από τα δεδομένα σου.</p>
+<p>Γιατί γίνεται αυτό, στον χρόνο:</p>
+<pre><code class="hljs">χωρίς loaded:
+render 1: todos = []
+effect 1: ξεκινάει getItem…            (περιμένει τη μνήμη)
+effect 2: setItem(&quot;todos&quot;, &quot;[]&quot;)  ❌   ← έσβησε τα σωσμένα!
+… getItem επιστρέφει &quot;[]&quot; (αυτό που μόλις γράψαμε) → η λίστα μένει άδεια
+
+με loaded:
+render 1: todos = [], loaded = false
+effect 1: ξεκινάει getItem…
+effect 2: loaded = false → return, δεν σώζει τίποτα ✅
+… getItem επιστρέφει τα σωσμένα → setTodos([...]), setLoaded(true)
+render 2: todos = [...], loaded = true
+effect 2: σώζει (τα ίδια, ακίνδυνο) ✅
+</code></pre><p>Με το <code>loaded</code> μπορείς να δείξεις και κάτι όσο φορτώνει:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">if</span> (!loaded) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ActivityIndicator</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span> }} /&gt;</span></span>;
+</code></pre><p>Συνήθως διαρκεί κλάσματα του δευτερολέπτου, αλλά έτσι ο χρήστης δεν βλέπει για μια στιγμή «Καμία εργασία» πριν εμφανιστούν οι δικές του.</p>
+<h4>Ως custom hook</h4>
+<p>Είναι ακριβώς ο κώδικας του <code>useLocalStorage</code> της εβδ. 5, ασύγχρονος:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> useStoredState = &lt;T,&gt;<span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">key</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">initial</span>: T</span>) =&gt;</span> {
+  <span class="hljs-keyword">const</span> [value, setValue] = useState&lt;T&gt;(initial);
+  <span class="hljs-keyword">const</span> [loaded, setLoaded] = <span class="hljs-title function_">useState</span>(<span class="hljs-literal">false</span>);
+
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getItem</span>(key).<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">raw</span>) =&gt;</span> {
+      <span class="hljs-keyword">if</span> (raw) <span class="hljs-title function_">setValue</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(raw));
+      <span class="hljs-title function_">setLoaded</span>(<span class="hljs-literal">true</span>);
+    });
+  }, [key]);
+
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">if</span> (loaded) <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">setItem</span>(key, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(value));
+  }, [key, value, loaded]);
+
+  <span class="hljs-keyword">return</span> [value, setValue, loaded] <span class="hljs-keyword">as</span> <span class="hljs-keyword">const</span>;
+};
+
+<span class="hljs-comment">// χρήση</span>
+<span class="hljs-keyword">const</span> [todos, setTodos, loaded] = useStoredState&lt;<span class="hljs-title class_">Todo</span>[]&gt;(<span class="hljs-string">&quot;todos&quot;</span>, []);
+</code></pre><p>Το <code>.then(...)</code> είναι ο άλλος τρόπος να περιμένεις ένα Promise, χωρίς <code>async</code>/<code>await</code>. Κάνει το ίδιο.</p>
 <h3>5. Με <code>useReducer</code></h3>
 <p>Ίδια ιδέα. Πρόσθεσε ένα action <code>{ type: &quot;load&quot;; todos: Todo[] }</code> και κάνε <code>dispatch</code> όταν φορτώσουν.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// στον reducer</span>
+<span class="hljs-keyword">case</span> <span class="hljs-string">&quot;load&quot;</span>:
+  <span class="hljs-keyword">return</span> action.<span class="hljs-property">todos</span>;      <span class="hljs-comment">// αντικαθιστά όλη τη λίστα με τα σωσμένα</span>
+
+<span class="hljs-comment">// στο component</span>
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-title function_">loadTodos</span>().<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">todos</span>) =&gt;</span> {
+    <span class="hljs-title function_">dispatch</span>({ <span class="hljs-attr">type</span>: <span class="hljs-string">&quot;load&quot;</span>, todos });
+    <span class="hljs-title function_">setLoaded</span>(<span class="hljs-literal">true</span>);
+  });
+}, []);
+</code></pre><p>Στο <code>useReducer</code> της εβδ. 5 είχες βάλει την ανάγνωση στο τρίτο όρισμα. Εδώ <strong>δεν</strong> γίνεται: το τρίτο όρισμα πρέπει να επιστρέψει την τιμή <strong>αμέσως</strong>, ενώ το <code>AsyncStorage</code> χρειάζεται <code>await</code>.</p>
 <h3>6. Τι <strong>δεν</strong> βάζεις στο AsyncStorage</h3>
 <ul>
 <li><strong>Κωδικούς και tokens</strong>: δεν είναι κρυπτογραφημένο. Για αυτά υπάρχει το <code>expo-secure-store</code> (θα το δούμε στο Supabase).</li>
@@ -78,7 +160,52 @@
 </ul>
 <h3>7. Debug: καθάρισμα</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">clear</span>(); <span class="hljs-comment">// σβήνει ΤΑ ΠΑΝΤΑ</span>
-</code></pre><h2>Άσκηση (40&#39;)</h2>
+</code></pre><p>Βολεύει ένα κρυφό κουμπί «Reset» όσο δοκιμάζεις, για να δεις την app όπως την πρώτη φορά. Μην το αφήσεις στην τελική έκδοση.</p>
+<p>Για να δεις τι έχει σωθεί:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> keys = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">getAllKeys</span>();          <span class="hljs-comment">// [&quot;todos&quot;, &quot;name&quot;, …]</span>
+<span class="hljs-keyword">const</span> pairs = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AsyncStorage</span>.<span class="hljs-title function_">multiGet</span>(keys);       <span class="hljs-comment">// [[&quot;todos&quot;, &quot;[…]&quot;], [&quot;name&quot;, &quot;Nick&quot;]]</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(pairs);
+</code></pre><h3>8. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>χωρίς <code>await</code></td>
+<td>παίρνεις Promise αντί για τιμή</td>
+<td><code>await AsyncStorage.getItem(…)</code></td>
+</tr>
+<tr>
+<td><code>setItem(&quot;todos&quot;, todos)</code></td>
+<td>σφάλμα: θέλει string</td>
+<td><code>JSON.stringify(todos)</code></td>
+</tr>
+<tr>
+<td>δεν ελέγχεις για <code>null</code></td>
+<td><code>JSON.parse(null)</code> → <code>null</code>, σκάει στο <code>.map</code></td>
+<td><code>raw ? JSON.parse(raw) : []</code></td>
+</tr>
+<tr>
+<td>σώζεις πριν φορτώσεις</td>
+<td>σβήνονται τα δεδομένα</td>
+<td>σημαία <code>loaded</code></td>
+</tr>
+<tr>
+<td><code>npm install</code> αντί για <code>npx expo install</code></td>
+<td>πιθανή λάθος έκδοση</td>
+<td><code>npx expo install …</code></td>
+</tr>
+<tr>
+<td>token/κωδικός στο AsyncStorage</td>
+<td>αποθηκεύεται ακρυπτογράφητο</td>
+<td><code>expo-secure-store</code></td>
+</tr>
+</tbody></table>
+<h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>projects/todo-app</code>:</p>
 <ol>
 <li>Εγκατάστησε το AsyncStorage.</li>

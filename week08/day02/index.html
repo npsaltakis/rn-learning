@@ -15,7 +15,21 @@
 <main><h1>Εβδ. 8 – Μέρα 2: TanStack Query (1)</h1>
 <p>Θυμάσαι το <code>useFetch</code> με τα 3 state, το <code>ignore</code> και το <code>finally</code>; Και δεν είχε cache, retry ή refresh. Το <strong>TanStack Query</strong> (παλιότερα «React Query») τα κάνει όλα αυτά, και είναι το standard για κλήσεις API σε React και React Native.</p>
 <h2>Θεωρία (20&#39;)</h2>
-<h3>1. Εγκατάσταση και Provider</h3>
+<h3>0. Τι λύνει</h3>
+<p>Θυμήσου το fetch της εβδ. 4, μέρα 5: 3 states (<code>data</code>, <code>loading</code>, <code>error</code>), ένα <code>useEffect</code>, <code>try/catch/finally</code>, ένα <code>ignore</code> για τις παλιές απαντήσεις. Και πάλι, έλειπαν πράγματα:</p>
+<ul>
+<li>Πας στις λεπτομέρειες και γυρνάς πίσω: η λίστα <strong>ξαναφορτώνει</strong> από την αρχή.</li>
+<li>Δύο οθόνες θέλουν τα ίδια δεδομένα: γίνονται <strong>δύο</strong> ίδια fetch.</li>
+<li>Χάθηκε για λίγο το σήμα: σφάλμα, ενώ με μια δεύτερη προσπάθεια θα πετύχαινε.</li>
+</ul>
+<p>Το TanStack Query είναι μια <strong>«αποθήκη» (cache) για δεδομένα από servers</strong>. Εσύ του λες «αυτά τα δεδομένα λέγονται <code>[&quot;shows&quot;, &quot;rocky&quot;]</code> και φέρνονται με αυτή τη function». Αυτό αναλαμβάνει το πότε θα τα φέρει, αν θα τα ξαναφέρει, πού θα τα κρατάει και τι θα δείξει όσο περιμένεις.</p>
+<pre><code class="hljs">             ┌──────────── QueryClient (cache) ─────────────┐
+Οθόνη Α ───▶ │ [&quot;shows&quot;,&quot;rocky&quot;] → [ …σειρές… ]  (φρέσκα)  │ ◀─── Οθόνη Β
+useQuery     │ [&quot;show&quot;, &quot;42&quot;]    → { …σειρά… }   (παλιά)    │      useQuery
+             └──────────────────────────────────────────────┘
+                        ↑ fetch μόνο όταν χρειάζεται
+                     TVmaze API
+</code></pre><h3>1. Εγκατάσταση και Provider</h3>
 <pre><code class="hljs">npm install @tanstack/react-query
 </code></pre><p>Στο <code>app/_layout.tsx</code>:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">QueryClient</span>, <span class="hljs-title class_">QueryClientProvider</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@tanstack/react-query&quot;</span>;
@@ -30,6 +44,8 @@
   );
 }
 </code></pre><p>Το <code>queryClient</code> φτιάχνεται <strong>έξω</strong> από το component (μία φορά).</p>
+<p>Γιατί έξω; Το σώμα του component ξανατρέχει σε κάθε render (εβδ. 3). Αν το <code>new QueryClient()</code> ήταν μέσα, κάθε render θα έφτιαχνε <strong>καινούρια</strong>, άδεια cache, και θα χανόταν ό,τι είχες φέρει.</p>
+<p>Το <code>QueryClientProvider</code> είναι ένας Provider σαν αυτούς του Context (εβδ. 5): κάνει την cache διαθέσιμη σε όλες τις οθόνες από κάτω. Γι&#39; αυτό μπαίνει στο <strong>root</strong> <code>_layout.tsx</code>, γύρω από όλα.</p>
 <h3>2. <code>useQuery</code></h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useQuery } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@tanstack/react-query&quot;</span>;
 
@@ -52,7 +68,48 @@
   <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">FlatList</span> <span class="hljs-attr">data</span>=<span class="hljs-string">{data}</span> <span class="hljs-attr">...</span> /&gt;</span></span>;
 }
 </code></pre><p>Αυτό ήταν. Χωρίς <code>useState</code>, χωρίς <code>useEffect</code>.</p>
-<h3>3. Το <code>queryKey</code>: η «ταυτότητα» των δεδομένων</h3>
+<p>Δύο κομμάτια:</p>
+<ul>
+<li>Η <strong><code>fetchShows</code></strong> είναι απλή async function: φέρνει δεδομένα ή πετάει σφάλμα. Δεν ξέρει τίποτα από React. Μπορείς να τη δοκιμάσεις και μόνη της.</li>
+<li>Το <strong><code>useQuery</code></strong> τη «δένει» με το component: την καλεί όταν πρέπει και σου δίνει την κατάσταση.</li>
+</ul>
+<p>Ο κανόνας για την <code>queryFn</code>: <strong>ή επιστρέφει δεδομένα ή πετάει σφάλμα</strong>. Γι&#39; αυτό το <code>if (!res.ok) throw …</code> είναι απαραίτητο: χωρίς αυτό, ένα 404 θα έφτανε στο <code>data</code> σαν «επιτυχία» (θυμάσαι τον πίνακα της εβδ. 4;).</p>
+<p>Σύγκριση με την εβδ. 4:</p>
+<table>
+<thead>
+<tr>
+<th>Εβδ. 4 (με το χέρι)</th>
+<th>TanStack Query</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>const [shows, setShows] = useState([])</code></td>
+<td><code>data</code></td>
+</tr>
+<tr>
+<td><code>const [loading, setLoading] = useState(true)</code></td>
+<td><code>isPending</code></td>
+</tr>
+<tr>
+<td><code>const [error, setError] = useState(null)</code></td>
+<td><code>error</code></td>
+</tr>
+<tr>
+<td><code>useEffect(() =&gt; { … }, [query])</code></td>
+<td><code>queryKey: [&quot;shows&quot;, query]</code></td>
+</tr>
+<tr>
+<td><code>let ignore = false</code> + cleanup</td>
+<td>(γίνεται μόνο του)</td>
+</tr>
+<tr>
+<td><code>try / catch / finally</code></td>
+<td><code>throw</code> μέσα στην <code>queryFn</code></td>
+</tr>
+</tbody></table>
+<p>Το <code>ActivityIndicator</code> (από το <code>react-native</code>) είναι ο κύκλος φόρτωσης του κινητού:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">ActivityIndicator</span> size=<span class="hljs-string">&quot;large&quot;</span> color=<span class="hljs-string">&quot;#e50914&quot;</span> style={{ <span class="hljs-attr">flex</span>: <span class="hljs-number">1</span> }} /&gt;
+</code></pre><h3>3. Το <code>queryKey</code>: η «ταυτότητα» των δεδομένων</h3>
 <ul>
 <li>Είναι πίνακας: <code>[&quot;shows&quot;, query]</code>, <code>[&quot;show&quot;, id]</code>.</li>
 <li>Ίδιο key σε δύο οθόνες σημαίνει <strong>ένα</strong> fetch, και τα δεδομένα μοιράζονται από την cache.</li>
@@ -62,6 +119,17 @@
   <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;shows&quot;</span>, query],
   <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">fetchShows</span>(query),
 });
+</code></pre><p>Σκέψου το <code>queryKey</code> σαν <strong>ετικέτα σε συρτάρι</strong> της cache:</p>
+<pre><code class="hljs">[&quot;shows&quot;, &quot;rocky&quot;]   → συρτάρι με τα αποτελέσματα για «rocky»
+[&quot;shows&quot;, &quot;alien&quot;]   → άλλο συρτάρι
+[&quot;show&quot;, &quot;42&quot;]       → η σειρά με id 42
+</code></pre><p>Γράφεις «rocky», μετά «alien», μετά ξανά «rocky»: το τρίτο εμφανίζεται <strong>αμέσως</strong>, γιατί το συρτάρι του υπάρχει ήδη.</p>
+<p>Κανόνας: <strong>ό,τι χρησιμοποιεί η <code>queryFn</code>, μπαίνει και στο <code>queryKey</code>.</strong> Είναι σαν τα dependencies του <code>useEffect</code>.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// ❌ το query δεν είναι στο key: αλλάζει η αναζήτηση, αλλά το key είναι το ίδιο → κανένα νέο fetch</span>
+<span class="hljs-title function_">useQuery</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;shows&quot;</span>], <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">fetchShows</span>(query) });
+
+<span class="hljs-comment">// ✅</span>
+<span class="hljs-title function_">useQuery</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;shows&quot;</span>, query], <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">fetchShows</span>(query) });
 </code></pre><h3>4. Τι παίρνεις δωρεάν</h3>
 <ul>
 <li><strong>Cache:</strong> πας στις λεπτομέρειες και επιστρέφεις, και η λίστα εμφανίζεται αμέσως.</li>
@@ -69,6 +137,12 @@
 <li><strong>Χωρίς διπλές κλήσεις:</strong> 3 components ζητάνε το ίδιο key, και γίνεται 1 fetch.</li>
 <li><strong>Παλιές απαντήσεις:</strong> δεν χρειάζεσαι πια το <code>ignore</code>.</li>
 </ul>
+<p>Η cache στην πράξη:</p>
+<pre><code class="hljs">1. Ανοίγεις τη λίστα     → [&quot;shows&quot;,&quot;rocky&quot;] δεν υπάρχει → isPending → fetch → λίστα
+2. Πατάς μια σειρά       → πας στις λεπτομέρειες
+3. «Πίσω»                → [&quot;shows&quot;,&quot;rocky&quot;] υπάρχει → η λίστα εμφανίζεται ΑΜΕΣΩΣ
+                            (και στο παρασκήνιο ελέγχει αν άλλαξε κάτι)
+</code></pre><p>Ο χρήστης δεν βλέπει ποτέ ξανά τον κύκλο φόρτωσης για κάτι που έχει ήδη δει.</p>
 <h3>5. Χρήσιμα πεδία</h3>
 <table>
 <thead>
@@ -98,13 +172,70 @@
 <td>ξανά fetch, π.χ. για pull-to-refresh</td>
 </tr>
 </tbody></table>
-<h3>6. Pull-to-refresh σε μία γραμμή</h3>
+<p><code>isPending</code> ή <code>isFetching</code>;</p>
+<pre><code class="hljs">πρώτη φορά, χωρίς δεδομένα:     isPending = true,  isFetching = true   → δείξε κύκλο σε όλη την οθόνη
+έχεις δεδομένα, ανανεώνεις:     isPending = false, isFetching = true   → δείξε τα δεδομένα + μικρή ένδειξη
+όλα έτοιμα:                     isPending = false, isFetching = false
+</code></pre><p>Συνήθως: <code>isPending</code> για τον μεγάλο κύκλο, <code>isFetching</code> για το pull-to-refresh.</p>
+<p>Μετά τους ελέγχους <code>if (isPending)</code> και <code>if (error)</code>, η TS ξέρει ότι το <code>data</code> <strong>υπάρχει</strong>, όπως με το <code>if (!movie)</code> της εβδ. 7.</p>
+<p>Τι γίνεται με τα σφάλματα: πριν εμφανιστεί το <code>error</code>, το Query έχει ήδη ξαναδοκιμάσει 3 φορές (με αναμονή ανάμεσα). Γι&#39; αυτό, αν κάνεις επίτηδες λάθος URL για δοκιμή, το μήνυμα αργεί μερικά δευτερόλεπτα. Για γρηγορότερες δοκιμές: <code>retry: false</code> στο <code>useQuery</code>.</p>
+<p>Ένα κουμπί «Ξαναδοκίμασε» στο σφάλμα:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">if</span> (error)
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span>, <span class="hljs-attr">justifyContent:</span> &quot;<span class="hljs-attr">center</span>&quot;, <span class="hljs-attr">alignItems:</span> &quot;<span class="hljs-attr">center</span>&quot;, <span class="hljs-attr">gap:</span> <span class="hljs-attr">12</span> }}&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Σφάλμα: {error.message}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">AppButton</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;Ξαναδοκίμασε&quot;</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{()</span> =&gt;</span> refetch()} /&gt;
+    <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  );
+</code></pre><h3>6. Pull-to-refresh σε μία γραμμή</h3>
 <pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">FlatList</span> refreshing={isFetching} onRefresh={refetch} ... /&gt;
 </code></pre><h3>7. Οργάνωση</h3>
 <p>Βάλε τις functions του API σε <code>api/shows.ts</code> και τα hooks σε <code>hooks/useShows.ts</code>:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">useShows</span> = (<span class="hljs-params"><span class="hljs-attr">q</span>: <span class="hljs-built_in">string</span></span>) =&gt;
   <span class="hljs-title function_">useQuery</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;shows&quot;</span>, q], <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">fetchShows</span>(q) });
-</code></pre><h2>Άσκηση (40&#39;)</h2>
+</code></pre><pre><code class="hljs">api/
+  shows.ts         ← fetchShows, getShow: «πώς μιλάω με τον server»
+hooks/
+  useShows.ts      ← useShows, useShow: «πώς τα χρησιμοποιεί η app»
+app/
+  (tabs)/index.tsx ← const { data } = useShows(query);
+</code></pre><p>Έτσι η οθόνη δεν ξέρει ούτε URL ούτε <code>queryKey</code>. Αν αλλάξεις API, αλλάζεις μόνο το <code>api/shows.ts</code>. Είναι το custom hook της εβδ. 5, πάνω στο <code>useQuery</code>.</p>
+<h3>8. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>new QueryClient()</code> μέσα στο component</td>
+<td>η cache χάνεται σε κάθε render</td>
+<td>έξω από το component</td>
+</tr>
+<tr>
+<td>ξεχνάς τον <code>QueryClientProvider</code></td>
+<td>«No QueryClient set»</td>
+<td>στο root <code>_layout.tsx</code></td>
+</tr>
+<tr>
+<td>δεν κάνεις <code>throw</code> στο <code>!res.ok</code></td>
+<td>το 404 φαίνεται ως δεδομένα</td>
+<td><code>if (!res.ok) throw new Error(…)</code></td>
+</tr>
+<tr>
+<td>το <code>query</code> λείπει από το <code>queryKey</code></td>
+<td>δεν ξαναφέρνει όταν αλλάζει</td>
+<td><code>[&quot;shows&quot;, query]</code></td>
+</tr>
+<tr>
+<td><code>queryFn: fetchShows(query)</code></td>
+<td>τρέχει αμέσως, όχι όταν πρέπει</td>
+<td><code>queryFn: () =&gt; fetchShows(query)</code></td>
+</tr>
+</tbody></table>
+<h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>rn-lab</code>:</p>
 <ol>
 <li>Εγκατάσταση και <code>QueryClientProvider</code> στο root layout.</li>

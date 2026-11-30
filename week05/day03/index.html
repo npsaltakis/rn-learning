@@ -20,6 +20,26 @@
  └─ Layout (theme)          ← δεν το χρειάζεται, απλώς το περνάει
      └─ Sidebar (theme)     ← ούτε αυτό
          └─ Button (theme)  ← μόνο αυτό το χρειάζεται
+</code></pre><p>Σε κώδικα:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">App</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> [theme, setTheme] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;light&quot;</span>);
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Layout</span> <span class="hljs-attr">theme</span>=<span class="hljs-string">{theme}</span> /&gt;</span></span>;
+};
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">Layout</span> = (<span class="hljs-params">{ theme }: { theme: <span class="hljs-built_in">string</span> }</span>) =&gt; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Sidebar</span> <span class="hljs-attr">theme</span>=<span class="hljs-string">{theme}</span> /&gt;</span></span>;   <span class="hljs-comment">// απλώς το περνάει</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">Sidebar</span> = (<span class="hljs-params">{ theme }: { theme: <span class="hljs-built_in">string</span> }</span>) =&gt; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">theme</span>=<span class="hljs-string">{theme}</span> /&gt;</span></span>;   <span class="hljs-comment">// απλώς το περνάει</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">Button</span> = (<span class="hljs-params">{ theme }: { theme: <span class="hljs-built_in">string</span> }</span>) =&gt; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">button</span>&gt;</span>Θέμα: {theme}<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span></span>;
+</code></pre><p>Το <code>Layout</code> και το <code>Sidebar</code> έχουν ένα prop που δεν χρησιμοποιούν. Αν αύριο χρειαστεί το θέμα κι άλλο ένα component, θα πρέπει να ανοίξεις «τούνελ» από πάνω μέχρι κάτω.</p>
+<h4>Η ιδέα του Context με μια εικόνα</h4>
+<p>Αντί να περνάς το νερό από χέρι σε χέρι, βάζεις <strong>σωλήνα</strong> σε όλο το κτίριο. Όποιος διψάει, ανοίγει τη βρύση του, σε όποιον όροφο κι αν είναι.</p>
+<ul>
+<li>Ο <strong>Provider</strong> είναι ο σωλήνας: «παρέχει» την τιμή σε ό,τι βρίσκεται από κάτω του.</li>
+<li>Το <strong><code>useContext</code></strong> είναι η βρύση: κάθε component που το καλεί παίρνει την τιμή κατευθείαν.</li>
+</ul>
+<pre><code class="hljs">App
+ └─ &lt;ThemeProvider&gt;  ← εδώ «μπαίνει» η τιμή
+     └─ Layout                 (δεν ξέρει τίποτα για θέμα)
+         └─ Sidebar            (ούτε αυτό)
+             └─ Button  ← useTheme() → παίρνει το θέμα κατευθείαν
 </code></pre><h3>2. Τα 3 βήματα</h3>
 <p><strong>α. Δημιουργία</strong> (<code>src/context/ThemeContext.tsx</code>):</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { createContext, useContext, useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
@@ -29,7 +49,12 @@
 <span class="hljs-keyword">type</span> <span class="hljs-title class_">ThemeContextValue</span> = { <span class="hljs-attr">theme</span>: <span class="hljs-title class_">Theme</span>; <span class="hljs-attr">toggle</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span> };
 
 <span class="hljs-keyword">const</span> <span class="hljs-title class_">ThemeContext</span> = createContext&lt;<span class="hljs-title class_">ThemeContextValue</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
-</code></pre><p><strong>β. Provider: «παρέχει» την τιμή σε όλα τα παιδιά του</strong></p>
+</code></pre><ul>
+<li>Το <code>createContext</code> φτιάχνει το «κανάλι». Δεν κρατάει ακόμα τιμή.</li>
+<li>Ο τύπος <code>ThemeContextValue</code> περιγράφει <strong>τι</strong> θα κυκλοφορεί: το θέμα και μια function για αλλαγή.</li>
+<li>Το <code>null</code> είναι η τιμή που παίρνει όποιος το διαβάσει <strong>χωρίς</strong> Provider από πάνω (και θα το χρησιμοποιήσουμε για να πιάσουμε αυτό το λάθος).</li>
+</ul>
+<p><strong>β. Provider: «παρέχει» την τιμή σε όλα τα παιδιά του</strong></p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">ThemeProvider</span> = (<span class="hljs-params">{ children }: { children: ReactNode }</span>) =&gt; {
   <span class="hljs-keyword">const</span> [theme, setTheme] = useState&lt;<span class="hljs-title class_">Theme</span>&gt;(<span class="hljs-string">&quot;light&quot;</span>);
   <span class="hljs-keyword">const</span> <span class="hljs-title function_">toggle</span> = (<span class="hljs-params"></span>) =&gt; <span class="hljs-title function_">setTheme</span>(<span class="hljs-function">(<span class="hljs-params">t</span>) =&gt;</span> (t === <span class="hljs-string">&quot;light&quot;</span> ? <span class="hljs-string">&quot;dark&quot;</span> : <span class="hljs-string">&quot;light&quot;</span>));
@@ -40,7 +65,12 @@
     <span class="hljs-tag">&lt;/<span class="hljs-name">ThemeContext.Provider</span>&gt;</span></span>
   );
 };
-</code></pre><p><strong>γ. Ένα δικό σου hook για εύκολη χρήση</strong></p>
+</code></pre><ul>
+<li>Ο Provider είναι <strong>κανονικό component</strong> με κανονικό <code>useState</code>. Το Context δεν κρατάει δεδομένα μόνο του: απλώς <strong>μεταφέρει</strong> ό,τι του δίνεις στο <code>value</code>.</li>
+<li>Το <code>children</code> είναι ό,τι βάλεις ανάμεσα στο <code>&lt;ThemeProvider&gt;</code> και το <code>&lt;/ThemeProvider&gt;</code>. Ο τύπος <code>ReactNode</code> σημαίνει «οτιδήποτε μπορεί να ζωγραφιστεί».</li>
+<li>Όταν αλλάζει το <code>theme</code>, ο Provider ξαναζωγραφίζεται και <strong>όλα</strong> τα components που διαβάζουν το context παίρνουν τη νέα τιμή.</li>
+</ul>
+<p><strong>γ. Ένα δικό σου hook για εύκολη χρήση</strong></p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">useTheme</span> = (<span class="hljs-params"></span>) =&gt; {
   <span class="hljs-keyword">const</span> ctx = <span class="hljs-title function_">useContext</span>(<span class="hljs-title class_">ThemeContext</span>);
   <span class="hljs-keyword">if</span> (!ctx) {
@@ -48,7 +78,12 @@
   }
   <span class="hljs-keyword">return</span> ctx;
 };
-</code></pre><h3>3. Χρήση</h3>
+</code></pre><p>Αυτό είναι custom hook (από χθες!). Κερδίζεις δύο πράγματα:</p>
+<ol>
+<li>Τα components γράφουν <code>useTheme()</code> αντί για <code>useContext(ThemeContext)</code> και δεν χρειάζεται να κάνουν import το ίδιο το context.</li>
+<li>Αν ξεχάσεις τον Provider, παίρνεις <strong>καθαρό μήνυμα λάθους</strong> αντί για ένα μυστήριο «Cannot read properties of null». Και μετά το <code>if</code>, η TS ξέρει ότι το <code>ctx</code> δεν είναι <code>null</code>.</li>
+</ol>
+<h3>3. Χρήση</h3>
 <p><code>main.tsx</code> ή <code>App.tsx</code>: τυλίγεις όλη την app:</p>
 <pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">ThemeProvider</span>&gt;
   <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">App</span> /&gt;</span></span>
@@ -58,13 +93,114 @@
   <span class="hljs-keyword">const</span> { theme, toggle } = <span class="hljs-title function_">useTheme</span>();
   <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{toggle}</span>&gt;</span>Θέμα: {theme}<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span></span>;
 };
-</code></pre><h3>4. Πότε <strong>ναι</strong>, πότε <strong>όχι</strong></h3>
+</code></pre><p>Και για να αλλάζουν τα χρώματα:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">Card</span> = (<span class="hljs-params">{ children }: { children: ReactNode }</span>) =&gt; {
+  <span class="hljs-keyword">const</span> { theme } = <span class="hljs-title function_">useTheme</span>();
+  <span class="hljs-keyword">const</span> dark = theme === <span class="hljs-string">&quot;dark&quot;</span>;
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>
+      <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span>
+        <span class="hljs-attr">background:</span> <span class="hljs-attr">dark</span> ? &quot;#<span class="hljs-attr">222</span>&quot; <span class="hljs-attr">:</span> &quot;#<span class="hljs-attr">fff</span>&quot;,
+        <span class="hljs-attr">color:</span> <span class="hljs-attr">dark</span> ? &quot;#<span class="hljs-attr">eee</span>&quot; <span class="hljs-attr">:</span> &quot;#<span class="hljs-attr">222</span>&quot;,
+        <span class="hljs-attr">padding:</span> <span class="hljs-attr">16</span>,
+        <span class="hljs-attr">borderRadius:</span> <span class="hljs-attr">8</span>,
+      }}
+    &gt;</span>
+      {children}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+  );
+};
+</code></pre><p>Το <code>Layout</code> και το <code>Sidebar</code> στη μέση δεν αλλάζουν καθόλου.</p>
+<h4>Πολλοί Providers</h4>
+<p>Μπορείς να έχεις όσα contexts θες. Τα «φωλιάζεις»:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">ThemeProvider</span>&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">UserProvider</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">App</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">UserProvider</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">ThemeProvider</span>&gt;
+</code></pre><p>Κάθε component διαβάζει όποιο χρειάζεται: <code>useTheme()</code>, <code>useUser()</code> ή και τα δύο.</p>
+<h4>Ένα ακόμα παράδειγμα: συνδεδεμένος χρήστης</h4>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">type</span> <span class="hljs-title class_">User</span> = { <span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span> };
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">UserContextValue</span> = {
+  <span class="hljs-attr">user</span>: <span class="hljs-title class_">User</span> | <span class="hljs-literal">null</span>;
+  <span class="hljs-attr">login</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span></span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+  <span class="hljs-attr">logout</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span>;
+};
+
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">UserContext</span> = createContext&lt;<span class="hljs-title class_">UserContextValue</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">UserProvider</span> = (<span class="hljs-params">{ children }: { children: ReactNode }</span>) =&gt; {
+  <span class="hljs-keyword">const</span> [user, setUser] = useState&lt;<span class="hljs-title class_">User</span> | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>);
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">login</span> = (<span class="hljs-params"><span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span></span>) =&gt; <span class="hljs-title function_">setUser</span>({ name });
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">logout</span> = (<span class="hljs-params"></span>) =&gt; <span class="hljs-title function_">setUser</span>(<span class="hljs-literal">null</span>);
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">UserContext.Provider</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">user</span>, <span class="hljs-attr">login</span>, <span class="hljs-attr">logout</span> }}&gt;</span>
+      {children}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">UserContext.Provider</span>&gt;</span></span>
+  );
+};
+</code></pre><p>Η λογική (<code>login</code>, <code>logout</code>) ζει <strong>μέσα</strong> στον Provider. Τα components απλώς καλούν <code>login(&quot;Νίκος&quot;)</code> και δεν ξέρουν πώς γίνεται.</p>
+<h3>4. Πότε <strong>ναι</strong>, πότε <strong>όχι</strong></h3>
 <ul>
 <li>✅ Τιμές που χρειάζεται «όλη η app»: θέμα, χρήστης, γλώσσα, ρυθμίσεις.</li>
 <li>❌ Για να αποφύγεις 1–2 επίπεδα props: απλώς πέρνα τα props.</li>
 <li>❌ Για δεδομένα που αλλάζουν πολύ συχνά: κάθε αλλαγή ξαναζωγραφίζει όλα όσα το χρησιμοποιούν. Για global state στην εβδ. 8 θα δούμε το <strong>Zustand</strong>.</li>
 </ul>
 <p>💡 Στο Expo Router θα βάζεις τους Providers στο <code>app/_layout.tsx</code>, που τυλίγει όλες τις οθόνες.</p>
+<p>Σύγκριση με όσα ξέρεις:</p>
+<table>
+<thead>
+<tr>
+<th>Τρόπος</th>
+<th>Πότε</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>useState</code> στο component</td>
+<td>μόνο αυτό το component το χρειάζεται</td>
+</tr>
+<tr>
+<td>Lifting state up + props</td>
+<td>γονιός και λίγα παιδιά (1–2 επίπεδα)</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>πολλά components, σε διάφορα σημεία και βάθη</td>
+</tr>
+</tbody></table>
+<h3>5. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ξεχνάς τον Provider</td>
+<td><code>ctx</code> είναι <code>null</code></td>
+<td>τύλιξε την app (και το <code>useTheme</code> σου το λέει)</td>
+</tr>
+<tr>
+<td>component <strong>έξω</strong> από τον Provider</td>
+<td>δεν βλέπει την τιμή</td>
+<td>ο Provider πρέπει να είναι <strong>πάνω</strong> από όποιον τη διαβάζει</td>
+</tr>
+<tr>
+<td><code>useContext</code> σε απλή function</td>
+<td>σπάει τους κανόνες των hooks</td>
+<td>μόνο σε component ή hook</td>
+</tr>
+<tr>
+<td>όλη η app σε ένα τεράστιο context</td>
+<td>κάθε αλλαγή ξαναζωγραφίζει τα πάντα</td>
+<td>ένα context ανά «θέμα» (theme, user…)</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <ol>
 <li>Φτιάξε το <code>ThemeContext</code> όπως στη θεωρία και τύλιξε την app.</li>

@@ -40,6 +40,42 @@
 </tr>
 </tbody></table>
 <h2>Θεωρία (20&#39;)</h2>
+<h3>0. Ποιο πρόβλημα λύνει</h3>
+<p>Θυμήσου την εβδ. 7: η ταινία που πρόσθετες στο modal «Νέα ταινία» <strong>δεν</strong> εμφανιζόταν στη λίστα, γιατί το state ζούσε σε άλλη οθόνη. Και η ❤️ στις λεπτομέρειες δεν μπορεί να ενημερώσει το tab «Αγαπημένα».</p>
+<p>Λύσεις που ξέρεις:</p>
+<ul>
+<li><strong>Lifting state up</strong> (εβδ. 4): οι οθόνες του router δεν είναι «παιδιά» σου με props, άρα δεν βολεύει.</li>
+<li><strong>Context</strong> (εβδ. 5): δουλεύει, αλλά θέλει Provider, <code>createContext</code>, custom hook, έλεγχο για <code>null</code>, και ξαναζωγραφίζει όλους όσοι το διαβάζουν σε κάθε αλλαγή.</li>
+</ul>
+<p>Το <strong>Zustand</strong> είναι ένα «κοινό κουτί» έξω από όλα τα components. Όποιο component θέλει, διαβάζει από αυτό ή το αλλάζει, και ξαναζωγραφίζονται <strong>μόνο</strong> όσα επηρεάστηκαν.</p>
+<pre><code class="hljs">        ┌──────── useFavorites (store) ────────┐
+        │ ids: [1, 7]                           │
+        │ toggle(id), clear()                   │
+        └───────────────────────────────────────┘
+          ▲ διαβάζει        ▲ toggle(7)       ▲ διαβάζει
+   tab «Ταινίες»     οθόνη λεπτομερειών    tab «Αγαπημένα»
+    (❤️ στις κάρτες)       (❤️ κουμπί)       (λίστα + badge)
+</code></pre><p>Πού μπαίνει τι:</p>
+<table>
+<thead>
+<tr>
+<th>Είδος state</th>
+<th>Εργαλείο</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ένα component μόνο (ανοιχτό μενού, κείμενο input)</td>
+<td><code>useState</code></td>
+</tr>
+<tr>
+<td>δεδομένα από server (σειρές, σχόλια)</td>
+<td>TanStack Query</td>
+</tr>
+<tr>
+<td>κοινό state της app (αγαπημένα, καλάθι, ρυθμίσεις)</td>
+<td><strong>Zustand</strong></td>
+</tr>
+</tbody></table>
 <h3>1. Εγκατάσταση</h3>
 <pre><code class="hljs">npm install zustand
 </code></pre><h3>2. Δημιουργία store: <code>stores/favorites.ts</code></h3>
@@ -64,6 +100,39 @@
 <li>Ίδιος κανόνας με το React: νέος πίνακας, όχι <code>push</code>.</li>
 <li>Χωρίς Provider! Απλώς κάνεις import το hook.</li>
 </ul>
+<p>Διάβασέ το κομμάτι-κομμάτι:</p>
+<ul>
+<li><code>create&lt;FavoritesState&gt;()(…)</code> φτιάχνει το store και σου δίνει πίσω ένα <strong>hook</strong> (<code>useFavorites</code>). Οι διπλές παρενθέσεις <code>()(</code> είναι κόλπο για να δουλεύουν σωστά οι τύποι της TS. Απλώς γράψ&#39; το έτσι.</li>
+<li>Η function <code>(set) =&gt; ({ … })</code> επιστρέφει την <strong>αρχική κατάσταση</strong>: τα δεδομένα (<code>ids: []</code>) <strong>και</strong> τις functions που τα αλλάζουν (<code>toggle</code>, <code>clear</code>), όλα μαζί σε ένα object.</li>
+<li>Το <code>set</code> είναι σαν το <code>setState</code>, με δύο μορφές:</li>
+</ul>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">set</span>({ <span class="hljs-attr">ids</span>: [] });                              <span class="hljs-comment">// νέα τιμή κατευθείαν</span>
+<span class="hljs-title function_">set</span>(<span class="hljs-function">(<span class="hljs-params">state</span>) =&gt;</span> ({ <span class="hljs-attr">ids</span>: [...state.<span class="hljs-property">ids</span>, <span class="hljs-number">5</span>] }));  <span class="hljs-comment">// από την παλιά (σαν το prev)</span>
+</code></pre><ul>
+<li>Το <code>set</code> <strong>ενώνει</strong> ό,τι του δίνεις με το υπόλοιπο state. Αν το store είχε και <code>sort: &quot;az&quot;</code>, το <code>set({ ids: [] })</code> αφήνει το <code>sort</code> όπως είναι. Δεν χρειάζεται <code>...state</code>.</li>
+</ul>
+<p>Είναι σαν τον reducer της εβδ. 5: όλη η λογική σε ένα αρχείο. Η διαφορά είναι ότι αντί για <code>dispatch({ type: &quot;toggle&quot;, id })</code> καλείς κατευθείαν <code>toggle(id)</code>.</p>
+<p>Ένα ακόμα παράδειγμα, καλάθι:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">type</span> <span class="hljs-title class_">CartItem</span> = { <span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">qty</span>: <span class="hljs-built_in">number</span> };
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">CartState</span> = {
+  <span class="hljs-attr">items</span>: <span class="hljs-title class_">CartItem</span>[];
+  <span class="hljs-attr">add</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">item</span>: <span class="hljs-title class_">Omit</span>&lt;<span class="hljs-title class_">CartItem</span>, <span class="hljs-string">&quot;qty&quot;</span>&gt;</span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+  <span class="hljs-attr">remove</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt;</span> <span class="hljs-built_in">void</span>;
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> useCart = create&lt;<span class="hljs-title class_">CartState</span>&gt;()(<span class="hljs-function">(<span class="hljs-params">set</span>) =&gt;</span> ({
+  <span class="hljs-attr">items</span>: [],
+  <span class="hljs-attr">add</span>: <span class="hljs-function">(<span class="hljs-params">item</span>) =&gt;</span>
+    <span class="hljs-title function_">set</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> {
+      <span class="hljs-keyword">const</span> existing = s.<span class="hljs-property">items</span>.<span class="hljs-title function_">find</span>(<span class="hljs-function">(<span class="hljs-params">i</span>) =&gt;</span> i.<span class="hljs-property">id</span> === item.<span class="hljs-property">id</span>);
+      <span class="hljs-keyword">return</span> existing
+        ? { <span class="hljs-attr">items</span>: s.<span class="hljs-property">items</span>.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">i</span>) =&gt;</span> (i.<span class="hljs-property">id</span> === item.<span class="hljs-property">id</span> ? { ...i, <span class="hljs-attr">qty</span>: i.<span class="hljs-property">qty</span> + <span class="hljs-number">1</span> } : i)) }
+        : { <span class="hljs-attr">items</span>: [...s.<span class="hljs-property">items</span>, { ...item, <span class="hljs-attr">qty</span>: <span class="hljs-number">1</span> }] };
+    }),
+  <span class="hljs-attr">remove</span>: <span class="hljs-function">(<span class="hljs-params">id</span>) =&gt;</span> <span class="hljs-title function_">set</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> ({ <span class="hljs-attr">items</span>: s.<span class="hljs-property">items</span>.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">i</span>) =&gt;</span> i.<span class="hljs-property">id</span> !== id) })),
+}));
+</code></pre><p>Το <code>Omit&lt;CartItem, &quot;qty&quot;&gt;</code> σημαίνει «ό,τι έχει το <code>CartItem</code>, εκτός από το <code>qty</code>» (utility types, εβδ. 12).</p>
 <h3>3. Χρήση: οπουδήποτε</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useFavorites } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@/stores/favorites&quot;</span>;
 
@@ -77,6 +146,21 @@
   <span class="hljs-tag">&lt;<span class="hljs-name">Ionicons</span> <span class="hljs-attr">name</span>=<span class="hljs-string">{isFav</span> ? &quot;<span class="hljs-attr">heart</span>&quot; <span class="hljs-attr">:</span> &quot;<span class="hljs-attr">heart-outline</span>&quot;} <span class="hljs-attr">size</span>=<span class="hljs-string">{24}</span> <span class="hljs-attr">color</span>=<span class="hljs-string">&quot;red&quot;</span> /&gt;</span>
 <span class="hljs-tag">&lt;/<span class="hljs-name">Pressable</span>&gt;</span></span>
 </code></pre><p>Με τον selector <code>(s) =&gt; s.ids</code>, το component ξαναζωγραφίζεται <strong>μόνο</strong> όταν αλλάζει αυτό που διάλεξε.</p>
+<p>Ο selector είναι μια function που «διαλέγει» από όλο το store μόνο αυτό που χρειάζεσαι:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> count = <span class="hljs-title function_">useFavorites</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">ids</span>.<span class="hljs-property">length</span>);                <span class="hljs-comment">// μόνο ο αριθμός</span>
+<span class="hljs-keyword">const</span> isFav = <span class="hljs-title function_">useFavorites</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">ids</span>.<span class="hljs-title function_">includes</span>(movie.<span class="hljs-property">id</span>));    <span class="hljs-comment">// μόνο true/false</span>
+</code></pre><p>Με το <code>isFav</code>, η κάρτα του Rocky ξαναζωγραφίζεται <strong>μόνο</strong> όταν αλλάζει το αν το Rocky είναι αγαπημένο. Αν πατήσεις ❤️ στο Alien, η κάρτα του Rocky δεν κουνιέται. Σε μια λίστα 100 ταινιών αυτό μετράει.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> store = <span class="hljs-title function_">useFavorites</span>();   <span class="hljs-comment">// ⚠️ δουλεύει, αλλά ξαναζωγραφίζει σε ΚΑΘΕ αλλαγή του store</span>
+</code></pre><p>⚠️ Μην επιστρέφεις <strong>νέο</strong> πίνακα ή object από selector:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">useFavorites</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">ids</span>.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">id</span>) =&gt;</span> id &gt; <span class="hljs-number">5</span>));   <span class="hljs-comment">// ❌ νέος πίνακας κάθε φορά → ατελείωτα renders</span>
+<span class="hljs-keyword">const</span> ids = <span class="hljs-title function_">useFavorites</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">ids</span>);              <span class="hljs-comment">// ✅ διάλεξε τα δεδομένα…</span>
+<span class="hljs-keyword">const</span> big = ids.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">id</span>) =&gt;</span> id &gt; <span class="hljs-number">5</span>);              <span class="hljs-comment">// …και υπολόγισε μετά, στο component</span>
+</code></pre><p>Θυμάσαι τη Μέρα 1 της εβδ. 4: το React (και το Zustand) συγκρίνει «είναι το ίδιο κουτί;». Ένας καινούριος πίνακας είναι πάντα «άλλο κουτί».</p>
+<p>Με TanStack Query μαζί: το store κρατάει <strong>μόνο τα ids</strong>. Τα δεδομένα κάθε ταινίας τα φέρνει το Query:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// (tabs)/favorites.tsx</span>
+<span class="hljs-keyword">const</span> ids = <span class="hljs-title function_">useFavorites</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">ids</span>);
+<span class="hljs-comment">// για κάθε id, ένα &lt;FavoriteRow id={id} /&gt; που κάνει useQuery([&quot;show&quot;, id])</span>
+</code></pre><p>Έτσι δεν κρατάς δύο αντίγραφα των ίδιων δεδομένων που μπορεί να «ξεσυγχρονιστούν».</p>
 <h3>4. Αποθήκευση με <code>persist</code></h3>
 <p>Τα αγαπημένα πρέπει να μένουν και όταν κλείσει η app:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { create } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;zustand&quot;</span>;
@@ -97,9 +181,70 @@
   )
 );
 </code></pre><p>Δύο γραμμές, και γλιτώνεις όλο τον κώδικα με τα <code>loaded</code> της Δευτέρας.</p>
-<h3>5. Διάβασμα έξω από component</h3>
+<p>Τι άλλαξε σε σχέση με πριν: το ίδιο <code>(set) =&gt; ({ … })</code> το «τυλίγεις» σε <code>persist(…, { επιλογές })</code>.</p>
+<ul>
+<li><code>name</code>: το κλειδί στο AsyncStorage. Πρέπει να είναι <strong>μοναδικό</strong> για κάθε store.</li>
+<li><code>storage</code>: πού σώζει. Χωρίς αυτό, θα προσπαθούσε να χρησιμοποιήσει το <code>localStorage</code>, που δεν υπάρχει στο κινητό.</li>
+</ul>
+<p>Από εκεί και πέρα, σε <strong>κάθε</strong> <code>set</code> το store σώζεται μόνο του, και όταν ανοίγει η app φορτώνεται μόνο του. Για μια στιγμή στην αρχή το store έχει τις αρχικές τιμές (<code>ids: []</code>), μέχρι να διαβαστεί το AsyncStorage. Στις περισσότερες οθόνες δεν φαίνεται καν.</p>
+<p>Αν θες να σώζονται μόνο <strong>κάποια</strong> πεδία (π.χ. όχι ένα προσωρινό <code>searchText</code>):</p>
+<pre><code class="hljs language-tsx">{
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;favorites&quot;</span>,
+  <span class="hljs-attr">storage</span>: <span class="hljs-title function_">createJSONStorage</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title class_">AsyncStorage</span>),
+  <span class="hljs-attr">partialize</span>: <span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> ({ <span class="hljs-attr">ids</span>: s.<span class="hljs-property">ids</span> }),   <span class="hljs-comment">// σώσε μόνο τα ids</span>
+}
+</code></pre><h3>5. Διάβασμα έξω από component</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> ids = useFavorites.<span class="hljs-title function_">getState</span>().<span class="hljs-property">ids</span>;
-</code></pre><h2>Άσκηση (40&#39;)</h2>
+</code></pre><p>Τα hooks (<code>useFavorites(...)</code>) δουλεύουν <strong>μόνο</strong> μέσα σε components (κανόνες της εβδ. 5). Έξω από αυτά (σε μια απλή function, σε ένα αρχείο <code>api/</code>, σε έναν handler ειδοποίησης) χρησιμοποιείς το <code>getState()</code>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// api/favorites.ts</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">shareFavorites</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">const</span> { ids } = useFavorites.<span class="hljs-title function_">getState</span>();
+  <span class="hljs-keyword">await</span> <span class="hljs-title class_">Share</span>.<span class="hljs-title function_">share</span>({ <span class="hljs-attr">message</span>: <span class="hljs-string">`Τα αγαπημένα μου: <span class="hljs-subst">${ids.join(<span class="hljs-string">&quot;, &quot;</span>)}</span>`</span> });
+};
+
+useFavorites.<span class="hljs-title function_">getState</span>().<span class="hljs-title function_">clear</span>();   <span class="hljs-comment">// και για να καλέσεις actions</span>
+</code></pre><p>⚠️ Το <code>getState()</code> διαβάζει την τιμή <strong>εκείνης της στιγμής</strong> και <strong>δεν</strong> ξαναζωγραφίζει τίποτα όταν αλλάξει. Μέσα σε component χρησιμοποίησε πάντα το hook.</p>
+<h3>6. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>state.ids.push(id)</code> μέσα στο <code>set</code></td>
+<td>η οθόνη δεν ενημερώνεται</td>
+<td><code>[...state.ids, id]</code></td>
+</tr>
+<tr>
+<td><code>create&lt;State&gt;((set) =&gt; …)</code></td>
+<td>προβλήματα με τους τύπους</td>
+<td><code>create&lt;State&gt;()((set) =&gt; …)</code></td>
+</tr>
+<tr>
+<td>selector που επιστρέφει νέο πίνακα</td>
+<td>ατελείωτα renders</td>
+<td>διάλεξε, και υπολόγισε στο component</td>
+</tr>
+<tr>
+<td><code>getState()</code> μέσα στο JSX</td>
+<td>δεν ενημερώνεται</td>
+<td><code>useFavorites((s) =&gt; …)</code></td>
+</tr>
+<tr>
+<td>ίδιο <code>name</code> σε δύο persist stores</td>
+<td>το ένα γράφει πάνω στο άλλο</td>
+<td>μοναδικό <code>name</code></td>
+</tr>
+<tr>
+<td>δεδομένα από API μέσα στο Zustand</td>
+<td>διπλά αντίγραφα, χωρίς cache</td>
+<td>API → TanStack Query, το store μόνο ids/ρυθμίσεις</td>
+</tr>
+</tbody></table>
+<h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>rn-lab</code>:</p>
 <ol>
 <li>Φτιάξε <code>stores/favorites.ts</code> με <code>persist</code> (εγκατέστησε το AsyncStorage αν δεν το έχεις στο <code>rn-lab</code>).</li>

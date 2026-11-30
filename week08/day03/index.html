@@ -25,16 +25,75 @@
   });
   ...
 }
-</code></pre><h3>2. <code>enabled</code>: «μην κάνεις fetch ακόμα»</h3>
+</code></pre><p>Είναι το <code>[id].tsx</code> της εβδ. 7, μόνο που τα δεδομένα δεν έρχονται από έναν πίνακα αλλά από το API. Κάθε σειρά έχει <strong>δικό της</strong> «συρτάρι» στην cache (<code>[&quot;show&quot;, &quot;1&quot;]</code>, <code>[&quot;show&quot;, &quot;42&quot;]</code>): ανοίγεις ξανά μια σειρά που είδες πριν και εμφανίζεται αμέσως.</p>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// api/shows.ts</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> getShow = <span class="hljs-title function_">async</span> (<span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">ShowDetails</span>&gt; =&gt; {
+  <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`https://api.tvmaze.com/shows/<span class="hljs-subst">${id}</span>`</span>);
+  <span class="hljs-keyword">if</span> (!res.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`HTTP <span class="hljs-subst">${res.status}</span>`</span>);
+  <span class="hljs-keyword">return</span> res.<span class="hljs-title function_">json</span>();
+};
+</code></pre><h4>Δύο queries σε μία οθόνη</h4>
+<p>Η σειρά και οι ηθοποιοί της είναι δύο διαφορετικά endpoints, άρα δύο <code>useQuery</code> με διαφορετικά keys. Τρέχουν <strong>παράλληλα</strong>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> show = <span class="hljs-title function_">useQuery</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;show&quot;</span>, id], <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">getShow</span>(id) });
+<span class="hljs-keyword">const</span> cast = <span class="hljs-title function_">useQuery</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;cast&quot;</span>, id], <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">getCast</span>(id) });
+
+<span class="hljs-keyword">if</span> (show.<span class="hljs-property">isPending</span>) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ActivityIndicator</span> /&gt;</span></span>;
+<span class="hljs-comment">// το cast μπορεί να έρθει λίγο αργότερα: δείξε την οθόνη και βάλε το cast όταν έρθει</span>
+</code></pre><p>Εδώ δεν κάνουμε destructuring (<code>{ data, … }</code>), γιατί θα είχαμε δύο <code>data</code>. Κρατάμε ολόκληρο το αποτέλεσμα και γράφουμε <code>show.data</code>, <code>cast.data</code>.</p>
+<h3>2. <code>enabled</code>: «μην κάνεις fetch ακόμα»</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-title function_">useQuery</span>({
   <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;shows&quot;</span>, query],
   <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">searchShows</span>(query),
   <span class="hljs-attr">enabled</span>: query.<span class="hljs-property">length</span> &gt;= <span class="hljs-number">2</span>, <span class="hljs-comment">// περιμένει τουλάχιστον 2 γράμματα</span>
 });
+</code></pre><p>Με <code>enabled: false</code> το query <strong>περιμένει</strong>: δεν κάνει fetch, και το <code>isPending</code> μένει <code>true</code>. Μόλις το <code>enabled</code> γίνει <code>true</code>, ξεκινάει μόνο του.</p>
+<p>Γι&#39; αυτό, όταν είναι απενεργοποιημένο, μη δείχνεις κύκλο φόρτωσης:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> enabled = query.<span class="hljs-property">length</span> &gt;= <span class="hljs-number">2</span>;
+<span class="hljs-keyword">const</span> { data, isPending, error } = <span class="hljs-title function_">useQuery</span>({ …, enabled });
+
+<span class="hljs-keyword">if</span> (!enabled) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Γράψε τουλάχιστον 2 γράμματα<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>;
+<span class="hljs-keyword">if</span> (isPending) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ActivityIndicator</span> /&gt;</span></span>;
+</code></pre><p>Άλλη συχνή χρήση: ένα query που χρειάζεται κάτι από <strong>άλλο</strong> query.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> user = <span class="hljs-title function_">useQuery</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;me&quot;</span>], <span class="hljs-attr">queryFn</span>: getMe });
+<span class="hljs-keyword">const</span> favs = <span class="hljs-title function_">useQuery</span>({
+  <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;favorites&quot;</span>, user.<span class="hljs-property">data</span>?.<span class="hljs-property">id</span>],
+  <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">getFavorites</span>(user.<span class="hljs-property">data</span>!.<span class="hljs-property">id</span>),
+  <span class="hljs-attr">enabled</span>: !!user.<span class="hljs-property">data</span>,          <span class="hljs-comment">// περίμενε μέχρι να ξέρουμε ποιος είναι ο χρήστης</span>
+});
 </code></pre><h3>3. <code>staleTime</code>: πόσο «φρέσκα» θεωρούνται τα δεδομένα</h3>
 <p>Από προεπιλογή, όταν ξαναμπαίνεις σε μια οθόνη γίνεται νέο fetch στο παρασκήνιο. Για δεδομένα που αλλάζουν σπάνια:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-title function_">useQuery</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&quot;show&quot;</span>, id], <span class="hljs-attr">queryFn</span>: ..., <span class="hljs-attr">staleTime</span>: <span class="hljs-number">5</span> * <span class="hljs-number">60</span> * <span class="hljs-number">1000</span> }); <span class="hljs-comment">// 5 λεπτά</span>
 </code></pre><p>Ή για όλη την app: <code>new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } })</code>.</p>
+<p>Τα δεδομένα στην cache είναι ή <strong>φρέσκα</strong> (fresh) ή <strong>μπαγιάτικα</strong> (stale):</p>
+<pre><code class="hljs">staleTime: 0 (προεπιλογή)
+0s ─ fetch ─▶ stale αμέσως → κάθε φορά που ανοίγει η οθόνη: δείχνει την cache + fetch στο παρασκήνιο
+
+staleTime: 5 λεπτά
+0s ─ fetch ─▶ fresh ……………………… 5&#x27; ─▶ stale
+              ↑ ανοίγεις ξανά: μόνο cache,      ↑ ανοίγεις ξανά: cache + fetch στο παρασκήνιο
+                κανένα fetch
+</code></pre><p>Και στις δύο περιπτώσεις ο χρήστης βλέπει <strong>αμέσως</strong> τα δεδομένα από την cache. Το <code>staleTime</code> αποφασίζει μόνο αν θα γίνει <strong>και</strong> fetch στο παρασκήνιο.</p>
+<table>
+<thead>
+<tr>
+<th>Δεδομένα</th>
+<th>Λογικό <code>staleTime</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>τιμές μετοχών, chat</td>
+<td><code>0</code> (πάντα έλεγχε)</td>
+</tr>
+<tr>
+<td>λίστα σειρών, αποτελέσματα αναζήτησης</td>
+<td>1–5 λεπτά</td>
+</tr>
+<tr>
+<td>λεπτομέρειες ταινίας, λίστα χωρών</td>
+<td>ώρες ή <code>Infinity</code></td>
+</tr>
+</tbody></table>
+<p>💡 Το <code>60_000</code> είναι απλώς <code>60000</code>: η κάτω παύλα βοηθάει να διαβάζεις μεγάλους αριθμούς.</p>
 <h3>4. Άπειρο scroll με <code>useInfiniteQuery</code></h3>
 <p>Το TVmaze δίνει όλες τις σειρές σε σελίδες: <code>https://api.tvmaze.com/shows?page=0</code>, <code>?page=1</code>…</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useInfiniteQuery } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@tanstack/react-query&quot;</span>;
@@ -55,6 +114,26 @@
   ListFooterComponent={isFetchingNextPage ? <span class="hljs-tag">&lt;<span class="hljs-name">ActivityIndicator</span> /&gt;</span> : null}
   ...
 /&gt;</span>
+</code></pre><p>Πώς δουλεύει, βήμα-βήμα:</p>
+<pre><code class="hljs">αρχή:       pageParam = 0 (initialPageParam) → getShowsPage(0) → pages = [[σελ.0]]
+scroll κάτω: onEndReached → fetchNextPage()
+            getNextPageParam: η τελευταία σελίδα είχε στοιχεία → επόμενη = allPages.length = 1
+            getShowsPage(1) → pages = [[σελ.0], [σελ.1]]
+…
+τέλος:      η τελευταία σελίδα ήρθε άδεια → getNextPageParam επιστρέφει undefined
+            → hasNextPage = false → σταματάει
+</code></pre><ul>
+<li>Το <code>data.pages</code> είναι <strong>πίνακας από σελίδες</strong> (πίνακας από πίνακες). Το <code>.flat()</code> τις ενώνει σε έναν για το <code>FlatList</code>.</li>
+<li>Το <code>onEndReachedThreshold={0.5}</code> σημαίνει «φέρε την επόμενη όταν απέχεις μισή οθόνη από το τέλος», για να μην περιμένει ο χρήστης.</li>
+<li>Το <code>hasNextPage &amp;&amp;</code> εμποδίζει fetch όταν δεν υπάρχουν άλλες σελίδες.</li>
+</ul>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// api/shows.ts</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> getShowsPage = <span class="hljs-title function_">async</span> (<span class="hljs-attr">page</span>: <span class="hljs-built_in">number</span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">Show</span>[]&gt; =&gt; {
+  <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`https://api.tvmaze.com/shows?page=<span class="hljs-subst">${page}</span>`</span>);
+  <span class="hljs-keyword">if</span> (res.<span class="hljs-property">status</span> === <span class="hljs-number">404</span>) <span class="hljs-keyword">return</span> [];          <span class="hljs-comment">// το TVmaze δίνει 404 μετά την τελευταία σελίδα</span>
+  <span class="hljs-keyword">if</span> (!res.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`HTTP <span class="hljs-subst">${res.status}</span>`</span>);
+  <span class="hljs-keyword">return</span> res.<span class="hljs-title function_">json</span>();
+};
 </code></pre><h3>5. <code>useMutation</code>: όταν <strong>αλλάζεις</strong> δεδομένα (POST, PUT, DELETE)</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useMutation, useQueryClient } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@tanstack/react-query&quot;</span>;
 
@@ -83,6 +162,83 @@
 <li><code>invalidateQueries</code>: λέει «αυτά τα δεδομένα άλλαξαν, ξαναφέρ&#39; τα»</li>
 </ul>
 <p>(Το <code>jsonplaceholder</code> είναι ψεύτικο API για δοκιμές: δέχεται το POST αλλά δεν σώζει τίποτα στ&#39; αλήθεια.)</p>
+<p><code>useQuery</code> ή <code>useMutation</code>;</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>useQuery</code></th>
+<th><code>useMutation</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Για</td>
+<td><strong>διάβασμα</strong> (GET)</td>
+<td><strong>αλλαγή</strong> (POST, PUT, DELETE)</td>
+</tr>
+<tr>
+<td>Πότε τρέχει</td>
+<td>μόνο του, όταν εμφανιστεί η οθόνη ή αλλάξει το key</td>
+<td><strong>μόνο</strong> όταν καλέσεις <code>mutate(...)</code></td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>ναι</td>
+<td>όχι</td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>ναι, 3 φορές</td>
+<td>όχι (δεν θες να στείλεις 3 φορές το ίδιο σχόλιο!)</td>
+</tr>
+</tbody></table>
+<p>Η ροή ενός mutation:</p>
+<pre><code class="hljs">πατάς «Στείλε» → mutate(&quot;Ωραία σειρά!&quot;) → isPending = true (κουμπί «Αποστολή…», disabled)
+              → mutationFn: POST στον server
+              → πέτυχε → onSuccess → invalidateQueries([&quot;comments&quot;])
+                                       → το useQuery των σχολίων κάνει fetch ξανά
+                                       → η λίστα δείχνει και το νέο σχόλιο
+</code></pre><p>Το <code>invalidateQueries</code> είναι η «γέφυρα» ανάμεσα στα δύο: το mutation <strong>αλλάζει</strong> δεδομένα στον server και λέει στην cache «αυτά που έχεις είναι πια παλιά».</p>
+<p>Μπορείς να δώσεις και callbacks στο ίδιο το <code>mutate</code>, για πράγματα που αφορούν μόνο αυτό το κλικ:</p>
+<pre><code class="hljs language-tsx">addComment.<span class="hljs-title function_">mutate</span>(text, {
+  <span class="hljs-attr">onSuccess</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">setText</span>(<span class="hljs-string">&quot;&quot;</span>),                        <span class="hljs-comment">// άδειασε το πεδίο</span>
+  <span class="hljs-attr">onError</span>: <span class="hljs-function">(<span class="hljs-params">e</span>) =&gt;</span> <span class="hljs-title class_">Alert</span>.<span class="hljs-title function_">alert</span>(<span class="hljs-string">&quot;Αποτυχία&quot;</span>, e.<span class="hljs-property">message</span>),
+});
+</code></pre><h3>6. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>κύκλος φόρτωσης όταν <code>enabled: false</code></td>
+<td>γυρίζει για πάντα</td>
+<td>έλεγξε πρώτα το <code>enabled</code></td>
+</tr>
+<tr>
+<td><code>data.pages</code> κατευθείαν στο <code>FlatList</code></td>
+<td>πίνακας από πίνακες</td>
+<td><code>data?.pages.flat() ?? []</code></td>
+</tr>
+<tr>
+<td><code>onEndReached={fetchNextPage}</code> χωρίς έλεγχο</td>
+<td>περιττά fetch στο τέλος</td>
+<td><code>() =&gt; hasNextPage &amp;&amp; fetchNextPage()</code></td>
+</tr>
+<tr>
+<td><code>useQuery</code> για POST</td>
+<td>στέλνει μόνο του, και ξανά, και ξανά…</td>
+<td><code>useMutation</code></td>
+</tr>
+<tr>
+<td>ξεχνάς το <code>invalidateQueries</code></td>
+<td>η λίστα δεν δείχνει την αλλαγή</td>
+<td>στο <code>onSuccess</code></td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>rn-lab</code>:</p>
 <ol>

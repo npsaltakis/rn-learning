@@ -34,6 +34,79 @@ avatar   όνομα + μήνυμα         ώρα
 ```
 💡 Το `borderRadius` στο μισό του πλάτους κάνει κύκλο.
 
+Πώς «διαβάστηκε», βήμα-βήμα:
+1. Όλη η γραμμή: τρία κομμάτια **δίπλα-δίπλα** → `flexDirection: "row"`.
+2. Θέλουμε να είναι κεντραρισμένα κάθετα (το avatar είναι ψηλότερο από την ώρα) → `alignItems: "center"`.
+3. Το μεσαίο κομμάτι έχει **δύο** γραμμές τη μία κάτω από την άλλη → δικό του `View` (column, η προεπιλογή).
+4. Το μεσαίο πρέπει να πάρει ό,τι περισσεύει, για να σπρώξει την ώρα τέρμα δεξιά → `flex: 1`.
+5. Το μήνυμα μπορεί να είναι μεγάλο → `numberOfLines={1}`, για να μη χαλάει το ύψος της γραμμής.
+
+### Δεύτερο παράδειγμα: κεφαλίδα προφίλ
+```
+┌──────────────────────────────────────┐
+│               (  ●  )                │   ← column, alignItems: center
+│              Νίκος Π.                │
+│         React Native dev             │
+│                                      │
+│    ┌────────┐ ┌────────┐ ┌────────┐  │   ← row, 3 ίσα κουτιά (flex: 1)
+│    │  128   │ │  1.2k  │ │   87   │  │
+│    │ Ταινίες│ │Ακόλουθοι│ │Ακολουθεί│ │
+│    └────────┘ └────────┘ └────────┘  │
+└──────────────────────────────────────┘
+```
+```tsx
+<View style={{ alignItems: "center", gap: 4, padding: 16 }}>
+  <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: "#555" }} />
+  <Text style={{ fontSize: 22, fontWeight: "bold" }}>Νίκος Π.</Text>
+  <Text style={{ color: "#888" }}>React Native dev</Text>
+
+  <View style={{ flexDirection: "row", gap: 8, marginTop: 16, alignSelf: "stretch" }}>
+    {[["128", "Ταινίες"], ["1.2k", "Ακόλουθοι"], ["87", "Ακολουθεί"]].map(([n, label]) => (
+      <View key={label} style={{ flex: 1, alignItems: "center", padding: 8, backgroundColor: "#eee", borderRadius: 8 }}>
+        <Text style={{ fontSize: 18, fontWeight: "bold" }}>{n}</Text>
+        <Text style={{ color: "#666" }}>{label}</Text>
+      </View>
+    ))}
+  </View>
+</View>
+```
+- Ο εξωτερικός γονιός έχει `alignItems: "center"`, οπότε όλα κεντράρονται **και** παίρνουν μόνο όσο πλάτος χρειάζονται.
+- Η σειρά με τους αριθμούς όμως πρέπει να πιάσει **όλο** το πλάτος, αλλιώς τα 3 κουτιά θα «μαζευτούν» στη μέση. Γι' αυτό `alignSelf: "stretch"`: «εγώ, εξαίρεση, τεντώνομαι».
+- Τα 3 κουτιά με `flex: 1` το καθένα μοιράζονται το πλάτος **ίσα**.
+
+### Τρίτο παράδειγμα: γραμμή ρυθμίσεων
+```
+┌──────────────────────────────────────┐
+│ 🔔  Ειδοποιήσεις               [ ◯━] │   ← row, space-between
+└──────────────────────────────────────┘
+```
+```tsx
+import { Switch } from "react-native";
+
+<View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16 }}>
+  <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+    <Text style={{ fontSize: 20 }}>🔔</Text>
+    <Text style={{ fontSize: 16 }}>Ειδοποιήσεις</Text>
+  </View>
+  <Switch value={enabled} onValueChange={setEnabled} />
+</View>
+```
+Εδώ το «αριστερό» κομμάτι είναι κι αυτό `row` (εικονίδιο + κείμενο). Ένα `row` μέσα σε άλλο `row` είναι εντελώς φυσιολογικό: σκέψου κάθε ομάδα που «πάει μαζί» ως ένα κουτί.
+
+### Η λίστα ελέγχου
+Όταν βλέπεις οποιαδήποτε οθόνη:
+
+| Ερώτηση | Απάντηση → κώδικας |
+|---|---|
+| Το ένα κάτω από το άλλο; | `column` (τίποτα, είναι η προεπιλογή) |
+| Το ένα δίπλα στο άλλο; | `flexDirection: "row"` |
+| Κάτι γεμίζει τον χώρο που περισσεύει; | `flex: 1` σε αυτό |
+| Ίσα κομμάτια; | `flex: 1` σε όλα |
+| Ένα αριστερά, ένα δεξιά; | `justifyContent: "space-between"` |
+| Κάτι «πάνω» σε κάτι άλλο (badge); | `position: "absolute"` |
+| Πολλά μικρά που αναδιπλώνονται; | `flexWrap: "wrap"` + `gap` |
+| Κύκλος; | `width` = `height`, `borderRadius` = μισό |
+
 ## Άσκηση (40')
 
 Φτιάξε 3 διατάξεις, σε 3 components στο `components/layouts/`, και δείξε τες μία μία στο `app/index.tsx`:

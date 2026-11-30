@@ -39,6 +39,20 @@
 <pre><code class="hljs">npx expo start --tunnel
 </code></pre><p><strong>Χρήσιμα πλήκτρα στο terminal του Expo:</strong> <code>r</code> ξαναφορτώνει την app, <code>j</code> ανοίγει τα DevTools, <code>Ctrl+C</code> σταματάει.</p>
 <h2>Θεωρία (20&#39;)</h2>
+<h3>0. Πώς δουλεύει: τι τρέχει πού</h3>
+<pre><code class="hljs">   PC                                         Κινητό
+┌──────────────────────┐   Wi-Fi / tunnel   ┌──────────────────────┐
+│ ο κώδικάς σου (.tsx) │ ─────────────────▶ │ Expo Go              │
+│ Metro bundler        │   «πακέτο» JS      │  τρέχει το JS        │
+│ (npx expo start)     │ ◀───────────────── │  ζωγραφίζει ΑΛΗΘΙΝΑ  │
+│                      │   σφάλματα, logs   │  native κουμπιά/κείμ.│
+└──────────────────────┘                    └──────────────────────┘
+</code></pre><ul>
+<li>Το <strong>Metro</strong> (ξεκινάει με το <code>npx expo start</code>) μαζεύει όλα τα αρχεία σου σε ένα «πακέτο» JavaScript και το σερβίρει.</li>
+<li>Το <strong>Expo Go</strong> κατεβάζει το πακέτο και το τρέχει.</li>
+<li>Η μεγάλη διαφορά από το web: το <code>&lt;View&gt;</code> <strong>δεν</strong> γίνεται HTML. Γίνεται <strong>πραγματικό</strong> native στοιχείο του κινητού (<code>android.view.View</code> στο Android, <code>UIView</code> στο iPhone). Γι&#39; αυτό η app μοιάζει και «πατιέται» σαν κανονική εφαρμογή.</li>
+</ul>
+<p>Τα <code>console.log</code> σου εμφανίζονται στο <strong>terminal</strong> του PC, όχι στο κινητό.</p>
 <h3>1. Τι δημιουργήθηκε</h3>
 <pre><code class="hljs">rn-lab/
 ├── app/
@@ -47,7 +61,12 @@
 ├── assets/           ← εικόνες, γραμματοσειρές
 ├── app.json          ← ρυθμίσεις της app (όνομα, εικονίδιο)
 └── package.json
-</code></pre><h3>2. Η πρώτη οθόνη</h3>
+</code></pre><ul>
+<li>Ο φάκελος <code>app/</code> είναι ειδικός: <strong>κάθε αρχείο εκεί μέσα είναι μια οθόνη</strong> (Expo Router). Το <code>index.tsx</code> είναι η αρχική. Θα τον δούμε αναλυτικά την εβδ. 7.</li>
+<li>Το <code>_layout.tsx</code> (με κάτω παύλα) <strong>δεν</strong> είναι οθόνη: «τυλίγει» όλες τις οθόνες. Εκεί θα μπουν αργότερα οι Providers (θυμάσαι το Context;) και η πλοήγηση.</li>
+<li>Το <code>app.json</code> κρατάει όνομα, εικονίδιο, χρώματα, splash screen (εβδ. 10).</li>
+</ul>
+<h3>2. Η πρώτη οθόνη</h3>
 <p>Άνοιξε το <code>app/index.tsx</code>:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Text</span>, <span class="hljs-title class_">View</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
 
@@ -95,14 +114,90 @@
 <td><code>StyleSheet</code> / <code>style={{ }}</code></td>
 </tr>
 </tbody></table>
+<p>Λίγες ακόμα διαφορές που θα συναντήσεις:</p>
+<ul>
+<li>Τα στοιχεία τα κάνεις <strong>import</strong> από το <code>react-native</code> (<code>import { View, Text } from &quot;react-native&quot;</code>). Στο web τα <code>div</code>/<code>p</code> υπήρχαν «μόνα τους».</li>
+<li>Οι οθόνες στο <code>app/</code> χρειάζονται <strong><code>export default</code></strong>. Από αυτό ο router ξέρει ποιο component να δείξει.</li>
+<li><code>function Index()</code> ή <code>const Index = () =&gt;</code>: είναι το ίδιο, το πρότυπο απλώς προτιμάει το <code>function</code>.</li>
+<li>Τα στυλ είναι objects με <strong>camelCase</strong>: <code>backgroundColor</code>, όχι <code>background-color</code>.</li>
+</ul>
+<p>Το ίδιο component σε web και σε RN:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// Web (react-lab)</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">Hello</span> = (<span class="hljs-params"></span>) =&gt; (
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">padding:</span> <span class="hljs-attr">16</span> }}&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>Γεια!<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{()</span> =&gt;</span> alert(&quot;Πατήθηκε&quot;)}&gt;Πάτα με<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+);
+
+<span class="hljs-comment">// React Native (rn-lab)</span>
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Button</span>, <span class="hljs-title class_">Text</span>, <span class="hljs-title class_">View</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">Hello</span> = (<span class="hljs-params"></span>) =&gt; (
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">padding:</span> <span class="hljs-attr">16</span> }}&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">fontSize:</span> <span class="hljs-attr">32</span>, <span class="hljs-attr">fontWeight:</span> &quot;<span class="hljs-attr">bold</span>&quot; }}&gt;</span>Γεια!<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;Πάτα με&quot;</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{()</span> =&gt;</span> alert(&quot;Πατήθηκε&quot;)} /&gt;
+  <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+);
+</code></pre><p>Η «σκέψη» είναι ακριβώς η ίδια. Αλλάζουν μόνο τα ονόματα των τουβλακίων.</p>
 <h3>3. Ο σημαντικότερος κανόνας</h3>
 <p><strong>Κάθε κείμενο πρέπει να είναι μέσα σε <code>&lt;Text&gt;</code>.</strong></p>
 <pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">View</span>&gt;Γεια&lt;<span class="hljs-regexp">/View&gt;              /</span>/ ❌ κρασάρει
 &lt;<span class="hljs-title class_">View</span>&gt;<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Γεια<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>&lt;<span class="hljs-regexp">/View&gt; /</span>/ ✅
+</code></pre><p>Στο web ο browser ξέρει να ζωγραφίζει κείμενο οπουδήποτε. Στο κινητό, το κείμενο είναι <strong>ξεχωριστό</strong> native στοιχείο, και το <code>View</code> δεν ξέρει να το δείξει.</p>
+<p>Προσοχή και στα «κρυφά» κείμενα:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">View</span>&gt;{count}&lt;<span class="hljs-regexp">/View&gt;                    /</span>/ ❌ ο αριθμός είναι κι αυτός κείμενο
+&lt;<span class="hljs-title class_">View</span>&gt;<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{count}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>&lt;<span class="hljs-regexp">/View&gt;       /</span>/ ✅
+
+&lt;<span class="hljs-title class_">View</span>&gt;{count &amp;&amp; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>}&lt;<span class="hljs-regexp">/View&gt;  /</span>/ ❌ αν count = <span class="hljs-number">0</span>, ζωγραφίζει «<span class="hljs-number">0</span>» έξω από <span class="hljs-title class_">Text</span>!
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span>&gt;</span>{count &gt; 0 &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>}<span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span> <span class="hljs-comment">// ✅ (θυμάσαι τον κανόνα της εβδ. 3;)</span>
 </code></pre><h3>4. Fast Refresh</h3>
 <p>Σώζεις το αρχείο και η app στο κινητό αλλάζει σε 1 δευτερόλεπτο, χωρίς να χάνεται το state.</p>
+<table>
+<thead>
+<tr>
+<th>Τι κάνεις</th>
+<th>Τι γίνεται</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>σώζεις αρχείο</td>
+<td>Fast Refresh: αλλάζει μόνο ό,τι άλλαξε</td>
+<td><strong>μένει</strong></td>
+</tr>
+<tr>
+<td><code>r</code> στο terminal</td>
+<td>ξαναφορτώνει όλη την app</td>
+<td><strong>χάνεται</strong></td>
+</tr>
+<tr>
+<td>διορθώνεις λάθος σύνταξης</td>
+<td>η κόκκινη οθόνη φεύγει μόνη της</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>Αν κάτι «κολλήσει» και δεν ενημερώνεται, το <code>r</code> είναι η πρώτη λύση.</p>
+<h4>Η κόκκινη οθόνη</h4>
+<p>Όταν κάτι σκάει, το κινητό δείχνει κόκκινη οθόνη με το μήνυμα και το <strong>αρχείο:γραμμή</strong>. Μην τρομάζεις. Διάβασε την πρώτη γραμμή (τι έγινε) και ψάξε το αρχείο που γράφει. Ένα συχνό είναι:</p>
+<pre><code class="hljs">Text strings must be rendered within a &lt;Text&gt; component.
+</code></pre><p>που σημαίνει ακριβώς τον κανόνα της §3.</p>
 <h3>5. Όλα όσα ξέρεις ισχύουν</h3>
 <p><code>useState</code>, <code>useEffect</code>, props, <code>map</code>, custom hooks, context, TypeScript. Όλα ίδια.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Button</span>, <span class="hljs-title class_">Text</span>, <span class="hljs-title class_">View</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">Index</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> [count, setCount] = <span class="hljs-title function_">useState</span>(<span class="hljs-number">0</span>);
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">flex:</span> <span class="hljs-attr">1</span>, <span class="hljs-attr">justifyContent:</span> &quot;<span class="hljs-attr">center</span>&quot;, <span class="hljs-attr">alignItems:</span> &quot;<span class="hljs-attr">center</span>&quot;, <span class="hljs-attr">gap:</span> <span class="hljs-attr">16</span> }}&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">fontSize:</span> <span class="hljs-attr">48</span> }}&gt;</span>{count}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;+1&quot;</span> <span class="hljs-attr">onPress</span>=<span class="hljs-string">{()</span> =&gt;</span> setCount((c) =&gt; c + 1)} /&gt;
+    <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  );
+}
+</code></pre><p>Ο ίδιος μετρητής με την εβδ. 3, με 3 αλλαγές: <code>View</code> αντί για <code>div</code>, <code>Text</code> γύρω από τον αριθμό, <code>onPress</code> αντί για <code>onClick</code>.</p>
 <h2>Άσκηση (40&#39;)</h2>
 <ol>
 <li>Στήσε το project και δες την app στο κινητό σου. 🎉</li>

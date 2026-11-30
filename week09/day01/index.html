@@ -40,7 +40,54 @@
 <li>Το <code>result.canceled</code> είναι <code>true</code> αν ο χρήστης πάτησε «Άκυρο».</li>
 <li>Το <code>uri</code> είναι ένα τοπικό αρχείο στο κινητό. Το δίνεις κατευθείαν στο <code>&lt;Image&gt;</code>.</li>
 </ul>
-<h3>3. Φωτογραφία από την κάμερα</h3>
+<p>Τι γίνεται όταν πατάς το κουμπί:</p>
+<pre><code class="hljs">pickImage() → ανοίγει η συλλογή του κινητού (η app σου «περιμένει» στο await)
+            ├─ ο χρήστης διαλέγει, περικόπτει, «Επιλογή» → canceled: false, assets: [{ uri, width, height… }]
+            └─ ο χρήστης πατάει «Άκυρο»                 → canceled: true
+→ setImage(uri) → render → η εικόνα εμφανίζεται
+</code></pre><p>Οι επιλογές:</p>
+<table>
+<thead>
+<tr>
+<th>Επιλογή</th>
+<th>Τι κάνει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mediaTypes: [&quot;images&quot;]</code></td>
+<td>μόνο φωτογραφίες (ή <code>[&quot;videos&quot;]</code>, ή και τα δύο)</td>
+</tr>
+<tr>
+<td><code>allowsEditing: true</code></td>
+<td>οθόνη περικοπής πριν την επιλογή</td>
+</tr>
+<tr>
+<td><code>aspect: [1, 1]</code></td>
+<td>αναλογία περικοπής (εδώ τετράγωνο, για avatar)</td>
+</tr>
+<tr>
+<td><code>quality: 0.8</code></td>
+<td>συμπίεση 0–1: μικρότερο αρχείο, ελάχιστη διαφορά στο μάτι</td>
+</tr>
+<tr>
+<td><code>allowsMultipleSelection: true</code></td>
+<td>πολλές μαζί (τότε το <code>assets</code> έχει πολλά)</td>
+</tr>
+</tbody></table>
+<p>Το <code>result.assets</code> είναι <strong>πίνακας</strong>, γιατί μπορεί να επιτρέψεις πολλαπλή επιλογή. Με μία εικόνα, παίρνεις την πρώτη (<code>[0]</code>).</p>
+<p>Το <code>uri</code> μοιάζει κάπως έτσι: <code>file:///data/user/0/…/ImagePicker/3f2a….jpeg</code>. Δεν είναι URL στο internet, είναι διαδρομή σε αρχείο <strong>μέσα</strong> στο κινητό.</p>
+<p>⚠️ Γιατί <code>if (!result.canceled)</code> και όχι απλώς <code>result.assets[0]</code>; Αν ο χρήστης πατήσει «Άκυρο», το <code>assets</code> είναι <code>null</code>, και το <code>[0]</code> θα έσκαγε. Και η TS σε αναγκάζει να το ελέγξεις.</p>
+<p>Ένα avatar με placeholder:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Pressable</span> onPress={pickImage}&gt;
+  {image ? (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Image</span> <span class="hljs-attr">source</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">uri:</span> <span class="hljs-attr">image</span> }} <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">width:</span> <span class="hljs-attr">120</span>, <span class="hljs-attr">height:</span> <span class="hljs-attr">120</span>, <span class="hljs-attr">borderRadius:</span> <span class="hljs-attr">60</span> }} /&gt;</span></span>
+  ) : (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">width:</span> <span class="hljs-attr">120</span>, <span class="hljs-attr">height:</span> <span class="hljs-attr">120</span>, <span class="hljs-attr">borderRadius:</span> <span class="hljs-attr">60</span>, <span class="hljs-attr">backgroundColor:</span> &quot;#<span class="hljs-attr">333</span>&quot;, <span class="hljs-attr">justifyContent:</span> &quot;<span class="hljs-attr">center</span>&quot;, <span class="hljs-attr">alignItems:</span> &quot;<span class="hljs-attr">center</span>&quot; }}&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Ionicons</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;camera&quot;</span> <span class="hljs-attr">size</span>=<span class="hljs-string">{32}</span> <span class="hljs-attr">color</span>=<span class="hljs-string">&quot;#888&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+  )}
+&lt;/<span class="hljs-title class_">Pressable</span>&gt;
+</code></pre><h3>3. Φωτογραφία από την κάμερα</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">takePhoto</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params"></span>) =&gt; {
   <span class="hljs-keyword">const</span> permission = <span class="hljs-keyword">await</span> <span class="hljs-title class_">ImagePicker</span>.<span class="hljs-title function_">requestCameraPermissionsAsync</span>();
   <span class="hljs-keyword">if</span> (!permission.<span class="hljs-property">granted</span>) {
@@ -53,14 +100,61 @@
     <span class="hljs-title function_">setImage</span>(result.<span class="hljs-property">assets</span>[<span class="hljs-number">0</span>].<span class="hljs-property">uri</span>);
   }
 };
-</code></pre><h3>4. Άδειες (permissions)</h3>
+</code></pre><p>Η διαφορά από τη συλλογή: πριν ανοίξεις την κάμερα, <strong>ζητάς άδεια</strong>. Η πρώτη φορά εμφανίζει το παράθυρο του συστήματος («Να επιτρέπεται στο … η πρόσβαση στην κάμερα;»). Τις επόμενες, το <code>requestCameraPermissionsAsync</code> επιστρέφει αμέσως την απάντηση που έδωσε τότε ο χρήστης, χωρίς να ξαναρωτήσει.</p>
+<p>(Για τη συλλογή, στα νεότερα Android και iOS το σύστημα δείχνει δικό του «επιλογέα» και η app βλέπει μόνο ό,τι διαλέξει ο χρήστης, γι&#39; αυτό συνήθως δεν χρειάζεται άδεια.)</p>
+<p>Συνήθως δίνεις στον χρήστη και τις δύο επιλογές:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">changePhoto</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-title class_">Alert</span>.<span class="hljs-title function_">alert</span>(<span class="hljs-string">&quot;Φωτογραφία προφίλ&quot;</span>, <span class="hljs-literal">undefined</span>, [
+    { <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;📷 Κάμερα&quot;</span>, <span class="hljs-attr">onPress</span>: takePhoto },
+    { <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;🖼️ Συλλογή&quot;</span>, <span class="hljs-attr">onPress</span>: pickImage },
+    { <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;Άκυρο&quot;</span>, <span class="hljs-attr">style</span>: <span class="hljs-string">&quot;cancel&quot;</span> },
+  ]);
+};
+</code></pre><p>💡 Στον emulator/simulator η κάμερα συνήθως δεν δουλεύει (ή δείχνει ψεύτικη εικόνα). Δοκίμασέ την στο κινητό σου με το Expo Go.</p>
+<h3>4. Άδειες (permissions)</h3>
 <p>Για κάμερα, τοποθεσία, ειδοποιήσεις κ.λπ., το κινητό <strong>ρωτάει</strong> τον χρήστη. Πάντα:</p>
 <ol>
 <li>Ζητάς την άδεια <strong>τη στιγμή που τη χρειάζεσαι</strong> (όχι μόλις ανοίξει η app).</li>
 <li>Ελέγχεις το <code>granted</code>.</li>
 <li>Αν ο χρήστης πει «όχι», η app <strong>δεν</strong> κρασάρει: εξηγείς και συνεχίζεις.</li>
 </ol>
-<p>Για την τελική app, τα κείμενα που βλέπει ο χρήστης στο παράθυρο άδειας μπαίνουν στο <code>app.json</code>:</p>
+<p>Γιατί «τη στιγμή που τη χρειάζεσαι»: αν η app ζητάει κάμερα μόλις ανοίξει, ο χρήστης δεν καταλαβαίνει γιατί και λέει «όχι». Αν τη ζητάει όταν πατάει «📷 Βγάλε φωτογραφία», ο λόγος είναι προφανής και λέει «ναι».</p>
+<p>Οι καταστάσεις μιας άδειας:</p>
+<table>
+<thead>
+<tr>
+<th><code>status</code></th>
+<th>Σημαίνει</th>
+<th>Τι κάνεις</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;undetermined&quot;</code></td>
+<td>δεν ρωτήθηκε ποτέ</td>
+<td>ζήτα την (θα δει το παράθυρο)</td>
+</tr>
+<tr>
+<td><code>&quot;granted&quot;</code></td>
+<td>είπε ναι</td>
+<td>προχώρα</td>
+</tr>
+<tr>
+<td><code>&quot;denied&quot;</code></td>
+<td>είπε όχι</td>
+<td>εξήγησε· το σύστημα συνήθως <strong>δεν</strong> ξαναρωτάει</td>
+</tr>
+</tbody></table>
+<p>Αν είπε όχι, το παράθυρο συνήθως δεν ξαναβγαίνει (το πεδίο <code>canAskAgain</code> σου λέει αν μπορείς να ξαναρωτήσεις). Ο χρήστης πρέπει να πάει στις ρυθμίσεις του κινητού. Μπορείς να τον βοηθήσεις:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Linking</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
+
+<span class="hljs-keyword">if</span> (!permission.<span class="hljs-property">granted</span>) {
+  <span class="hljs-title class_">Alert</span>.<span class="hljs-title function_">alert</span>(<span class="hljs-string">&quot;Χρειάζεται άδεια&quot;</span>, <span class="hljs-string">&quot;Δώσε πρόσβαση στην κάμερα από τις ρυθμίσεις.&quot;</span>, [
+    { <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;Άκυρο&quot;</span>, <span class="hljs-attr">style</span>: <span class="hljs-string">&quot;cancel&quot;</span> },
+    { <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;Ρυθμίσεις&quot;</span>, <span class="hljs-attr">onPress</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title class_">Linking</span>.<span class="hljs-title function_">openSettings</span>() },
+  ]);
+  <span class="hljs-keyword">return</span>;
+}
+</code></pre><p>Για την τελική app, τα κείμενα που βλέπει ο χρήστης στο παράθυρο άδειας μπαίνουν στο <code>app.json</code>:</p>
 <pre><code class="hljs language-json"><span class="hljs-attr">&quot;plugins&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
   <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;expo-image-picker&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;cameraPermission&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Η εφαρμογή χρειάζεται την κάμερα για τη φωτογραφία προφίλ.&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span>
 <span class="hljs-punctuation">]</span>
@@ -68,6 +162,62 @@
 <p>Αν θες δική σου οθόνη κάμερας (σαν το Instagram), υπάρχει το <code>expo-camera</code> με το component <code>&lt;CameraView&gt;</code>. Για «βγάλε μια φωτογραφία», το image picker αρκεί.</p>
 <h3>6. Αποθήκευση της επιλογής</h3>
 <p>Το <code>uri</code> είναι string, οπότε μπαίνει κανονικά σε Zustand με persist. (Αν σβηστεί η φωτογραφία από το κινητό, το <code>uri</code> παύει να δουλεύει. Για πραγματική αποθήκευση, ανεβάζεις την εικόνα σε server, όπως στο Supabase Storage.)</p>
+<pre><code class="hljs language-tsx"><span class="hljs-comment">// stores/profile.ts</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">ProfileState</span> = { <span class="hljs-attr">avatar</span>: <span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span>; <span class="hljs-attr">setAvatar</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">uri</span>: <span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span></span>) =&gt;</span> <span class="hljs-built_in">void</span> };
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> useProfile = create&lt;<span class="hljs-title class_">ProfileState</span>&gt;()(
+  <span class="hljs-title function_">persist</span>(
+    <span class="hljs-function">(<span class="hljs-params">set</span>) =&gt;</span> ({
+      <span class="hljs-attr">avatar</span>: <span class="hljs-literal">null</span>,
+      <span class="hljs-attr">setAvatar</span>: <span class="hljs-function">(<span class="hljs-params">uri</span>) =&gt;</span> <span class="hljs-title function_">set</span>({ <span class="hljs-attr">avatar</span>: uri }),
+    }),
+    { <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;profile&quot;</span>, <span class="hljs-attr">storage</span>: <span class="hljs-title function_">createJSONStorage</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title class_">AsyncStorage</span>) }
+  )
+);
+
+<span class="hljs-comment">// στο pickImage</span>
+<span class="hljs-keyword">if</span> (!result.<span class="hljs-property">canceled</span>) useProfile.<span class="hljs-title function_">getState</span>().<span class="hljs-title function_">setAvatar</span>(result.<span class="hljs-property">assets</span>[<span class="hljs-number">0</span>].<span class="hljs-property">uri</span>);
+</code></pre><p>Σώζεις <strong>μόνο τη διαδρομή</strong> (ένα μικρό string), όχι την ίδια την εικόνα. Το AsyncStorage δεν είναι για μεγάλα αρχεία.</p>
+<h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>result.assets[0]</code> χωρίς έλεγχο</td>
+<td>σκάει στο «Άκυρο»</td>
+<td><code>if (!result.canceled)</code></td>
+</tr>
+<tr>
+<td>ξεχνάς το <code>await</code></td>
+<td><code>result</code> είναι Promise</td>
+<td><code>const result = await …</code></td>
+</tr>
+<tr>
+<td>ζητάς άδειες μόλις ανοίξει η app</td>
+<td>ο χρήστης λέει «όχι»</td>
+<td>τη στιγμή που χρειάζεται</td>
+</tr>
+<tr>
+<td>δεν χειρίζεσαι το «όχι»</td>
+<td>το κουμπί «δεν κάνει τίποτα»</td>
+<td><code>Alert</code> με εξήγηση + ρυθμίσεις</td>
+</tr>
+<tr>
+<td><code>&lt;Image&gt;</code> χωρίς διαστάσεις</td>
+<td>δεν φαίνεται (εβδ. 6)</td>
+<td><code>width</code>/<code>height</code></td>
+</tr>
+<tr>
+<td><code>quality: 1</code></td>
+<td>τεράστια αρχεία για ανέβασμα</td>
+<td><code>0.7</code>–<code>0.8</code></td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

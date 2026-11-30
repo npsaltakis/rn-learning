@@ -27,6 +27,37 @@
 <li><strong>Certificates και provisioning profiles</strong>: «άδειες» υπογραφής. 😌 Το EAS τα φτιάχνει <strong>όλα μόνο του</strong> αν το αφήσεις.</li>
 <li>Το <code>bundleIdentifier</code> από το <code>app.json</code> (Μέρα 1).</li>
 </ul>
+<p>Γιατί η Apple είναι πιο αυστηρή από το Android: στο iPhone <strong>δεν</strong> μπορείς να εγκαταστήσεις ένα αρχείο από το internet, όπως το APK χθες. Κάθε app πρέπει να είναι υπογεγραμμένη από developer που η Apple ξέρει, και να επιτρέπεται για τη συγκεκριμένη συσκευή ή να έρχεται από το TestFlight / App Store.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Λογαριασμός</td>
+<td>25 $, μία φορά</td>
+<td>99 $ <strong>τον χρόνο</strong></td>
+</tr>
+<tr>
+<td>Δοκιμή στο κινητό σου</td>
+<td>APK, το ανοίγεις και εγκαθίσταται</td>
+<td>καταχώρηση συσκευής ή TestFlight</td>
+</tr>
+<tr>
+<td>Υπογραφή</td>
+<td>keystore</td>
+<td>certificate + provisioning profile</td>
+</tr>
+<tr>
+<td>Έλεγχος πριν το store</td>
+<td>συνήθως ώρες</td>
+<td>συνήθως 1–2 μέρες</td>
+</tr>
+</tbody></table>
+<p>Τα «certificates» και τα «provisioning profiles» σκέψου τα σαν <strong>διαβατήριο</strong> (ποιος είσαι, ως developer) και <strong>βίζα</strong> (ποια app, σε ποιες συσκευές). Παλιά ήταν ο εφιάλτης κάθε iOS developer. Το EAS τα φτιάχνει, τα φυλάει και τα ανανεώνει.</p>
 <h3>2. Τρόποι να το βάλεις σε iPhone</h3>
 <table>
 <thead>
@@ -53,6 +84,14 @@
 </tr>
 </tbody></table>
 <p>Το <strong>TestFlight</strong> είναι ο πιο συνηθισμένος δρόμος.</p>
+<pre><code class="hljs">eas build -p ios --profile production    (≈ 15–30&#x27;)
+        │
+eas submit -p ios --latest  ──▶ App Store Connect  (επεξεργασία 10–30&#x27;)
+                                     │
+                     ┌───────────────┴───────────────┐
+               TestFlight                        App Store
+         (δοκιμαστές, σε λεπτά)        (υποβολή → έλεγχος Apple → όλοι)
+</code></pre><p>Το ίδιο build πάει και στο TestFlight και (αργότερα) στο App Store. Το TestFlight είναι το «δοκιμαστικό» στάδιο, πριν το δουν όλοι.</p>
 <h3>3. Build για iOS</h3>
 <pre><code class="hljs">eas build -p ios --profile production
 </code></pre><ul>
@@ -77,7 +116,67 @@
     <span class="hljs-attr">&quot;production&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;autoIncrement&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span> <span class="hljs-punctuation">}</span>
   <span class="hljs-punctuation">}</span>
 <span class="hljs-punctuation">}</span>
-</code></pre><h3>6. Το ίδιο για Android</h3>
+</code></pre><p>Θυμήσου τη Μέρα 1: υπάρχουν <strong>δύο</strong> αριθμοί.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Ποιος τον βλέπει</th>
+<th>Πότε ανεβαίνει</th>
+<th>Πού</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>version</code> (1.0.0)</td>
+<td>ο χρήστης</td>
+<td>όταν <strong>εσύ</strong> αποφασίσεις νέα έκδοση</td>
+<td><code>app.json</code></td>
+</tr>
+<tr>
+<td>build number (1, 2, 3…)</td>
+<td>το store</td>
+<td>σε <strong>κάθε</strong> ανέβασμα</td>
+<td>το EAS, με <code>autoIncrement</code></td>
+</tr>
+</tbody></table>
+<p>Π.χ. ανεβάζεις το 1.0.0, βρίσκεις ένα λάθος στο TestFlight, το διορθώνεις και ξανανεβάζεις: η έκδοση μένει 1.0.0, αλλά το build γίνεται 2. Χωρίς νέο build number, η Apple <strong>απορρίπτει</strong> το ανέβασμα.</p>
+<p>Με το <code>&quot;appVersionSource&quot;: &quot;remote&quot;</code>, τον αριθμό τον κρατάει το EAS στους servers του (και όχι το <code>app.json</code>), οπότε δεν μπερδεύεται αν κάνεις build από δύο υπολογιστές.</p>
+<h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>χωρίς ενεργό Apple Developer (99 $)</td>
+<td>το build σταματάει στα certificates</td>
+<td>ενεργός λογαριασμός πρώτα</td>
+</tr>
+<tr>
+<td>ίδιο build number</td>
+<td>η Apple απορρίπτει το ανέβασμα</td>
+<td><code>autoIncrement: true</code></td>
+</tr>
+<tr>
+<td>μεταβλητές μόνο στο <code>preview</code></td>
+<td>το production build κλείνει αμέσως</td>
+<td><code>eas env:create … --environment production</code></td>
+</tr>
+<tr>
+<td>λάθος <code>bundleIdentifier</code></td>
+<td>δεν ταιριάζει με το App Store Connect</td>
+<td>ίδιο με το <code>app.json</code></td>
+</tr>
+<tr>
+<td>περιμένεις το build αμέσως στο TestFlight</td>
+<td>«δεν το βλέπω»</td>
+<td>περίμενε την επεξεργασία (10–30&#39;)</td>
+</tr>
+</tbody></table>
+<h3>6. Το ίδιο για Android</h3>
 <p>Για το Play Store το production build είναι <strong>AAB</strong> (όχι APK):</p>
 <pre><code class="hljs">eas build -p android --profile production
 </code></pre><pre><code class="hljs">eas submit -p android --latest
