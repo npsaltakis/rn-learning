@@ -19,6 +19,16 @@
 <pre><code class="hljs">npx expo install react-native-reanimated react-native-worklets
 </code></pre><p>Δουλεύει στο Expo Go.</p>
 <h2>Θεωρία (20&#39;)</h2>
+<h3>0. Γιατί χρειάζεται ειδική βιβλιοθήκη</h3>
+<p>Θα μπορούσες να κάνεις animation με <code>useState</code> και <code>setInterval</code>: κάθε 16 ms αλλάζεις μια τιμή, και το React ξαναζωγραφίζει. Το πρόβλημα:</p>
+<pre><code class="hljs">JS thread (ο «μάγειρας» της εβδ. 11):  render · render · fetch · render · ΒΑΡΥ φίλτρο · render …
+                                                               ↑ εδώ το animation «κολλάει»
+</code></pre><p>Το React render και ό,τι άλλο κάνει η app σου μοιράζονται <strong>ένα</strong> νήμα. Αν κάτι το απασχολήσει για 50 ms, το animation χάνει 3 καρέ και «σκαλώνει».</p>
+<p>Η <strong>Reanimated</strong> τρέχει τα animations σε <strong>άλλο νήμα</strong>, το <strong>UI thread</strong>, που ασχολείται μόνο με το να ζωγραφίζει την οθόνη:</p>
+<pre><code class="hljs">JS thread:   ό,τι θέλει (renders, fetch, υπολογισμοί)
+UI thread:   ▶ καρέ ▶ καρέ ▶ καρέ ▶ καρέ ▶ καρέ   ← 60 (ή 120) τη στιγμή, πάντα ομαλά
+</code></pre><p>Το JS thread λέει <strong>μία</strong> φορά «πήγαινε στο 200 σε 400 ms», και από εκεί και πέρα το UI thread κάνει όλη τη δουλειά μόνο του, ακόμα κι αν το JS είναι απασχολημένο.</p>
+<p>💡 Η Reanimated έρχεται ήδη εγκατεστημένη στο πρότυπο του Expo.</p>
 <h3>1. Τα 3 βασικά κομμάτια</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> <span class="hljs-title class_">Animated</span>, { useSharedValue, useAnimatedStyle, withTiming } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
 
@@ -42,6 +52,48 @@
 <li><strong><code>useAnimatedStyle</code></strong>: function που ξανατρέχει στο UI thread όποτε αλλάζει ένα shared value.</li>
 <li><strong><code>Animated.View</code></strong>, <code>Animated.Text</code>, <code>Animated.Image</code>, <code>Animated.ScrollView</code>, <code>Animated.FlatList</code>.</li>
 </ul>
+<p>Τι γίνεται όταν πατάς «Πήγαινε»:</p>
+<pre><code class="hljs">onPress (JS)  → offset.value = withTiming(200)       ← «ξεκίνα ένα animation προς το 200»
+UI thread:    offset: 0 → 12 → 31 → 58 → … → 200     ← κάθε καρέ, νέα τιμή
+              σε κάθε καρέ ξανατρέχει το useAnimatedStyle → translateX: 12, 31, 58…
+React:        κανένα render ✅
+</code></pre><p>Σύγκριση με όσα ξέρεις:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>useState</code></th>
+<th><code>useRef</code></th>
+<th><code>useSharedValue</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Αλλαγή</td>
+<td><code>setX(…)</code></td>
+<td><code>ref.current = …</code></td>
+<td><code>sv.value = …</code></td>
+</tr>
+<tr>
+<td>Προκαλεί React render</td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Το βλέπει το UI thread</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Για</td>
+<td>ό,τι δείχνει το JSX</td>
+<td>κρυφές τιμές</td>
+<td><strong>κίνηση</strong></td>
+</tr>
+</tbody></table>
+<p>⚠️ Γράφεις <code>.value</code> <strong>και</strong> όταν διαβάζεις <strong>και</strong> όταν αλλάζεις: <code>offset.value</code>, όχι σκέτο <code>offset</code>.</p>
+<p>⚠️ Στο <code>style</code> ενός <strong>κανονικού</strong> <code>View</code>, το animated στυλ δεν κάνει τίποτα. Πρέπει να είναι <code>Animated.View</code>.</p>
 <h3>2. <code>withTiming</code>: από Α σε Β σε συγκεκριμένο χρόνο</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Easing</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
 
@@ -52,6 +104,35 @@ offset.<span class="hljs-property">value</span> = <span class="hljs-title functi
 <li><code>Easing.out(...)</code>: γρήγορα στην αρχή, φρενάρει στο τέλος (το πιο φυσικό για UI)</li>
 <li><code>Easing.inOut(...)</code>: αργά-γρήγορα-αργά</li>
 </ul>
+<pre><code class="hljs">θέση
+ 200 ┤            ┌──── linear: σταθερή ταχύτητα, «ρομποτικό»
+     │         ╱  ╭──── out: «φρενάρει» στο τέλος, σαν αντικείμενο που σταματάει
+     │      ╱   ╭─╯
+     │   ╱   ╭──╯
+   0 ┼──────────────▶ χρόνος
+</code></pre><p>Στον πραγματικό κόσμο τίποτα δεν κινείται με σταθερή ταχύτητα και δεν σταματάει «μαχαίρι». Γι&#39; αυτό το <code>Easing.out</code> φαίνεται φυσικό και το <code>linear</code> μηχανικό.</p>
+<p>Οι διάρκειες που «νιώθονται» σωστές:</p>
+<table>
+<thead>
+<tr>
+<th>Τι</th>
+<th>Διάρκεια</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>μικρό feedback (πάτημα, toggle)</td>
+<td>100–200 ms</td>
+</tr>
+<tr>
+<td>εμφάνιση/εξαφάνιση στοιχείου</td>
+<td>200–300 ms</td>
+</tr>
+<tr>
+<td>μεγάλη μετακίνηση, αλλαγή οθόνης</td>
+<td>300–500 ms</td>
+</tr>
+</tbody></table>
+<p>Πάνω από 500 ms ο χρήστης αρχίζει να <strong>περιμένει</strong> το animation, αντί να το απολαμβάνει.</p>
 <h3>3. Τι μπορείς να «κινήσεις»</h3>
 <p>Οτιδήποτε αριθμητικό στο στυλ: <code>opacity</code>, <code>transform</code> (<code>translateX/Y</code>, <code>scale</code>, <code>rotate</code>), <code>width</code>, <code>height</code>, <code>borderRadius</code>, και χρώματα (<code>backgroundColor</code>).</p>
 <p>⚡ Προτίμησε <code>transform</code> και <code>opacity</code>: είναι τα πιο «φθηνά». Το <code>width</code>/<code>height</code> αναγκάζει το layout να ξαναϋπολογιστεί.</p>
@@ -80,6 +161,60 @@ rotation.<span class="hljs-property">value</span> = <span class="hljs-title func
   <span class="hljs-comment">// τρέχει στο UI thread</span>
 });
 </code></pre><p>Για να καλέσεις από εκεί μια κανονική JS function (π.χ. <code>setState</code>), χρειάζεται <code>runOnJS(fn)()</code> (στη Reanimated 4: <code>scheduleOnRN(fn)</code> από το <code>react-native-worklets</code>).</p>
+<p>Φαντάσου τα δύο νήματα σαν <strong>δύο δωμάτια</strong> με ένα παραθυράκι ανάμεσα:</p>
+<pre><code class="hljs">JS thread                         UI thread
+(React, state, fetch, stores)     (worklets: useAnimatedStyle, callbacks animation)
+          │                              │
+          │ ── sv.value = … ──────────▶  │   ← το shared value «περνάει» και στα δύο
+          │                              │
+          │ ◀── runOnJS(setDone)(true) ─ │   ← για κανονική function, «στείλ&#x27; τη» πίσω
+</code></pre><p>Ο worklet μπορεί να διαβάσει <strong>μόνο</strong> ό,τι υπάρχει στο δωμάτιό του: shared values, και «αντίγραφα» σταθερών τιμών που είχε όταν φτιάχτηκε (closure, εβδ. 11). Το React state <strong>δεν</strong> το βλέπει ζωντανά.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [done, setDone] = <span class="hljs-title function_">useState</span>(<span class="hljs-literal">false</span>);
+
+offset.<span class="hljs-property">value</span> = <span class="hljs-title function_">withTiming</span>(<span class="hljs-number">200</span>, {}, <span class="hljs-function">(<span class="hljs-params">finished</span>) =&gt;</span> {
+  <span class="hljs-title function_">setDone</span>(<span class="hljs-literal">true</span>);              <span class="hljs-comment">// ❌ κρασάρει: το setDone ζει στο JS thread</span>
+  <span class="hljs-title function_">runOnJS</span>(setDone)(<span class="hljs-literal">true</span>);     <span class="hljs-comment">// ✅ «στείλε αυτή την κλήση στο JS thread»</span>
+});
+</code></pre><h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>offset = withTiming(200)</code></td>
+<td>δεν κάνει τίποτα (ή σφάλμα)</td>
+<td><code>offset.value = withTiming(200)</code></td>
+</tr>
+<tr>
+<td>animated στυλ σε κανονικό <code>View</code></td>
+<td>δεν κινείται</td>
+<td><code>Animated.View</code></td>
+</tr>
+<tr>
+<td><code>useState</code> για τιμή που κινείται</td>
+<td>renders σε κάθε καρέ, «σκαλώνει»</td>
+<td><code>useSharedValue</code></td>
+</tr>
+<tr>
+<td>React state μέσα σε <code>useAnimatedStyle</code></td>
+<td>παλιά τιμή / δεν ενημερώνεται</td>
+<td>shared value</td>
+</tr>
+<tr>
+<td><code>setState</code> μέσα σε callback animation</td>
+<td>crash</td>
+<td><code>runOnJS(setState)(…)</code></td>
+</tr>
+<tr>
+<td>animation σε <code>width</code>/<code>height</code></td>
+<td>πιο βαρύ</td>
+<td><code>transform: scale</code> / <code>translate</code> όπου γίνεται</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>rn-lab</code>, νέα οθόνη <code>app/animations.tsx</code>:</p>
 <ol>

@@ -24,6 +24,11 @@
   <span class="hljs-tag">&lt;/<span class="hljs-name">Animated.View</span>&gt;</span></span>
 )}
 </code></pre><p>Όταν το στοιχείο <strong>μπαίνει</strong> στο δέντρο, παίζει το <code>entering</code>. Όταν <strong>βγαίνει</strong> (π.χ. το <code>visible</code> γίνεται <code>false</code>), το React Native περιμένει να τελειώσει το <code>exiting</code> πριν το αφαιρέσει.</p>
+<p>Η διαφορά από τις προηγούμενες μέρες: εκεί <strong>εσύ</strong> έλεγχες ένα shared value. Εδώ δεν γράφεις κανένα: λες απλώς «<strong>όταν</strong> εμφανιστείς, κάνε fade in». Το πότε το αποφασίζει το React, όπως πάντα: με conditional rendering (εβδ. 3), με <code>map</code> σε λίστα, με αλλαγή οθόνης.</p>
+<p>Το «περιμένει να τελειώσει» είναι αυτό που χωρίς Reanimated <strong>δεν</strong> γίνεται:</p>
+<pre><code class="hljs">χωρίς exiting:  visible = false → το στοιχείο εξαφανίζεται ΑΜΕΣΩΣ (δεν προλαβαίνεις να το κάνεις fade)
+με exiting:     visible = false → FadeOut παίζει (300ms) → μετά αφαιρείται ✅
+</code></pre><p>Το React έχει ήδη «αφαιρέσει» το στοιχείο από το δέντρο του, αλλά η Reanimated κρατάει ένα «φάντασμα» στην οθόνη μέχρι να τελειώσει το animation.</p>
 <p>Έτοιμα animations (μερικά):</p>
 <ul>
 <li><code>FadeIn</code>, <code>FadeInUp</code>, <code>FadeInDown</code>, <code>FadeOut…</code></li>
@@ -32,13 +37,48 @@
 </ul>
 <h3>2. Ρυθμίσεις</h3>
 <pre><code class="hljs language-tsx">entering={<span class="hljs-title class_">FadeInDown</span>.<span class="hljs-title function_">duration</span>(<span class="hljs-number">400</span>).<span class="hljs-title function_">delay</span>(<span class="hljs-number">100</span>).<span class="hljs-title function_">springify</span>().<span class="hljs-title function_">damping</span>(<span class="hljs-number">14</span>)}
-</code></pre><h3>3. «Καταρράκτης» σε λίστα (stagger)</h3>
+</code></pre><p>Κάθε <code>.κάτι(…)</code> προσθέτει μια ρύθμιση, όπως στα queries του Supabase (εβδ. 9). Διαβάζεται: «fade in από κάτω, σε 400 ms, αφού περάσουν 100 ms, με ελατήριο, με damping 14».</p>
+<table>
+<thead>
+<tr>
+<th>Ρύθμιση</th>
+<th>Τι κάνει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.duration(ms)</code></td>
+<td>διάρκεια</td>
+</tr>
+<tr>
+<td><code>.delay(ms)</code></td>
+<td>καθυστέρηση πριν ξεκινήσει</td>
+</tr>
+<tr>
+<td><code>.springify()</code></td>
+<td>ελατήριο αντί για timing (Μέρα 2)</td>
+</tr>
+<tr>
+<td><code>.damping(n)</code>, <code>.stiffness(n)</code></td>
+<td>ρυθμίσεις ελατηρίου</td>
+</tr>
+<tr>
+<td><code>.easing(Easing.out(…))</code></td>
+<td>easing (Μέρα 1)</td>
+</tr>
+</tbody></table>
+<h3>3. «Καταρράκτης» σε λίστα (stagger)</h3>
 <pre><code class="hljs language-tsx">{movies.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m, index</span>) =&gt;</span> (
   <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Animated.View</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{m.id}</span> <span class="hljs-attr">entering</span>=<span class="hljs-string">{FadeInDown.delay(index</span> * <span class="hljs-attr">60</span>)}&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">MovieCard</span> <span class="hljs-attr">movie</span>=<span class="hljs-string">{m}</span> /&gt;</span>
   <span class="hljs-tag">&lt;/<span class="hljs-name">Animated.View</span>&gt;</span></span>
 ))}
 </code></pre><p>Κάθε κάρτα εμφανίζεται λίγο μετά την προηγούμενη.</p>
+<pre><code class="hljs">κάρτα 0: delay   0ms  ▓▓▓▓▓▓
+κάρτα 1: delay  60ms    ▓▓▓▓▓▓
+κάρτα 2: delay 120ms      ▓▓▓▓▓▓
+κάρτα 3: delay 180ms        ▓▓▓▓▓▓
+</code></pre><p>Το μάτι το διαβάζει σαν «κύμα» που κατεβαίνει. Είναι μικρή λεπτομέρεια που κάνει μια λίστα να φαίνεται «φροντισμένη».</p>
+<p>⚠️ Το <code>index</code> εδώ είναι μόνο για το <strong>delay</strong>, όχι για το <code>key</code>. Το <code>key</code> μένει <code>m.id</code> (εβδ. 3).</p>
 <h3>4. Αλλαγή θέσης: <code>layout</code></h3>
 <p>Όταν διαγράφεις ένα στοιχείο από τη μέση μιας λίστας, τα υπόλοιπα «πηδάνε» απότομα στη θέση του. Με <code>layout</code> γλιστράνε ομαλά:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">LinearTransition</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
@@ -49,7 +89,14 @@
   <span class="hljs-attr">exiting</span>=<span class="hljs-string">{FadeOut}</span>
   <span class="hljs-attr">layout</span>=<span class="hljs-string">{LinearTransition.springify()}</span>
 &gt;</span></span>
-</code></pre><h3>5. Σε <code>FlatList</code></h3>
+</code></pre><p>Τα τρία μαζί καλύπτουν <strong>όλη</strong> τη ζωή ενός στοιχείου σε λίστα:</p>
+<pre><code class="hljs">πρόσθεσε «Ψωμί»:   [Γάλα] [Αυγά] [Ψωμί ← entering: fade in]
+σβήσε «Γάλα»:      [Γάλα ← exiting: fade out]
+                   [Αυγά ↑ layout: γλιστράει πάνω]
+                   [Ψωμί ↑ layout: γλιστράει πάνω]
+ταξινόμηση:        όλα ↕ layout: γλιστράνε στη νέα τους θέση
+</code></pre><p>Για να καταλάβει η Reanimated ότι το «Αυγά» είναι <strong>το ίδιο</strong> στοιχείο σε νέα θέση (και όχι καινούριο), χρειάζεται σωστό <code>key</code>. Με <code>key={index}</code>, μετά από διαγραφή κάθε στοιχείο θα έπαιρνε το key του προηγούμενου, και τα animations θα έβγαιναν «τρελά».</p>
+<h3>5. Σε <code>FlatList</code></h3>
 <pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Animated</span>.<span class="hljs-property">FlatList</span>
   data={todos}
   keyExtractor={<span class="hljs-function">(<span class="hljs-params">t</span>) =&gt;</span> t.<span class="hljs-property">id</span>}
@@ -67,6 +114,41 @@
 </ul>
 <h3>7. Shared element transitions</h3>
 <p>Η αφίσα «πετάει» από τη λίστα στη σελίδα λεπτομερειών. Η Reanimated έχει <code>sharedTransitionTag</code>, αλλά είναι ακόμα πειραματικό. Αξίζει να το δοκιμάσεις όταν γίνει σταθερό.</p>
+<h3>8. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>entering</code> σε κανονικό <code>View</code></td>
+<td>δεν κάνει τίποτα</td>
+<td><code>Animated.View</code></td>
+</tr>
+<tr>
+<td><code>key={index}</code> με <code>layout</code></td>
+<td>λάθος στοιχεία κινούνται</td>
+<td><code>key={item.id}</code></td>
+</tr>
+<tr>
+<td>stagger σε 500 στοιχεία</td>
+<td>το τελευταίο εμφανίζεται μετά από 30 δευτ.</td>
+<td><code>Math.min(index, 10) * 50</code></td>
+</tr>
+<tr>
+<td><code>exiting</code> που δεν παίζει</td>
+<td>το στοιχείο δεν βγαίνει, αλλάζει ο γονιός ολόκληρος</td>
+<td>το <code>exiting</code> στο στοιχείο που αφαιρείται</td>
+</tr>
+<tr>
+<td>μακριά animations (&gt;500ms) σε κάθε αλλαγή</td>
+<td>η app «αργεί»</td>
+<td>200–300 ms</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <ol>
 <li>Στο <code>todo-app</code>: κάθε νέα εργασία μπαίνει με <code>FadeInDown</code>, κάθε διαγραμμένη φεύγει με <code>SlideOutLeft</code>, και οι υπόλοιπες γλιστράνε με <code>layout</code>.</li>

@@ -51,6 +51,42 @@
 </tr>
 </tbody></table>
 <p>Ένα development build είναι η app σου + τα εργαλεία ανάπτυξης. Το φτιάχνεις <strong>μία φορά</strong>, και μετά δουλεύεις όπως πριν με <code>npx expo start</code>. Νέο build χρειάζεσαι μόνο όταν προσθέτεις βιβλιοθήκη με native κώδικα ή αλλάζεις ρυθμίσεις στο <code>app.json</code>.</p>
+<p>Γιατί το Expo Go δεν φτάνει πια: θυμήσου την εβδ. 6. Το Expo Go είναι μια <strong>έτοιμη</strong> app, που έχει μέσα της ένα σταθερό σετ από native βιβλιοθήκες. Μπορεί να τρέξει <strong>μόνο</strong> JavaScript που χρησιμοποιεί αυτές. Μια βιβλιοθήκη με <strong>δικό της</strong> native κώδικα (π.χ. <code>react-native-keyboard-controller</code>, εβδ. 14, ή το Sentry) δεν υπάρχει μέσα στο Expo Go, και δεν μπορεί να «κατέβει» από το PC σου, γιατί ο native κώδικας μπαίνει μόνο με <strong>build</strong>.</p>
+<pre><code class="hljs">Expo Go                                  Development build
+┌──────────────────────────┐             ┌──────────────────────────┐
+│ native: ό,τι έβαλε η Expo│             │ native: ό,τι χρειάζεται  │  ← το φτιάχνεις εσύ (EAS)
+│ ─────────────────────────│             │ Η ΔΙΚΗ ΣΟΥ app           │
+│ JS: από το PC (Metro) ◀──┼── Wi-Fi     │ JS: από το PC (Metro) ◀──┼── Wi-Fi  ← ίδια ροή με πριν
+└──────────────────────────┘             └──────────────────────────┘
+</code></pre><p>Σκέψου το development build σαν <strong>δικό σου, «προσωπικό» Expo Go</strong>, που έχει ακριβώς τις native βιβλιοθήκες που χρειάζεται η app σου.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Expo Go</th>
+<th>Development build</th>
+<th>Preview / Production build</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JavaScript</td>
+<td>από το PC (ζωντανά)</td>
+<td>από το PC (ζωντανά)</td>
+<td><strong>μέσα</strong> στην app</td>
+</tr>
+<tr>
+<td>Χρειάζεται PC για να τρέξει</td>
+<td>ναι</td>
+<td>ναι</td>
+<td>όχι</td>
+</tr>
+<tr>
+<td>Για</td>
+<td>αρχή, μάθηση</td>
+<td>καθημερινή ανάπτυξη</td>
+<td>δοκιμαστές, store</td>
+</tr>
+</tbody></table>
 <h3>2. Στήσιμο</h3>
 <pre><code class="hljs">npx expo install expo-dev-client
 </code></pre><p>Στο <code>eas.json</code> υπάρχει ήδη το profile <code>development</code> (από την εβδ. 10):</p>
@@ -77,6 +113,45 @@
 <p>Αν έχεις Android Studio: <code>npx expo run:android</code> φτιάχνει το build στον υπολογιστή σου, χωρίς να περιμένεις ουρά στο EAS. Για iOS χρειάζεται Mac.</p>
 <h3>7. Continuous Native Generation (CNG)</h3>
 <p>Οι φάκελοι <code>android/</code> και <code>ios/</code> <strong>δεν</strong> υπάρχουν στο project σου, και αυτό είναι σωστό. Το Expo τους φτιάχνει κάθε φορά από το <code>app.json</code> και τα plugins (<code>npx expo prebuild</code>). Έτσι οι αναβαθμίσεις είναι πολύ πιο εύκολες.</p>
+<pre><code class="hljs">app.json + plugins  ──prebuild──▶  android/ + ios/  ──build──▶  APK / IPA
+   (το «σχέδιο»)                     (προσωρινά, δεν
+                                      μπαίνουν στο git)
+</code></pre><p>Είναι η ίδια λογική με το <code>npm run site</code> αυτού του repo: τα <code>README.md</code> είναι η πηγή, και τα <code>index.html</code> φτιάχνονται από αυτά. Δεν «διορθώνεις» το <code>index.html</code> με το χέρι, γιατί θα ξαναγραφτεί. Το ίδιο εδώ: δεν αλλάζεις τίποτα στο <code>android/</code>, αλλάζεις το <code>app.json</code> (ή ένα config plugin).</p>
+<h3>8. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>νέα native βιβλιοθήκη χωρίς νέο build</td>
+<td>«Cannot find native module» / crash</td>
+<td>νέο development build</td>
+</tr>
+<tr>
+<td>ανοίγεις την app χωρίς <code>npx expo start</code></td>
+<td>«Could not connect to development server»</td>
+<td>ξεκίνα το Metro πρώτα</td>
+</tr>
+<tr>
+<td>ανοίγεις το Expo Go αντί για τη δική σου app</td>
+<td>λείπουν οι native βιβλιοθήκες</td>
+<td>άνοιξε τη <strong>δική σου</strong> app (ή <code>s</code> στο terminal)</td>
+</tr>
+<tr>
+<td>μεταβλητές μόνο για <code>preview</code></td>
+<td>κενές τιμές στο development build</td>
+<td><code>eas env:create … --environment development</code></td>
+</tr>
+<tr>
+<td>αλλαγές με το χέρι στο <code>android/</code></td>
+<td>χάνονται στο επόμενο prebuild</td>
+<td><code>app.json</code> / config plugin</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

@@ -26,6 +26,34 @@
 <li><code>isInternetReachable</code>: το δίκτυο έχει <strong>πραγματικά</strong> internet (π.χ. Wi-Fi ξενοδοχείου χωρίς login = <code>false</code>)</li>
 <li>Στην αρχή μπορεί να είναι <code>null</code> (δεν ξέρει ακόμα).</li>
 </ul>
+<p>Γιατί offline: στο κινητό, η σύνδεση <strong>χάνεται συχνά</strong>: μετρό, ασανσέρ, αεροπλάνο, χωριό. Μια app που δείχνει κόκκινη οθόνη σφάλματος κάθε φορά φαίνεται «χαλασμένη». Μια app που δείχνει ό,τι είδες τελευταία φορά με μια διακριτική μπάρα «χωρίς σύνδεση» φαίνεται «επαγγελματική».</p>
+<p>Τρεις τιμές, τρεις καταστάσεις:</p>
+<table>
+<thead>
+<tr>
+<th><code>isInternetReachable</code></th>
+<th>Σημαίνει</th>
+<th>Τι δείχνεις</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>null</code></td>
+<td>δεν ξέρουμε ακόμα (μόλις άνοιξε η app)</td>
+<td>τίποτα: μην «τρομάζεις» τον χρήστη</td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td>υπάρχει internet</td>
+<td>τίποτα</td>
+</tr>
+<tr>
+<td><code>false</code></td>
+<td>δεν υπάρχει internet</td>
+<td>μπάρα «Χωρίς σύνδεση»</td>
+</tr>
+</tbody></table>
+<p>Γι&#39; αυτό η μπάρα ελέγχει <code>!== false</code> και όχι <code>!isInternetReachable</code>: το <code>!null</code> είναι <code>true</code>, και η μπάρα θα «αναβόσβηνε» σε κάθε άνοιγμα της app.</p>
+<p>Το <code>useNetInfo</code> είναι hook (ξαναζωγραφίζει όταν αλλάζει η σύνδεση). Το <code>NetInfo.addEventListener</code> είναι listener για χρήση έξω από components (§3). Και τα δύο ενημερώνονται <strong>μόνα</strong> τους.</p>
 <h3>2. Μπάρα «Χωρίς σύνδεση»</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">OfflineBanner</span>(<span class="hljs-params"></span>) {
   <span class="hljs-keyword">const</span> { isInternetReachable } = <span class="hljs-title function_">useNetInfo</span>();
@@ -52,6 +80,11 @@ onlineManager.<span class="hljs-title function_">setEventListener</span>(<span c
 <li>Όταν επανέλθει η σύνδεση, ξαναφέρνουν μόνα τους τα δεδομένα.</li>
 <li>Όταν ο χρήστης επιστρέφει στην app, φρεσκάρει ό,τι είναι «παλιό».</li>
 </ul>
+<p>Στον browser, το TanStack Query ακούει μόνο του αν υπάρχει σύνδεση και αν η καρτέλα είναι ενεργή. Στο React Native δεν έχει «browser» να ρωτήσει, οπότε του λες εσύ, <strong>μία</strong> φορά, στο root (π.χ. στο <code>lib/query.ts</code>, έξω από components):</p>
+<pre><code class="hljs">NetInfo: «χάθηκε η σύνδεση»  → onlineManager: offline → τα queries «παγώνουν» (δεν σπαταλάνε retries)
+NetInfo: «ήρθε η σύνδεση»    → onlineManager: online  → ό,τι περίμενε ξαναφέρνει μόνο του
+AppState: «active»            → focusManager: focused → ό,τι είναι stale (εβδ. 8) φρεσκάρει
+</code></pre><p>Ο χρήστης βγαίνει από το μετρό, ανοίγει την app, και τα δεδομένα ενημερώνονται χωρίς να κάνει τίποτα.</p>
 <h3>4. Cache που επιβιώνει όταν κλείσει η app</h3>
 <p>Από προεπιλογή, το cache του TanStack Query ζει μόνο στη μνήμη. Με <strong>persist</strong> σώζεται στο κινητό:</p>
 <pre><code class="hljs">npm install @tanstack/react-query-persist-client @tanstack/query-async-storage-persister
@@ -67,6 +100,32 @@ onlineManager.<span class="hljs-title function_">setEventListener</span>(<span c
   ...
 <span class="hljs-tag">&lt;/<span class="hljs-name">PersistQueryClientProvider</span>&gt;</span></span>
 </code></pre><p>Ανοίγεις την app σε λειτουργία πτήσης και βλέπεις τις ταινίες της τελευταίας φοράς. 🎉</p>
+<p>Τι αλλάζει:</p>
+<pre><code class="hljs">χωρίς persist:   cache στη ΜΝΗΜΗ   → κλείνεις την app → χάνεται → ανοίγεις: όλα από την αρχή
+με persist:      cache στη ΜΝΗΜΗ + αντίγραφο στο AsyncStorage (εβδ. 8)
+                 → κλείνεις → ανοίγεις: φορτώνει το αντίγραφο ΑΜΕΣΩΣ, και φρεσκάρει αν υπάρχει σύνδεση
+</code></pre><p>Το <code>gcTime</code> («garbage collection time») είναι πόσο κρατάει η cache δεδομένα που <strong>δεν</strong> χρησιμοποιεί καμία οθόνη. Η προεπιλογή είναι 5 λεπτά, άρα χωρίς να το μεγαλώσεις, το persist θα έσωζε σχεδόν τίποτα.</p>
+<p><code>staleTime</code> και <code>gcTime</code> μπερδεύονται εύκολα:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Ερώτηση</th>
+<th>Προεπιλογή</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>staleTime</code> (εβδ. 8)</td>
+<td>«πόσο καιρό τα θεωρώ <strong>φρέσκα</strong> (χωρίς fetch);»</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>gcTime</code></td>
+<td>«πόσο καιρό τα <strong>κρατάω</strong> αν δεν τα κοιτάει κανείς;»</td>
+<td>5 λεπτά</td>
+</tr>
+</tbody></table>
+<p>⚠️ Μη σώζεις έτσι ευαίσθητα δεδομένα (το AsyncStorage δεν είναι κρυπτογραφημένο, αύριο). Με <code>dehydrateOptions</code> διαλέγεις ποια queries θα σωθούν.</p>
 <h3>5. Ενέργειες χωρίς σύνδεση</h3>
 <p>Αν ο χρήστης πατήσει ❤️ χωρίς internet:</p>
 <ul>
@@ -75,6 +134,49 @@ onlineManager.<span class="hljs-title function_">setEventListener</span>(<span c
 </ul>
 <h3>6. Εικόνες</h3>
 <p>Το <code>expo-image</code> με <code>cachePolicy=&quot;memory-disk&quot;</code> κρατάει τις εικόνες στον δίσκο, οπότε φαίνονται και offline.</p>
+<h3>7. Τι να ελέγξεις</h3>
+<ol>
+<li>Άνοιξε την app με internet, πέρνα από 2–3 οθόνες.</li>
+<li>Βάλε το κινητό σε <strong>λειτουργία πτήσης</strong>.</li>
+<li>Κλείσε <strong>τελείως</strong> την app και ξανάνοιξέ την. Βλέπεις δεδομένα; Αφίσες; Τη μπάρα «χωρίς σύνδεση»;</li>
+<li>Πάτα ❤️. Τι γίνεται;</li>
+<li>Κλείσε τη λειτουργία πτήσης. Εξαφανίζεται η μπάρα; Ενημερώνονται μόνα τους τα δεδομένα; Στάλθηκε το ❤️;</li>
+</ol>
+<h3>8. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>if (!isInternetReachable)</code></td>
+<td>η μπάρα αναβοσβήνει στην εκκίνηση (<code>null</code>)</td>
+<td><code>=== false</code></td>
+</tr>
+<tr>
+<td>χωρίς <code>onlineManager</code> στο RN</td>
+<td>retries χωρίς νόημα offline, κόκκινα σφάλματα</td>
+<td><code>onlineManager.setEventListener</code></td>
+</tr>
+<tr>
+<td>persist χωρίς μεγάλο <code>gcTime</code></td>
+<td>σώζεται ελάχιστη cache</td>
+<td><code>gcTime</code> π.χ. 24 ώρες</td>
+</tr>
+<tr>
+<td>persist σε ευαίσθητα δεδομένα</td>
+<td>αποθηκεύονται ακρυπτογράφητα</td>
+<td><code>dehydrateOptions</code> για να τα εξαιρέσεις</td>
+</tr>
+<tr>
+<td>σφάλμα σε όλη την οθόνη όταν υπάρχουν παλιά δεδομένα</td>
+<td>ο χρήστης χάνει ό,τι είχε</td>
+<td>δείξε τα δεδομένα + μικρό μήνυμα</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

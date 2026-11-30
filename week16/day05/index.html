@@ -48,6 +48,13 @@
 </tr>
 </tbody></table>
 <p>⚠️ Το SecureStore έχει όριο μεγέθους ανά τιμή (περίπου 2KB). Για μικρά πράγματα μόνο.</p>
+<p>Γιατί έχει σημασία: το AsyncStorage είναι ένα απλό αρχείο μέσα στον φάκελο της app. Σε ένα κινητό με «root»/«jailbreak», ή με ένα backup του κινητού, κάποιος μπορεί να το διαβάσει σαν κείμενο. Ένα token εκεί είναι σαν <strong>κλειδί σπιτιού κάτω από το χαλάκι</strong>.</p>
+<p>Το Keychain / Keystore είναι το <strong>χρηματοκιβώτιο</strong> του κινητού: κρυπτογραφημένο με κλειδιά που φυλάει το ίδιο το σύστημα (συχνά σε ξεχωριστό, ειδικό chip), και κάθε app βλέπει <strong>μόνο</strong> τα δικά της.</p>
+<p>Το API μοιάζει πολύ με το AsyncStorage (εβδ. 8), άρα και οι ίδιοι κανόνες: ασύγχρονο (<code>await</code>), μόνο strings, <code>null</code> όταν δεν υπάρχει.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">await</span> <span class="hljs-title class_">SecureStore</span>.<span class="hljs-title function_">setItemAsync</span>(<span class="hljs-string">&quot;pin&quot;</span>, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">hash</span>: <span class="hljs-string">&quot;…&quot;</span>, <span class="hljs-attr">tries</span>: <span class="hljs-number">0</span> }));
+<span class="hljs-keyword">const</span> raw = <span class="hljs-keyword">await</span> <span class="hljs-title class_">SecureStore</span>.<span class="hljs-title function_">getItemAsync</span>(<span class="hljs-string">&quot;pin&quot;</span>);
+<span class="hljs-keyword">const</span> pin = raw ? <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(raw) : <span class="hljs-literal">null</span>;
+</code></pre><p>⚠️ Τα κλειδιά (τα ονόματα) επιτρέπουν μόνο γράμματα, αριθμούς, <code>.</code>, <code>-</code> και <code>_</code>. Το <code>&quot;user:token&quot;</code> αποτυγχάνει.</p>
 <h3>2. Η session του Supabase στο SecureStore</h3>
 <p>Η session του Supabase είναι συνήθως <strong>μεγαλύτερη</strong> από 2KB, οπότε δεν χωράει κατευθείαν. Η τεκμηρίωση του Supabase προτείνει ένα μοτίβο: κρυπτογραφείς τη session με ένα κλειδί, σώζεις το <strong>κλειδί</strong> στο SecureStore και τα <strong>κρυπτογραφημένα δεδομένα</strong> στο AsyncStorage. Ψάξε «Supabase Expo LargeSecureStore» για τον έτοιμο κώδικα.</p>
 <p>Για μια app μάθησης, το AsyncStorage που έχεις είναι αποδεκτό. Για app με ευαίσθητα δεδομένα (υγεία, χρήματα), κάν&#39; το σωστά.</p>
@@ -69,6 +76,40 @@
 </code></pre><p>Για Face ID στο τελικό build, βάλε περιγραφή στο <code>app.json</code>:</p>
 <pre><code class="hljs language-json"><span class="hljs-attr">&quot;plugins&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">[</span><span class="hljs-string">&quot;expo-local-authentication&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;faceIDPermission&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Για να ξεκλειδώνεις την εφαρμογή με Face ID.&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">]</span>
 </code></pre><p>⚠️ Στο Expo Go στο iOS το Face ID δεν δουλεύει πλήρως. Το δαχτυλικό στο Android δουλεύει.</p>
+<p>Τι <strong>είναι</strong> στην πραγματικότητα: η app <strong>δεν</strong> βλέπει ποτέ το δαχτυλικό ή το πρόσωπο. Ρωτάει το σύστημα «είναι ο ιδιοκτήτης;», και το σύστημα απαντάει μόνο <strong>ναι/όχι</strong>:</p>
+<pre><code class="hljs">app: authenticateAsync() ──▶ σύστημα: δείχνει το δικό του παράθυρο (Face ID / δαχτυλικό)
+                                         ελέγχει στο ασφαλές chip
+app: { success: true } ◀──── μόνο αυτό επιστρέφει
+</code></pre><p>Τα <code>hasHardwareAsync</code> και <code>isEnrolledAsync</code> είναι για να <strong>μην κλειδώσεις έξω</strong> κάποιον:</p>
+<table>
+<thead>
+<tr>
+<th>Κινητό</th>
+<th><code>hasHardware</code></th>
+<th><code>isEnrolled</code></th>
+<th>Τι κάνεις</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>χωρίς αισθητήρα</td>
+<td>false</td>
+<td>—</td>
+<td>μην κλειδώνεις (ή PIN)</td>
+</tr>
+<tr>
+<td>με αισθητήρα, χωρίς δαχτυλικό</td>
+<td>true</td>
+<td>false</td>
+<td>μην κλειδώνεις, πρότεινε να το ρυθμίσει</td>
+</tr>
+<tr>
+<td>όλα έτοιμα</td>
+<td>true</td>
+<td>true</td>
+<td>ζήτα ξεκλείδωμα</td>
+</tr>
+</tbody></table>
+<p>Το <code>fallbackLabel</code> είναι η επιλογή «χρήση κωδικού κινητού», αν αποτύχει το πρόσωπο (μάσκα, σκοτάδι). Χωρίς fallback, ένας χρήστης με κρυωμένα δάχτυλα δεν μπαίνει στην app του.</p>
 <h3>4. Κλείδωμα όταν η app πάει στο παρασκήνιο</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
   <span class="hljs-keyword">const</span> sub = <span class="hljs-title class_">AppState</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&quot;change&quot;</span>, <span class="hljs-function">(<span class="hljs-params">state</span>) =&gt;</span> {
@@ -77,6 +118,12 @@
   <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> sub.<span class="hljs-title function_">remove</span>();
 }, []);
 </code></pre><p>Και όσο είναι <code>locked</code>, δείχνεις οθόνη ξεκλειδώματος πάνω από όλα.</p>
+<p>Οι καταστάσεις του <code>AppState</code> (εβδ. 9):</p>
+<pre><code class="hljs">active      → ο χρήστης κοιτάει την app
+inactive    → (iOS) «μισή» κατάσταση: τράβηξε το κέντρο ελέγχου, ήρθε κλήση, εναλλαγή εφαρμογών
+background  → η app δεν φαίνεται
+</code></pre><p>Γιατί <code>&quot;background&quot;</code> και όχι <code>&quot;inactive&quot;</code>: στο iOS, το <code>inactive</code> γίνεται και όταν απλώς τραβάς το κέντρο ελέγχου. Αν κλείδωνες εκεί, ο χρήστης θα έπρεπε να ξεκλειδώνει κάθε φορά που κοιτάει την ώρα.</p>
+<p>💡 Στην προεπισκόπηση των εφαρμογών (εναλλαγή εφαρμογών) το κινητό δείχνει ένα «στιγμιότυπο» της οθόνης. Για εφαρμογές με ευαίσθητα δεδομένα, δείξε μια ουδέτερη οθόνη (π.χ. το λογότυπο) όταν η κατάσταση γίνει <code>inactive</code>/<code>background</code>, για να μη φαίνονται στοιχεία εκεί.</p>
 <h3>5. Βασικοί κανόνες ασφάλειας σε mobile app</h3>
 <ul>
 <li><strong>Τίποτα μυστικό</strong> μέσα στον κώδικα ή στο <code>EXPO_PUBLIC_*</code>: όποιος έχει την app μπορεί να το βρει.</li>
@@ -85,6 +132,55 @@
 <li>HTTPS παντού.</li>
 <li>Στην αποσύνδεση: σβήσε tokens <strong>και</strong> cache.</li>
 </ul>
+<p>Το βασικό που πρέπει να θυμάσαι: <strong>η app σου είναι στα χέρια του χρήστη</strong>. Οτιδήποτε μέσα της (κώδικας, <code>EXPO_PUBLIC_</code> μεταβλητές, αρχεία) μπορεί να το «ανοίξει» και να το διαβάσει κάποιος με λίγη γνώση. Γι&#39; αυτό:</p>
+<pre><code class="hljs">❌ «η app δεν δείχνει το κουμπί &quot;διαγραφή&quot; στους απλούς χρήστες» → κάποιος στέλνει το request μόνος του
+✅ «η βάση δεν αφήνει απλούς χρήστες να διαγράψουν» (RLS, εβδ. 9)
+</code></pre><p>Η app κάνει την εμπειρία <strong>ευχάριστη</strong>. Ο server κάνει τα δεδομένα <strong>ασφαλή</strong>.</p>
+<h3>6. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>token στο AsyncStorage</td>
+<td>διαβάζεται σε rooted κινητό / backup</td>
+<td>SecureStore</td>
+</tr>
+<tr>
+<td>μεγάλο JSON στο SecureStore</td>
+<td>αποτυχία (όριο ~2KB)</td>
+<td>μόνο μικρά μυστικά (ή LargeSecureStore)</td>
+</tr>
+<tr>
+<td><code>&quot;user:token&quot;</code> ως κλειδί</td>
+<td>σφάλμα</td>
+<td><code>&quot;user_token&quot;</code></td>
+</tr>
+<tr>
+<td>βιομετρικά χωρίς <code>isEnrolled</code></td>
+<td>ο χρήστης κλειδώνεται έξω</td>
+<td>έλεγξε πρώτα, αλλιώς μην κλειδώνεις</td>
+</tr>
+<tr>
+<td>κλείδωμα στο <code>inactive</code></td>
+<td>ξεκλείδωμα σε κάθε κέντρο ελέγχου</td>
+<td><code>background</code></td>
+</tr>
+<tr>
+<td><code>console.log(token)</code></td>
+<td>το token στα logs</td>
+<td>ποτέ</td>
+</tr>
+<tr>
+<td>μυστικό σε <code>EXPO_PUBLIC_</code></td>
+<td>όποιος έχει την app το βρίσκει</td>
+<td>μόνο στον server</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

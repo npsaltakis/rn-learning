@@ -10,6 +10,20 @@ const onPress = jest.fn();
 const getMovie = jest.fn().mockResolvedValue({ id: 1, title: "Rocky" }); // async που πετυχαίνει
 const failing = jest.fn().mockRejectedValue(new Error("Δίκτυο"));        // async που αποτυγχάνει
 ```
+Τι είναι το mock: ένας **κασκαντέρ**. Στη σκηνή με την έκρηξη δεν βάζεις τον πρωταγωνιστή: βάζεις κάποιον που του μοιάζει και κάνει **ακριβώς** ό,τι του πεις. Στα tests, αντί για το πραγματικό API (που είναι αργό, χρειάζεται internet, και αλλάζει), βάζεις μια function που επιστρέφει ό,τι θες, **αμέσως** και **πάντα το ίδιο**.
+
+Γιατί:
+- **Ταχύτητα**: χωρίς δίκτυο, τα tests τρέχουν σε ms.
+- **Σταθερότητα**: το test δεν αποτυγχάνει επειδή έπεσε το TMDB.
+- **Σενάρια που δύσκολα φτιάχνεις**: «τι γίνεται αν ο server απαντήσει 500;», «αν η λίστα είναι άδεια;».
+
+| | Επιστρέφει |
+|---|---|
+| `jest.fn()` | `undefined` |
+| `.mockReturnValue(x)` | `x` (σύγχρονα) |
+| `.mockResolvedValue(x)` | `Promise` που γίνεται `x` |
+| `.mockRejectedValue(err)` | `Promise` που αποτυγχάνει με `err` |
+| `.mockResolvedValueOnce(x)` | μόνο την **επόμενη** φορά (μετά ό,τι ίσχυε πριν) |
 
 ### 2. Mock ενός ολόκληρου module
 ```ts
@@ -39,6 +53,17 @@ it("δείχνει μήνυμα σφάλματος", async () => {
 });
 ```
 Αυτός είναι ο λόγος που άξιζε να βάλεις όλες τις κλήσεις σε `api.ts`: έχεις **ένα** σημείο να «παραστήσεις».
+
+Τι κάνει το `jest.mock(…)`:
+```
+χωρίς mock:   MovieDetailsScreen → useMovie → getMovie (api.ts) → fetch → TMDB 🌐
+με mock:      MovieDetailsScreen → useMovie → getMovie (ΨΕΥΤΙΚΗ) → { title: "Rocky" } αμέσως
+```
+Όταν το component κάνει `import { getMovie } from ".../api"`, το Jest του δίνει την ψεύτικη εκδοχή. Η οθόνη, το hook, το TanStack Query, όλα τρέχουν **κανονικά**: αλλάζει μόνο το τελευταίο κομμάτι, αυτό που μιλάει με τον έξω κόσμο.
+
+- Το `jest.mock` «ανεβαίνει» μόνο του στην κορυφή του αρχείου (πριν από τα imports), οπότε δεν πειράζει πού το γράφεις.
+- Το `jest.mocked(getMovie)` δεν αλλάζει τίποτα στην εκτέλεση. Απλώς λέει στην TS «αυτό είναι mock», ώστε να σου επιτρέπει `.mockResolvedValue`.
+- Το `mockReset()` στο `beforeEach` «ξεχνάει» ό,τι είχε ρυθμιστεί στο προηγούμενο test.
 
 ### 3. Mock του `fetch`
 Αν θες να ελέγξεις και τη function του API:
@@ -79,9 +104,37 @@ jest.useFakeTimers();
 jest.advanceTimersByTime(500);
 jest.useRealTimers();
 ```
+Σκέψου ένα `debounce` 300 ms (εβδ. 11). Αν το test περίμενε πραγματικά, θα ήταν αργό, και με 100 τέτοια tests η αναμονή θα γινόταν λεπτά. Με τα ψεύτικα timers, το Jest «παγώνει» το ρολόι, και εσύ το «σπρώχνεις» μπροστά όσο θες, ακαριαία:
+```ts
+jest.useFakeTimers();
+fireEvent.changeText(input, "roc");
+expect(mockSearch).not.toHaveBeenCalled();         // δεν πέρασαν ακόμα 300ms
+jest.advanceTimersByTime(300);                     // «πέρασαν» 300ms, σε 0 πραγματικό χρόνο
+expect(mockSearch).toHaveBeenCalledWith("roc");
+jest.useRealTimers();
+```
 
 ### 7. Μην κάνεις mock τα πάντα
 Αν κάνεις mock όλα όσα ακουμπάει ένα component, ελέγχεις τα mocks σου, όχι τον κώδικα. Mock **μόνο** στα όρια: δίκτυο, βάση, native modules, χρόνος.
+
+```
+           ┌──────────────────── ο ΔΙΚΟΣ ΣΟΥ κώδικας: τρέχει κανονικά ───────────────────┐
+οθόνη → components → hooks → TanStack Query → stores → api.ts ─┤ ΟΡΙΟ ├→ fetch / Supabase / expo-*
+                                                                  ↑
+                                                      εδώ (και μόνο εδώ) το mock
+```
+Ένα test που κάνει mock το `useMovie` **και** το `MovieCard` **και** το `useFavorites` στην ουσία δεν ελέγχει τίποτα: απλώς επιβεβαιώνει ότι τα mocks επιστρέφουν ό,τι τους είπες.
+
+### 8. Συνηθισμένα λάθη
+
+| ❌ Λάθος | Τι γίνεται | ✅ Σωστό |
+|---|---|---|
+| χωρίς `mockReset` ανάμεσα σε tests | το mock του προηγούμενου test «μένει» | `beforeEach(() => mock.mockReset())` |
+| mock του Supabase «από μέσα» | εύθραυστα, τεράστια mocks | mock των δικών σου `api` functions |
+| mock σε όλα | το test δεν ελέγχει τίποτα πραγματικό | μόνο στα όρια |
+| ψεύτικο δεδομένο με λάθος μορφή | περνάει στο test, σκάει στην app | `as Movie` με ρεαλιστικά πεδία |
+| fake timers χωρίς `useRealTimers` | «κολλάνε» τα επόμενα tests | `useRealTimers()` στο τέλος / `afterEach` |
+| `jest.mock("…/api")` με λάθος διαδρομή | χρησιμοποιείται το πραγματικό API | ίδια διαδρομή με το import του component |
 
 ## Άσκηση (40')
 

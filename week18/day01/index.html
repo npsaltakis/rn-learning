@@ -27,7 +27,44 @@
 <pre><code class="hljs">        ▲  E2E (λίγα, αργά): όλη η app σαν πραγματικός χρήστης  ← Παρασκευή
        ▲▲▲  Component (αρκετά): ένα component με τα props του   ← Τρίτη
      ▲▲▲▲▲▲  Unit (πολλά, γρήγορα): μια function, ένας reducer  ← σήμερα
-</code></pre><h3>2. Η δομή ενός test</h3>
+</code></pre><p>Γιατί tests; Φαντάσου ότι αλλάζεις τη <code>formatRuntime</code> για να δείχνει «2 ώρες» αντί για «2ω». Πού αλλού χρησιμοποιείται; Μήπως έσπασες κάτι σε μια οθόνη που δεν άνοιξες; Χωρίς tests, θα το μάθεις όταν το δει ένας χρήστης. Με tests, ένα <code>npm test</code> σε 2 δευτερόλεπτα σου λέει «όλα όσα δούλευαν, δουλεύουν ακόμα».</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Unit</th>
+<th>Component</th>
+<th>E2E</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Τι ελέγχει</td>
+<td>μια function</td>
+<td>ένα component</td>
+<td>όλη την app</td>
+</tr>
+<tr>
+<td>Ταχύτητα</td>
+<td>ms</td>
+<td>λίγα δευτ.</td>
+<td>λεπτά</td>
+</tr>
+<tr>
+<td>Αν σπάσει, πόσο εύκολα βρίσκεις γιατί</td>
+<td>πολύ</td>
+<td>αρκετά</td>
+<td>δύσκολα</td>
+</tr>
+<tr>
+<td>Πόσο «μοιάζει» με τον χρήστη</td>
+<td>λίγο</td>
+<td>αρκετά</td>
+<td>πολύ</td>
+</tr>
+</tbody></table>
+<p>Γι&#39; αυτό η πυραμίδα: <strong>πολλά</strong> γρήγορα και φτηνά tests στη βάση, <strong>λίγα</strong> αργά στην κορυφή.</p>
+<p>Είδες ήδη ένα πρώτο test την εβδ. 10. Σήμερα το πάμε πιο σοβαρά.</p>
+<h3>2. Η δομή ενός test</h3>
 <pre><code class="hljs language-ts"><span class="hljs-comment">// src/features/movies/format.test.ts</span>
 <span class="hljs-keyword">import</span> { formatRuntime } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./format&quot;</span>;
 
@@ -50,7 +87,24 @@
 <li><strong>Arrange → Act → Assert:</strong> ετοίμασε, κάνε, έλεγξε.</li>
 <li>Ένα <code>it</code> = μία συμπεριφορά, με όνομα που διαβάζεται σαν πρόταση.</li>
 </ul>
-<h3>3. Οι πιο χρήσιμοι έλεγχοι (matchers)</h3>
+<p>Το <code>describe</code> ομαδοποιεί, και το <code>it</code> (ή <code>test</code>, το ίδιο είναι) είναι ένα test. Όταν τρέξεις <code>npm test</code>, βλέπεις:</p>
+<pre><code class="hljs"> PASS  src/features/movies/format.test.ts
+  formatRuntime
+    ✓ μετατρέπει λεπτά σε ώρες και λεπτά (2 ms)
+    ✓ δείχνει μόνο λεπτά κάτω από 1 ώρα
+    ✓ επιστρέφει παύλα για 0 ή null
+</code></pre><p>Τα ονόματα των tests είναι η <strong>τεκμηρίωση</strong> του κώδικα: κάποιος που δεν ξέρει τη <code>formatRuntime</code> διαβάζει τη λίστα και καταλαβαίνει τι κάνει.</p>
+<p>Το AAA σε ένα test με περισσότερα βήματα:</p>
+<pre><code class="hljs language-ts"><span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;ταξινομεί τις ταινίες από τη νεότερη&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-comment">// Arrange: τα δεδομένα</span>
+  <span class="hljs-keyword">const</span> movies = [{ <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">1976</span> }, { <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Creed&quot;</span>, <span class="hljs-attr">year</span>: <span class="hljs-number">2015</span> }];
+  <span class="hljs-comment">// Act: η ενέργεια</span>
+  <span class="hljs-keyword">const</span> result = <span class="hljs-title function_">sortByYearDesc</span>(movies);
+  <span class="hljs-comment">// Assert: ο έλεγχος</span>
+  <span class="hljs-title function_">expect</span>(result.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> m.<span class="hljs-property">title</span>)).<span class="hljs-title function_">toEqual</span>([<span class="hljs-string">&quot;Creed&quot;</span>, <span class="hljs-string">&quot;Rocky&quot;</span>]);
+  <span class="hljs-title function_">expect</span>(movies[<span class="hljs-number">0</span>].<span class="hljs-property">title</span>).<span class="hljs-title function_">toBe</span>(<span class="hljs-string">&quot;Rocky&quot;</span>);   <span class="hljs-comment">// και ότι ΔΕΝ πείραξε τον αρχικό πίνακα (εβδ. 4!)</span>
+});
+</code></pre><h3>3. Οι πιο χρήσιμοι έλεγχοι (matchers)</h3>
 <pre><code class="hljs language-ts"><span class="hljs-title function_">expect</span>(x).<span class="hljs-title function_">toBe</span>(<span class="hljs-number">5</span>);                       <span class="hljs-comment">// ίδιο (===), για primitives</span>
 <span class="hljs-title function_">expect</span>(obj).<span class="hljs-title function_">toEqual</span>({ <span class="hljs-attr">a</span>: <span class="hljs-number">1</span> });           <span class="hljs-comment">// ίδιο περιεχόμενο, για objects/πίνακες</span>
 <span class="hljs-title function_">expect</span>(list).<span class="hljs-title function_">toHaveLength</span>(<span class="hljs-number">3</span>);
@@ -69,6 +123,37 @@
 <li><strong>Reducers και stores:</strong> δεδομένη κατάσταση + action → σωστή νέα κατάσταση.</li>
 <li><strong>Οριακές περιπτώσεις:</strong> άδειος πίνακας, <code>null</code>, 0, πολύ μεγάλα νούμερα, ελληνικά/κεφαλαία.</li>
 </ul>
+<p>Οι περισσότερες bugs κρύβονται στις <strong>άκρες</strong>, όχι στη «συνηθισμένη» περίπτωση. Για μια <code>formatRuntime(minutes)</code>, σκέψου:</p>
+<table>
+<thead>
+<tr>
+<th>Είσοδος</th>
+<th>Γιατί αξίζει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>125</code></td>
+<td>η κανονική περίπτωση</td>
+</tr>
+<tr>
+<td><code>60</code></td>
+<td>ακριβώς 1 ώρα: «1ω» ή «1ω 0λ»;</td>
+</tr>
+<tr>
+<td><code>59</code></td>
+<td>το όριο κάτω από την ώρα</td>
+</tr>
+<tr>
+<td><code>0</code>, <code>null</code></td>
+<td>δεν υπάρχει διάρκεια (θυμάσαι το <code>0</code> της εβδ. 12;)</td>
+</tr>
+<tr>
+<td><code>-5</code></td>
+<td>λάθος δεδομένα από το API</td>
+</tr>
+</tbody></table>
+<p>Μην ελέγχεις <strong>πώς</strong> είναι γραμμένη η function μέσα, αλλά <strong>τι</strong> επιστρέφει. Αν αύριο την ξαναγράψεις πιο απλά, τα tests πρέπει να περνάνε ακόμα. Αν σπάνε, ελέγχουν λάθος πράγμα.</p>
+<p>Και τι <strong>δεν</strong> αξίζει: απλά «περάσματα» (<code>const getTitle = (m) =&gt; m.title</code>), styles, ή κώδικας βιβλιοθηκών (το TanStack Query έχει τα δικά του tests).</p>
 <h3>5. Test σε Zustand store</h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">import</span> { useFavorites } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./store&quot;</span>;
 
@@ -84,6 +169,52 @@
 });
 </code></pre><h3>6. TDD (για δοκιμή)</h3>
 <p>Γράφεις <strong>πρώτα</strong> το test (που αποτυγχάνει: κόκκινο), μετά τον κώδικα (πράσινο), μετά τον καθαρίζεις. Σε αναγκάζει να σκεφτείς τι θες πριν γράψεις.</p>
+<pre><code class="hljs">🔴 κόκκινο   → γράφεις: expect(slugify(&quot;Ο Νονός&quot;)).toBe(&quot;o-nonos&quot;)   → αποτυγχάνει (δεν υπάρχει η function)
+🟢 πράσινο   → γράφεις την πιο απλή slugify που το περνάει
+🔵 καθάρισμα → την κάνεις πιο όμορφη· το test σε προστατεύει ότι δεν χάλασες τίποτα
+→ επόμενο test (π.χ. τόνοι, κενά στην αρχή) → 🔴 → 🟢 → 🔵 …
+</code></pre><p>Ιδιαίτερα χρήσιμο για <strong>bugs</strong>: πρώτα γράψε ένα test που αναπαράγει το bug (κόκκινο), μετά διόρθωσέ το (πράσινο). Το bug δεν θα ξαναγυρίσει ποτέ χωρίς να το μάθεις.</p>
+<p><code>npx jest --watch</code>: ξανατρέχει τα tests σε κάθε αποθήκευση. Ιδανικό για TDD.</p>
+<h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>toBe</code> σε objects/πίνακες</td>
+<td>αποτυγχάνει με ίδιο περιεχόμενο</td>
+<td><code>toEqual</code></td>
+</tr>
+<tr>
+<td><code>toBe(0.3)</code> σε <code>0.1 + 0.2</code></td>
+<td>αποτυγχάνει (0.30000000000000004)</td>
+<td><code>toBeCloseTo(0.3)</code></td>
+</tr>
+<tr>
+<td>store χωρίς <code>beforeEach</code> reset</td>
+<td>το ένα test «λερώνει» το επόμενο</td>
+<td><code>setState(αρχική)</code> πριν από κάθε test</td>
+</tr>
+<tr>
+<td>ένα <code>it</code> με 10 διαφορετικές συμπεριφορές</td>
+<td>δεν ξέρεις τι έσπασε</td>
+<td>ένα <code>it</code> ανά συμπεριφορά</td>
+</tr>
+<tr>
+<td><code>expect(fn()).toThrow()</code></td>
+<td>το σφάλμα γίνεται πριν το <code>expect</code></td>
+<td><code>expect(() =&gt; fn()).toThrow()</code></td>
+</tr>
+<tr>
+<td>ξεχνάς <code>await</code> σε <code>resolves</code>/<code>rejects</code></td>
+<td>το test περνάει πάντα</td>
+<td><code>await expect(…).resolves…</code></td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

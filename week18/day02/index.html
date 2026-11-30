@@ -19,6 +19,10 @@
 </code></pre><h2>Θεωρία (20&#39;)</h2>
 <h3>1. Η φιλοσοφία</h3>
 <p>Ελέγχεις <strong>ό,τι βλέπει και κάνει ο χρήστης</strong>, όχι πώς είναι γραμμένο από μέσα. Ο χρήστης δεν ξέρει ότι υπάρχει <code>useState</code>: βλέπει κείμενο, πατάει κουμπιά.</p>
+<pre><code class="hljs">❌ «το state count έγινε 1»                      → αν αύριο γίνει useReducer, το test σπάει (χωρίς bug!)
+✅ «πατάω +1 και στην οθόνη γράφει 1»            → ό,τι κι αν αλλάξεις μέσα, αν δουλεύει, περνάει
+</code></pre><p>Ένα καλό test σπάει <strong>μόνο</strong> όταν σπάσει κάτι που θα έβλεπε ο χρήστης.</p>
+<p>Πώς δουλεύει: το <code>render</code> «ζωγραφίζει» το component σε μια ψεύτικη, αόρατη οθόνη μέσα στο Jest (όχι στο κινητό). Από εκεί, το <code>screen</code> σε αφήνει να ψάξεις όπως θα έψαχνε ένας άνθρωπος («πού είναι το κουμπί &quot;+1&quot;;»), και το <code>fireEvent</code> να «πατήσεις».</p>
 <h3>2. Το πρώτο component test</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-comment">// src/components/ui/Counter.test.tsx</span>
 <span class="hljs-keyword">import</span> { render, screen, fireEvent } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@testing-library/react-native&quot;</span>;
@@ -66,7 +70,14 @@ screen.<span class="hljs-title function_">getByTestId</span>(<span class="hljs-s
 </tbody></table>
 <pre><code class="hljs language-tsx"><span class="hljs-title function_">expect</span>(screen.<span class="hljs-title function_">queryByText</span>(<span class="hljs-string">&quot;Σφάλμα&quot;</span>)).<span class="hljs-property">not</span>.<span class="hljs-title function_">toBeOnTheScreen</span>();
 <span class="hljs-title function_">expect</span>(<span class="hljs-keyword">await</span> screen.<span class="hljs-title function_">findByText</span>(<span class="hljs-string">&quot;Rocky&quot;</span>)).<span class="hljs-title function_">toBeOnTheScreen</span>();
-</code></pre><h3>4. Ενέργειες</h3>
+</code></pre><p>Γιατί τρεις οικογένειες:</p>
+<ul>
+<li><strong><code>getBy</code></strong> «σκάει» αμέσως αν δεν βρει, με καθαρό μήνυμα («Unable to find an element with text: Rocky»). Γι&#39; αυτό είναι η προεπιλογή.</li>
+<li>Για να ελέγξεις ότι κάτι <strong>λείπει</strong>, το <code>getBy</code> δεν κάνει: θα έσκαγε πριν φτάσεις στο <code>expect</code>. Γι&#39; αυτό <code>queryBy</code>, που επιστρέφει <code>null</code>.</li>
+<li>Τα δεδομένα από API έρχονται <strong>αργότερα</strong> (εβδ. 8). Το <code>findBy</code> ξαναψάχνει για λίγο (έως ~1 δευτ.) μέχρι να εμφανιστεί. Θέλει <code>await</code>.</li>
+</ul>
+<p>Το <code>{ name: &quot;+1&quot; }</code> στο <code>getByRole</code> είναι το <strong>ίδιο</strong> με αυτό που διαβάζει ο αναγνώστης οθόνης (εβδ. 14). Αν το test δεν βρίσκει το κουμπί με όνομα, πιθανότατα ούτε ο αναγνώστης οθόνης το «καταλαβαίνει» σωστά: τα tests σου γίνονται και έλεγχος προσβασιμότητας.</p>
+<h3>4. Ενέργειες</h3>
 <pre><code class="hljs language-tsx">fireEvent.<span class="hljs-title function_">press</span>(button);
 fireEvent.<span class="hljs-title function_">changeText</span>(input, <span class="hljs-string">&quot;rocky&quot;</span>);
 </code></pre><p>Για πιο ρεαλιστική προσομοίωση υπάρχει και το <code>userEvent</code>:</p>
@@ -84,6 +95,13 @@ fireEvent.<span class="hljs-title function_">changeText</span>(input, <span clas
   <span class="hljs-title function_">expect</span>(onToggle).<span class="hljs-title function_">toHaveBeenCalledTimes</span>(<span class="hljs-number">1</span>);
   <span class="hljs-title function_">expect</span>(onToggle).<span class="hljs-title function_">toHaveBeenCalledWith</span>(<span class="hljs-number">1366</span>);
 });
+</code></pre><p>Το <code>jest.fn()</code> είναι μια function που <strong>δεν κάνει τίποτα</strong>, αλλά <strong>θυμάται</strong> κάθε φορά που την κάλεσαν και με τι. Το περνάς στη θέση του πραγματικού callback (εδώ, αντί για τη function του γονιού που θα άλλαζε το store) και μετά ρωτάς: «σε κάλεσαν; πόσες φορές; με τι;».</p>
+<p>Είναι ακριβώς ο έλεγχος του «τα events ανεβαίνουν» της εβδ. 4: το <code>FavoriteButton</code> δεν αλλάζει μόνο του τίποτα, απλώς <strong>ειδοποιεί</strong> τον γονιό. Το test ελέγχει ότι ειδοποιεί σωστά.</p>
+<p>Και το ανάποδο, «τα δεδομένα κατεβαίνουν»: δώσε διαφορετικά props, έλεγξε τι φαίνεται.</p>
+<pre><code class="hljs language-tsx"><span class="hljs-title function_">it</span>(<span class="hljs-string">&quot;δείχνει γεμάτη καρδιά όταν είναι αγαπημένο&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-title function_">render</span>(<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">FavoriteButton</span> <span class="hljs-attr">movieId</span>=<span class="hljs-string">{1}</span> <span class="hljs-attr">isFav</span> <span class="hljs-attr">onToggle</span>=<span class="hljs-string">{jest.fn()}</span> /&gt;</span></span>);
+  <span class="hljs-title function_">expect</span>(screen.<span class="hljs-title function_">getByRole</span>(<span class="hljs-string">&quot;button&quot;</span>, { <span class="hljs-attr">name</span>: <span class="hljs-regexp">/αφαίρεση/i</span> })).<span class="hljs-title function_">toBeOnTheScreen</span>();
+});
 </code></pre><h3>6. Providers</h3>
 <p>Αν το component χρειάζεται θέμα, QueryClient κ.λπ., φτιάξε ένα βοηθητικό:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-comment">// test/utils.tsx</span>
@@ -91,7 +109,52 @@ fireEvent.<span class="hljs-title function_">changeText</span>(input, <span clas
   <span class="hljs-keyword">const</span> client = <span class="hljs-keyword">new</span> <span class="hljs-title class_">QueryClient</span>({ <span class="hljs-attr">defaultOptions</span>: { <span class="hljs-attr">queries</span>: { <span class="hljs-attr">retry</span>: <span class="hljs-literal">false</span> } } });
   <span class="hljs-keyword">return</span> <span class="hljs-title function_">render</span>(<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">QueryClientProvider</span> <span class="hljs-attr">client</span>=<span class="hljs-string">{client}</span>&gt;</span>{ui}<span class="hljs-tag">&lt;/<span class="hljs-name">QueryClientProvider</span>&gt;</span></span>);
 }
-</code></pre><h2>Άσκηση (40&#39;)</h2>
+</code></pre><p>Γιατί: στην app, τα components είναι μέσα σε Providers (QueryClient, θέμα…, εβδ. 5, 8, 14). Στο test, το <code>render(&lt;MovieCard /&gt;)</code> το ζωγραφίζει <strong>μόνο του</strong>, χωρίς τίποτα από πάνω. Ένα <code>useQuery</code> ή ένα <code>useTheme</code> θα έσκαγε («No QueryClient set»).</p>
+<ul>
+<li><strong>Νέο</strong> <code>QueryClient</code> σε <strong>κάθε</strong> test: αλλιώς η cache του ενός test «περνάει» στο επόμενο.</li>
+<li><code>retry: false</code>: αλλιώς ένα test σφάλματος θα περίμενε 3 retries με backoff (εβδ. 11) πριν δείξει το μήνυμα.</li>
+</ul>
+<h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getBy…</code> για κάτι που δεν πρέπει να υπάρχει</td>
+<td>σκάει πριν το <code>expect</code></td>
+<td><code>queryBy…</code> + <code>.not.toBeOnTheScreen()</code></td>
+</tr>
+<tr>
+<td><code>getBy…</code> για δεδομένα από API</td>
+<td>δεν βρίσκει (δεν ήρθαν ακόμα)</td>
+<td><code>await findBy…</code></td>
+</tr>
+<tr>
+<td><code>getByTestId</code> παντού</td>
+<td>tests άσχετα με τον χρήστη</td>
+<td><code>getByRole</code> / <code>getByText</code></td>
+</tr>
+<tr>
+<td>ελέγχεις state ή εσωτερικές functions</td>
+<td>σπάει σε κάθε αλλαγή κώδικα</td>
+<td>έλεγξε ό,τι φαίνεται</td>
+</tr>
+<tr>
+<td>ίδιο <code>QueryClient</code> σε όλα τα tests</td>
+<td>«διαρροή» cache ανάμεσα σε tests</td>
+<td>νέο σε κάθε <code>render</code></td>
+</tr>
+<tr>
+<td><code>render</code> χωρίς Providers</td>
+<td>«No QueryClient set»</td>
+<td><code>renderWithProviders</code></td>
+</tr>
+</tbody></table>
+<h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>
 <li>Test για το <code>AppButton</code>: εμφανίζει τον τίτλο, καλεί το <code>onPress</code>, <strong>δεν</strong> το καλεί όταν είναι <code>disabled</code>, δείχνει spinner όταν <code>loading</code>.</li>

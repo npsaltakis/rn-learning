@@ -141,6 +141,11 @@ eas submit -p ios --latest  ──▶ App Store Connect  (επεξεργασία
 </tbody></table>
 <p>Π.χ. ανεβάζεις το 1.0.0, βρίσκεις ένα λάθος στο TestFlight, το διορθώνεις και ξανανεβάζεις: η έκδοση μένει 1.0.0, αλλά το build γίνεται 2. Χωρίς νέο build number, η Apple <strong>απορρίπτει</strong> το ανέβασμα.</p>
 <p>Με το <code>&quot;appVersionSource&quot;: &quot;remote&quot;</code>, τον αριθμό τον κρατάει το EAS στους servers του (και όχι το <code>app.json</code>), οπότε δεν μπερδεύεται αν κάνεις build από δύο υπολογιστές.</p>
+<h3>6. Το ίδιο για Android</h3>
+<p>Για το Play Store το production build είναι <strong>AAB</strong> (όχι APK):</p>
+<pre><code class="hljs">eas build -p android --profile production
+</code></pre><pre><code class="hljs">eas submit -p android --latest
+</code></pre><p>Περισσότερα στη Μέρα 5.</p>
 <h3>7. Συνηθισμένα λάθη</h3>
 <table>
 <thead>
@@ -176,11 +181,6 @@ eas submit -p ios --latest  ──▶ App Store Connect  (επεξεργασία
 <td>περίμενε την επεξεργασία (10–30&#39;)</td>
 </tr>
 </tbody></table>
-<h3>6. Το ίδιο για Android</h3>
-<p>Για το Play Store το production build είναι <strong>AAB</strong> (όχι APK):</p>
-<pre><code class="hljs">eas build -p android --profile production
-</code></pre><pre><code class="hljs">eas submit -p android --latest
-</code></pre><p>Περισσότερα στη Μέρα 5.</p>
 <h2>Άσκηση (40&#39;)</h2>
 <p><strong>Χωρίς λογαριασμό Apple:</strong></p>
 <ol>

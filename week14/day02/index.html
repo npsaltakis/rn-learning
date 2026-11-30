@@ -37,6 +37,12 @@
 <pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Text</span> style={{ <span class="hljs-attr">fontFamily</span>: <span class="hljs-string">&quot;Inter_700Bold&quot;</span> }}&gt;<span class="hljs-title class_">Rocky</span>&lt;/<span class="hljs-title class_">Text</span>&gt;
 </code></pre><p>⚠️ Στο React Native, το «bold» μιας custom γραμματοσειράς είναι <strong>ξεχωριστή</strong> γραμματοσειρά (<code>Inter_700Bold</code>), όχι <code>fontWeight: &quot;bold&quot;</code>.
 ⚠️ Έλεγξε ότι η γραμματοσειρά έχει <strong>ελληνικούς</strong> χαρακτήρες (στο Google Fonts: φίλτρο «Language → Greek»). Η Inter, η Roboto, η Noto Sans και η Manrope έχουν.</p>
+<p>Τι γίνεται εδώ: οι γραμματοσειρές είναι <strong>αρχεία</strong> που πρέπει να φορτωθούν πριν τις χρησιμοποιήσεις. Αν η app ζωγραφίσει κείμενο πριν φορτωθούν, βλέπεις για μια στιγμή τη γραμματοσειρά του συστήματος και μετά «πηδάει» στη δική σου. Γι&#39; αυτό:</p>
+<pre><code class="hljs">splash (preventAutoHideAsync)
+  → useFonts φορτώνει τα αρχεία… fontsLoaded = false → return null (πίσω από το splash)
+  → fontsLoaded = true → hideAsync → η app εμφανίζεται ΗΔΗ με τις σωστές γραμματοσειρές
+</code></pre><p>Είναι το ίδιο μοτίβο με το splash της εβδ. 10 (εκεί περιμέναμε τη session). Αν περιμένεις <strong>και</strong> τα δύο, ένωσέ τα: <code>if (fontsLoaded &amp;&amp; initialized) SplashScreen.hideAsync()</code>.</p>
+<p>Γιατί ξεχωριστό αρχείο για bold: στο web, ο browser μπορεί να «φτιάξει» bold από την κανονική γραμματοσειρά. Στο κινητό, μια custom γραμματοσειρά είναι <strong>ένα</strong> αρχείο ανά πάχος. Αν γράψεις <code>fontFamily: &quot;Inter_400Regular&quot;, fontWeight: &quot;bold&quot;</code>, στο Android θα δεις συνήθως κανονικά γράμματα (ή τη γραμματοσειρά του συστήματος). Φόρτωσε όσα πάχη χρειάζεσαι (συνήθως 2–3: regular, semibold, bold) και όχι όλα: κάθε ένα είναι επιπλέον αρχείο στην app.</p>
 <h3>2. Ένα δικό σου <code>AppText</code></h3>
 <p>Για να μη γράφεις <code>fontFamily</code> παντού:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Variant</span> = <span class="hljs-string">&quot;title&quot;</span> | <span class="hljs-string">&quot;body&quot;</span> | <span class="hljs-string">&quot;caption&quot;</span>;
@@ -51,7 +57,12 @@
   <span class="hljs-keyword">const</span> { colors } = <span class="hljs-title function_">useTheme</span>();
   <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span> {<span class="hljs-attr">...rest</span>} <span class="hljs-attr">style</span>=<span class="hljs-string">{[variants[variant],</span> { <span class="hljs-attr">color:</span> <span class="hljs-attr">colors.text</span> }, <span class="hljs-attr">style</span>]} /&gt;</span></span>;
 }
-</code></pre><h3>3. Εικονίδια</h3>
+</code></pre><p>Είναι το μοτίβο του <code>AppButton</code> (εβδ. 12, Μέρα 5): παίρνει <strong>όλα</strong> τα props του <code>Text</code> (<code>numberOfLines</code>, <code>onPress</code>, accessibility…) συν το δικό του <code>variant</code>. Η σειρά στον πίνακα στυλ μετράει: πρώτα το variant, μετά το χρώμα του θέματος, <strong>τελευταίο</strong> το <code>style</code> που έδωσε όποιος το χρησιμοποιεί, ώστε να μπορεί να αλλάξει οτιδήποτε:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">AppText</span> variant=<span class="hljs-string">&quot;title&quot;</span>&gt;Δημοφιλείς&lt;/<span class="hljs-title class_">AppText</span>&gt;
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">AppText</span> <span class="hljs-attr">variant</span>=<span class="hljs-string">&quot;caption&quot;</span> <span class="hljs-attr">numberOfLines</span>=<span class="hljs-string">{2}</span>&gt;</span>Μια μεγάλη περιγραφή…<span class="hljs-tag">&lt;/<span class="hljs-name">AppText</span>&gt;</span></span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">AppText</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">color:</span> <span class="hljs-attr">colors.accent</span> }}&gt;</span>Δες όλες<span class="hljs-tag">&lt;/<span class="hljs-name">AppText</span>&gt;</span></span>   <span class="hljs-comment">// το χρώμα «πατάει» πάνω στο θέμα</span>
+</code></pre><p>Από εδώ και πέρα, στην app σου <strong>δεν</strong> γράφεις σκέτο <code>&lt;Text&gt;</code>. Αν αλλάξεις γραμματοσειρά, αλλάζεις ένα αρχείο.</p>
+<h3>3. Εικονίδια</h3>
 <ul>
 <li><code>@expo/vector-icons</code> (το έχεις): Ionicons, MaterialIcons, Feather, FontAwesome… Αναζήτηση: <a href="https://icons.expo.fyi">icons.expo.fyi</a>.</li>
 <li>Μείνε σε <strong>μία</strong> οικογένεια εικονιδίων σε όλη την app, για συνέπεια.</li>
@@ -74,7 +85,44 @@
 <li><code>placeholder</code>: χρώμα, blurhash ή μικρή εικόνα, όσο φορτώνει η κανονική.</li>
 <li>Όταν δεν υπάρχει εικόνα: δείξε ένα όμορφο placeholder (εικονίδιο σε γκρι φόντο), όχι κενό.</li>
 </ul>
-<h3>5. Διαβαθμίσεις (gradients)</h3>
+<p>Πόσο μετράει το μέγεθος: μια αφίσα <code>original</code> μπορεί να είναι 2000×3000 pixel και 1 MB. Η κάρτα σου τη δείχνει σε 120×180. Σε μια λίστα 50 ταινιών, αυτό είναι 50 MB δεδομένων κινητής και πολλή μνήμη, για εικόνες που φαίνονται <strong>ίδιες</strong> με τις μικρές.</p>
+<table>
+<thead>
+<tr>
+<th>Πού</th>
+<th>Μέγεθος TMDB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>μικρή κάρτα σε λίστα</td>
+<td><code>w185</code></td>
+</tr>
+<tr>
+<td>μεγάλη κάρτα / πλέγμα 2 στηλών</td>
+<td><code>w342</code></td>
+</tr>
+<tr>
+<td>αφίσα σε σελίδα λεπτομερειών</td>
+<td><code>w500</code></td>
+</tr>
+<tr>
+<td>backdrop σε όλο το πλάτος</td>
+<td><code>w780</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>cachePolicy=&quot;memory-disk&quot;</code>: την κρατάει στη μνήμη <strong>και</strong> στον δίσκο, οπότε την επόμενη φορά (ακόμα και μετά από επανεκκίνηση) εμφανίζεται αμέσως.</li>
+<li><code>recyclingKey</code>: στο <code>FlatList</code>, οι γραμμές «ανακυκλώνονται» (εβδ. 7). Χωρίς αυτό, για μια στιγμή μπορεί να δεις την αφίσα της <strong>προηγούμενης</strong> ταινίας που ήταν σε αυτή τη γραμμή.</li>
+</ul>
+<p>Ένα placeholder για ταινίες χωρίς αφίσα:</p>
+<pre><code class="hljs language-tsx">{movie.<span class="hljs-property">poster_path</span> ? (
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Image</span> <span class="hljs-attr">source</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">uri:</span> <span class="hljs-attr">posterUrl</span>(<span class="hljs-attr">movie.poster_path</span>, &quot;<span class="hljs-attr">w185</span>&quot;) }} <span class="hljs-attr">style</span>=<span class="hljs-string">{styles.poster}</span> /&gt;</span></span>
+) : (
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{[styles.poster,</span> { <span class="hljs-attr">backgroundColor:</span> <span class="hljs-attr">colors.card</span>, <span class="hljs-attr">justifyContent:</span> &quot;<span class="hljs-attr">center</span>&quot;, <span class="hljs-attr">alignItems:</span> &quot;<span class="hljs-attr">center</span>&quot; }]}&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Ionicons</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;film-outline&quot;</span> <span class="hljs-attr">size</span>=<span class="hljs-string">{32}</span> <span class="hljs-attr">color</span>=<span class="hljs-string">{colors.textMuted}</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+)}
+</code></pre><h3>5. Διαβαθμίσεις (gradients)</h3>
 <pre><code class="hljs">npx expo install expo-linear-gradient
 </code></pre><pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">LinearGradient</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;expo-linear-gradient&quot;</span>;
 
@@ -84,8 +132,58 @@
   <span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">color:</span> &quot;<span class="hljs-attr">white</span>&quot; }}&gt;</span>Rocky<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
 <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
 </code></pre><p>Το κλασικό εφέ «backdrop που σκουραίνει προς τα κάτω» στις σελίδες ταινιών.</p>
-<h3>6. Blur</h3>
+<p>Τα τρία στρώματα, το ένα πάνω στο άλλο:</p>
+<pre><code class="hljs">┌──────────────────────┐
+│  🖼️ εικόνα            │  ← 1. absoluteFill: γεμίζει τον γονιό
+│  ░░ διαβάθμιση ░░░░  │  ← 2. από διάφανο (πάνω) σε σκούρο (κάτω)
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │
+│  Rocky (άσπρο κείμενο)│  ← 3. διαβάζεται πάντα, όποια κι αν είναι η εικόνα
+└──────────────────────┘
+</code></pre><p>Το <code>StyleSheet.absoluteFill</code> είναι συντομία για <code>{ position: &quot;absolute&quot;, top: 0, left: 0, right: 0, bottom: 0 }</code> (εβδ. 6). Χωρίς τη διαβάθμιση, άσπρο κείμενο πάνω σε μια φωτεινή εικόνα (π.χ. χιόνι) δεν διαβάζεται.</p>
+<p>Το <code>colors</code> δέχεται όσα χρώματα θες, και τα <code>start</code>/<code>end</code> αλλάζουν την κατεύθυνση:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">LinearGradient</span> colors={[<span class="hljs-string">&quot;#e50914&quot;</span>, <span class="hljs-string">&quot;#b00710&quot;</span>]} start={{ <span class="hljs-attr">x</span>: <span class="hljs-number">0</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">0</span> }} end={{ <span class="hljs-attr">x</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">0</span> }} /&gt;  <span class="hljs-comment">// οριζόντια</span>
+</code></pre><h3>6. Blur</h3>
 <p><code>expo-blur</code> (<code>&lt;BlurView intensity={50} tint=&quot;dark&quot; /&gt;</code>) για «θολά» φόντα, π.χ. σε tab bars ή modals.</p>
+<h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ζωγραφίζεις πριν φορτώσουν οι γραμματοσειρές</td>
+<td>«πήδημα» γραμματοσειράς</td>
+<td>splash μέχρι <code>fontsLoaded</code></td>
+</tr>
+<tr>
+<td><code>fontWeight: &quot;bold&quot;</code> σε custom γραμματοσειρά</td>
+<td>κανονικά γράμματα στο Android</td>
+<td><code>fontFamily: &quot;Inter_700Bold&quot;</code></td>
+</tr>
+<tr>
+<td>γραμματοσειρά χωρίς ελληνικά</td>
+<td>τετραγωνάκια ή άλλη γραμματοσειρά</td>
+<td>φίλτρο «Greek» στο Google Fonts</td>
+</tr>
+<tr>
+<td><code>original</code> εικόνες σε λίστες</td>
+<td>αργή λίστα, πολλά δεδομένα</td>
+<td><code>w185</code> / <code>w342</code></td>
+</tr>
+<tr>
+<td>εικονίδια από 3 οικογένειες</td>
+<td>ασυνέπεια</td>
+<td>μία οικογένεια</td>
+</tr>
+<tr>
+<td>κενό όταν λείπει εικόνα</td>
+<td>«σπασμένη» εμφάνιση</td>
+<td>placeholder με εικονίδιο</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

@@ -35,6 +35,39 @@
 <li><code>Accuracy.Balanced</code> είναι αρκετό και πιο γρήγορο/οικονομικό από το <code>High</code>.</li>
 <li>Πιο γρήγορα, αλλά λιγότερο φρέσκα: <code>Location.getLastKnownPositionAsync()</code>.</li>
 </ul>
+<p>Τι είναι οι συντεταγμένες: δύο αριθμοί που ορίζουν ένα σημείο στη Γη.</p>
+<ul>
+<li><strong>latitude</strong> (γεωγραφικό πλάτος): πόσο βόρεια/νότια. Αθήνα ≈ 37,98.</li>
+<li><strong>longitude</strong> (γεωγραφικό μήκος): πόσο ανατολικά/δυτικά. Αθήνα ≈ 23,73.</li>
+</ul>
+<p>⚠️ Η σειρά μπερδεύει: κάποια APIs θέλουν <code>lat, lng</code>, άλλα <code>lng, lat</code>, και τα ονόματα διαφέρουν (<code>lng</code>, <code>lon</code>, <code>longitude</code>). Αν ο χάρτης σου δείχνει τη θάλασσα της Σομαλίας αντί για την Αθήνα, μάλλον τα αντάλλαξες.</p>
+<p>Η ακρίβεια έχει κόστος:</p>
+<table>
+<thead>
+<tr>
+<th><code>Accuracy</code></th>
+<th>Ακρίβεια περίπου</th>
+<th>Χρόνος / μπαταρία</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Lowest</code> / <code>Low</code></td>
+<td>χιλιόμετρα</td>
+<td>γρήγορο, φθηνό</td>
+</tr>
+<tr>
+<td><code>Balanced</code></td>
+<td>~100 μ.</td>
+<td>λογικό</td>
+</tr>
+<tr>
+<td><code>High</code> / <code>Highest</code></td>
+<td>λίγα μέτρα (GPS)</td>
+<td>αργό, «τρώει» μπαταρία</td>
+</tr>
+</tbody></table>
+<p>Για «σινεμά κοντά μου» αρκεί το <code>Balanced</code>. Το GPS χρειάζεται για πλοήγηση βήμα-βήμα.</p>
+<p>Το <code>getCurrentPositionAsync</code> μπορεί να αργήσει μερικά δευτερόλεπτα (ειδικά σε κλειστό χώρο). Δείξε κάτι όσο περιμένεις, και θυμήσου ότι ο χρήστης μπορεί να πει «όχι» στην άδεια: η app πρέπει να δουλεύει <strong>και χωρίς</strong> τοποθεσία (π.χ. με αναζήτηση πόλης).</p>
 <h3>3. Διεύθυνση ↔ συντεταγμένες</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [place] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Location</span>.<span class="hljs-title function_">reverseGeocodeAsync</span>({ latitude, longitude });
 place.<span class="hljs-property">city</span>;   <span class="hljs-comment">// &quot;Αθήνα&quot;</span>
@@ -65,7 +98,44 @@ place.<span class="hljs-property">city</span>;   <span class="hljs-comment">// &
 <li>Στο iOS χρησιμοποιεί τους χάρτες της Apple, στο Android τους Google Maps.</li>
 <li>⚠️ Για το τελικό build στο Android χρειάζεσαι <strong>Google Maps API key</strong> (στο <code>app.json</code>, <code>android.config.googleMaps.apiKey</code>). Στο Expo Go δουλεύει χωρίς.</li>
 </ul>
-<h3>5. Κίνηση του χάρτη από κώδικα</h3>
+<p>Τα <code>latitudeDelta</code> / <code>longitudeDelta</code> λένε <strong>πόσο κομμάτι</strong> της Γης χωράει στην οθόνη (σε μοίρες). Μικρότερο = πιο κοντά:</p>
+<table>
+<thead>
+<tr>
+<th><code>latitudeDelta</code></th>
+<th>Περίπου βλέπεις</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>10</code></td>
+<td>μια χώρα</td>
+</tr>
+<tr>
+<td><code>0.5</code></td>
+<td>μια πόλη με τα περίχωρα</td>
+</tr>
+<tr>
+<td><code>0.05</code></td>
+<td>μια γειτονιά</td>
+</tr>
+<tr>
+<td><code>0.005</code></td>
+<td>ένα τετράγωνο</td>
+</tr>
+</tbody></table>
+<p><code>initialRegion</code> ή <code>region</code>;</p>
+<ul>
+<li><strong><code>initialRegion</code></strong>: πού ξεκινάει. Μετά ο χρήστης κάνει ελεύθερα zoom και μετακίνηση.</li>
+<li><strong><code>region</code></strong> (+ <code>onRegionChangeComplete</code>): «controlled» (εβδ. 4), το state αποφασίζει πού κοιτάει ο χάρτης. Χρειάζεται μόνο αν θες να ξέρεις πάντα πού κοιτάει.</li>
+</ul>
+<p>Συνήθως αρκεί το <code>initialRegion</code> + <code>animateToRegion</code> (§5) όταν θες να τον μετακινήσεις.</p>
+<p>Τα markers είναι κανονικά components μέσα στον χάρτη. Μπορείς να βάλεις και δικό σου σχέδιο:</p>
+<pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Marker</span> coordinate={…}&gt;
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">backgroundColor:</span> &quot;#<span class="hljs-attr">e50914</span>&quot;, <span class="hljs-attr">padding:</span> <span class="hljs-attr">6</span>, <span class="hljs-attr">borderRadius:</span> <span class="hljs-attr">999</span> }}&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>🎬<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">View</span>&gt;</span></span>
+&lt;/<span class="hljs-title class_">Marker</span>&gt;
+</code></pre><h3>5. Κίνηση του χάρτη από κώδικα</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> mapRef = useRef&lt;<span class="hljs-title class_">MapView</span>&gt;(<span class="hljs-literal">null</span>);
 mapRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">animateToRegion</span>({ latitude, longitude, <span class="hljs-attr">latitudeDelta</span>: <span class="hljs-number">0.02</span>, <span class="hljs-attr">longitudeDelta</span>: <span class="hljs-number">0.02</span> }, <span class="hljs-number">500</span>);
 </code></pre><h3>6. Δεδομένα «κοντινών μερών» δωρεάν</h3>
@@ -83,7 +153,60 @@ mapRef.<span class="hljs-property">current</span>?.<span class="hljs-title funct
   <span class="hljs-keyword">const</span> h = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sin</span>(dLat / <span class="hljs-number">2</span>) ** <span class="hljs-number">2</span> + <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">cos</span>(<span class="hljs-title function_">toRad</span>(a.<span class="hljs-property">lat</span>)) * <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">cos</span>(<span class="hljs-title function_">toRad</span>(b.<span class="hljs-property">lat</span>)) * <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sin</span>(dLng / <span class="hljs-number">2</span>) ** <span class="hljs-number">2</span>;
   <span class="hljs-keyword">return</span> <span class="hljs-number">2</span> * R * <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">asin</span>(<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sqrt</span>(h));
 };
-</code></pre><h2>Άσκηση (40&#39;)</h2>
+</code></pre><p>Δεν χρειάζεται να καταλάβεις τα μαθηματικά (λέγεται «τύπος haversine»). Το σημαντικό: η Γη είναι <strong>σφαίρα</strong>, οπότε η απόσταση δεν είναι απλώς η «ευθεία γραμμή» ανάμεσα σε δύο ζεύγη αριθμών. Το <code>R = 6371</code> είναι η ακτίνα της Γης σε χιλιόμετρα. Χρήση:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> me = { <span class="hljs-attr">lat</span>: <span class="hljs-number">37.9838</span>, <span class="hljs-attr">lng</span>: <span class="hljs-number">23.7275</span> };
+<span class="hljs-keyword">const</span> sorted = [...cinemas]
+  .<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">c</span>) =&gt;</span> ({ ...c, <span class="hljs-attr">km</span>: <span class="hljs-title function_">distanceKm</span>(me, c) }))
+  .<span class="hljs-title function_">sort</span>(<span class="hljs-function">(<span class="hljs-params">a, b</span>) =&gt;</span> a.<span class="hljs-property">km</span> - b.<span class="hljs-property">km</span>);          <span class="hljs-comment">// πιο κοντινά πρώτα (spread + sort, εβδ. 4)</span>
+
+<span class="hljs-string">`<span class="hljs-subst">${c.km.toFixed(<span class="hljs-number">1</span>)}</span> χλμ.`</span>                <span class="hljs-comment">// «1.4 χλμ.»</span>
+</code></pre><p>Είναι απόσταση <strong>σε ευθεία γραμμή</strong> («όπως πετάει το πουλί»). Η απόσταση με αυτοκίνητο είναι μεγαλύτερη· για αυτήν χρειάζεσαι υπηρεσία δρομολόγησης.</p>
+<h3>8. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ανάποδα <code>lat</code>/<code>lng</code></td>
+<td>λάθος σημείο στον χάρτη</td>
+<td>έλεγξε τι θέλει κάθε API</td>
+</tr>
+<tr>
+<td><code>MapView</code> χωρίς ύψος</td>
+<td>κενή οθόνη</td>
+<td><code>style={{ flex: 1 }}</code> ή ύψος</td>
+</tr>
+<tr>
+<td>η app σταματάει χωρίς άδεια τοποθεσίας</td>
+<td>ο χρήστης «κολλάει»</td>
+<td>εναλλακτική: αναζήτηση πόλης</td>
+</tr>
+<tr>
+<td><code>Accuracy.Highest</code> για «κοντά μου»</td>
+<td>αργό, άδεια μπαταρία</td>
+<td><code>Balanced</code></td>
+</tr>
+<tr>
+<td>ζητάς background τοποθεσία χωρίς λόγο</td>
+<td>απόρριψη από τα stores</td>
+<td>μόνο foreground</td>
+</tr>
+<tr>
+<td>χωρίς Google Maps key στο Android build</td>
+<td>γκρι χάρτης</td>
+<td><code>android.config.googleMaps.apiKey</code></td>
+</tr>
+<tr>
+<td>Overpass σε κάθε render</td>
+<td>«μπλοκάρισμα» από τη δωρεάν υπηρεσία</td>
+<td>TanStack Query με <code>staleTime</code></td>
+</tr>
+</tbody></table>
+<h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>rn-lab</code>:</p>
 <ol>
 <li>Οθόνη «Πού είμαι;»: κουμπί που ζητάει άδεια, παίρνει τη θέση και δείχνει συντεταγμένες και πόλη (reverse geocode).</li>

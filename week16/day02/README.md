@@ -19,6 +19,28 @@ Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);   // σφάλ
 ```
 **Με μέτρο:** δόνηση σε σημαντικές στιγμές (αγαπημένο, επιτυχία, σφάλμα), όχι σε κάθε πάτημα.
 
+Οι δονήσεις είναι η «αφή» του UI: επιβεβαιώνουν μια ενέργεια χωρίς ο χρήστης να χρειάζεται να κοιτάξει. Σκέψου τες σαν **ήχους χωρίς ήχο**:
+
+| Στιγμή | Δόνηση | Γιατί |
+|---|---|---|
+| αλλαγή tab, επιλογή σε picker | `selectionAsync` | «κλικ» στο δάχτυλο, σχεδόν ανεπαίσθητο |
+| ❤️ στα αγαπημένα | `impactAsync(Light)` | επιβεβαίωση |
+| swipe που πέρασε το όριο (εβδ. 15) | `impactAsync(Medium)` | «αν αφήσεις τώρα, θα γίνει» |
+| αποθηκεύτηκε / στάλθηκε | `notificationAsync(Success)` | «όλα καλά» |
+| λάθος κωδικός | `notificationAsync(Error)` | μαζί με το «κούνημα» της εβδ. 15 |
+
+Αν δονείται **κάθε** κουμπί, ο χρήστης σταματάει να τις προσέχει, και η δόνηση που μετράει χάνεται. Και κάποιοι τις έχουν κλείσει από τις ρυθμίσεις: ποτέ μη βασίζεσαι **μόνο** σε δόνηση για να πεις κάτι σημαντικό.
+
+Συνήθως φτιάχνεις ένα μικρό αρχείο, για να αλλάζει το «στυλ» σε ένα σημείο:
+```ts
+// lib/haptics.ts
+export const haptic = {
+  tap: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
+  success: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+  error: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
+};
+```
+
 ### 2. Κοινοποίηση
 Το ενσωματωμένο `Share` (το είδες στην εβδ. 7):
 ```tsx
@@ -55,6 +77,23 @@ Linking.openSettings();                                     // ρυθμίσει�
 ```
 Πριν ανοίξεις κάτι που μπορεί να μην υπάρχει: `await Linking.canOpenURL(url)`.
 
+Το πρώτο κομμάτι του URL (πριν το `:`) λέγεται **scheme** και λέει στο κινητό **ποια app** να ανοίξει:
+
+| Scheme | Ανοίγει |
+|---|---|
+| `https:` | browser (ή την app, αν το link της ανήκει: YouTube, Instagram…) |
+| `mailto:` | app email, με έτοιμο παραλήπτη/θέμα |
+| `tel:` | τηλέφωνο, με έτοιμο αριθμό (ο χρήστης πατάει «κλήση») |
+| `sms:` | μηνύματα |
+| `cinelist:` | **η δική σου** app (deep links, αύριο) |
+
+Οι τιμές στο URL πρέπει να είναι «ασφαλείς» (εβδ. 4): κενά και ελληνικά με `encodeURIComponent`:
+```tsx
+const subject = encodeURIComponent("Πρόταση ταινίας");
+Linking.openURL(`mailto:hello@example.com?subject=${subject}`);
+```
+Το `openURL` επιστρέφει Promise που **αποτυγχάνει** αν δεν υπάρχει app για το scheme (π.χ. `tel:` σε tablet χωρίς τηλέφωνο). Τύλιξέ το σε `try/catch` και δείξε μήνυμα.
+
 ### 5. Browser μέσα στην app
 Για links που θες να ανοίγουν **χωρίς** να φεύγει ο χρήστης από την app (όροι χρήσης, άρθρα):
 ```
@@ -64,6 +103,14 @@ npx expo install expo-web-browser
 import * as WebBrowser from "expo-web-browser";
 await WebBrowser.openBrowserAsync("https://www.themoviedb.org/movie/1366");
 ```
+`Linking.openURL` ή `WebBrowser`;
+```
+Linking.openURL(url)            → φεύγεις από την app, ανοίγει το Chrome/Safari
+                                   (για να γυρίσεις, «πίσω» ή εναλλαγή εφαρμογών)
+WebBrowser.openBrowserAsync(url) → ο browser ανοίγει ΠΑΝΩ από την app σου, με «Τέλος» πάνω αριστερά
+                                   (κλείνεις και είσαι εκεί που ήσουν)
+```
+Για όρους χρήσης, πολιτική απορρήτου, ένα άρθρο: `WebBrowser`. Για «άνοιξε στο YouTube», «κάλεσε», «πλοήγηση στους Χάρτες»: `Linking`.
 
 ### 6. Trailers στο YouTube
 Το TMDB δίνει τα trailers στο `/movie/{id}/videos`. Βρίσκεις αυτό με `site === "YouTube"` και `type === "Trailer"`, και ανοίγεις:
@@ -74,6 +121,17 @@ Linking.openURL(`https://www.youtube.com/watch?v=${video.key}`);
 
 ### 7. Ημερολόγιο
 Το `expo-calendar` προσθέτει γεγονότα στο ημερολόγιο του κινητού (π.χ. «Πρεμιέρα: 12 Δεκεμβρίου»). Θέλει άδεια.
+
+### 8. Συνηθισμένα λάθη
+
+| ❌ Λάθος | Τι γίνεται | ✅ Σωστό |
+|---|---|---|
+| δόνηση σε κάθε πάτημα | ενοχλητικό, χάνει το νόημα | μόνο σε σημαντικές στιγμές |
+| `openURL` χωρίς `try/catch` | σφάλμα αν δεν υπάρχει app | `try/catch` ή `canOpenURL` |
+| ελληνικά/κενά στο URL χωρίς encode | σπασμένο link | `encodeURIComponent` |
+| `Linking` για όρους χρήσης | ο χρήστης φεύγει από την app | `WebBrowser` |
+| αντιγραφή χωρίς επιβεβαίωση | ο χρήστης δεν ξέρει αν έγινε | toast «Αντιγράφηκε!» |
+| `Share.share` χωρίς link | ο φίλος δεν βρίσκει την ταινία | πρόσθεσε URL (ή deep link, αύριο) |
 
 ## Άσκηση (40')
 

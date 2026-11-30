@@ -25,6 +25,35 @@
 <li><strong>React DevTools → Profiler</strong>: ποια components ξανατρέχουν και πόσο αργούν.</li>
 <li>⚠️ Μέτρα σε <strong>release/preview build</strong>, όχι σε development: το development mode είναι πολύ πιο αργό.</li>
 </ul>
+<p>Τα δύο νήματα της εβδ. 15, ξανά:</p>
+<pre><code class="hljs">JS thread:   React renders · λογική · fetch · stores      ← «JS fps»
+UI thread:   ζωγραφική · layout · native animations       ← «UI fps»
+</code></pre><p>Ο στόχος είναι <strong>60 fps</strong> και στα δύο (ή 120 σε οθόνες που το υποστηρίζουν): ένα καρέ κάθε ~16 ms. Αν ένα από τα δύο πέσει, ο χρήστης βλέπει «κόλλημα», αλλά η <strong>λύση</strong> είναι διαφορετική, ανάλογα με το ποιο έπεσε:</p>
+<table>
+<thead>
+<tr>
+<th>Πέφτει</th>
+<th>Μάλλον φταίει</th>
+<th>Κοίτα</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JS fps</td>
+<td>πολλά renders, βαρύς υπολογισμός σε handler</td>
+<td>Profiler, memo (εβδ. 13), move state down</td>
+</tr>
+<tr>
+<td>UI fps</td>
+<td>πολλά/βαριά στοιχεία, τεράστιες εικόνες, σκιές</td>
+<td>εικόνες (§4), FlashList (§2), λιγότερα <code>View</code></td>
+</tr>
+<tr>
+<td>και τα δύο</td>
+<td>συνήθως μεγάλη λίστα</td>
+<td>§2–3</td>
+</tr>
+</tbody></table>
+<p>Γιατί development ≠ πραγματικότητα: στο development η app κάνει <strong>επιπλέον</strong> δουλειά (ελέγχους, προειδοποιήσεις, Strict Mode διπλά renders, εβδ. 13). Κάτι που «κολλάει» εκεί μπορεί να τρέχει μια χαρά στο preview build. Και το ανάποδο: ένα παλιό, φτηνό Android είναι <strong>πολύ</strong> πιο αργό από το δικό σου κινητό. Αν μπορείς, δοκίμασε σε ένα τέτοιο.</p>
 <h3>2. FlashList: λίστες χωρίς κόλλημα</h3>
 <p>Η <strong>FlashList</strong> της Shopify «ανακυκλώνει» τα components των γραμμών που φεύγουν από την οθόνη, αντί να τα πετάει και να φτιάχνει νέα.</p>
 <pre><code class="hljs">npx expo install @shopify/flash-list
@@ -41,6 +70,17 @@
 <li>Διαφορετικά είδη γραμμών; Δήλωσέ τα με <code>getItemType</code>.</li>
 <li>Χωρίς βαριά λογική μέσα στο <code>renderItem</code>.</li>
 </ul>
+<p>Τι σημαίνει «ανακύκλωση»:</p>
+<pre><code class="hljs">FlatList:  γραμμή φεύγει από πάνω → πετιέται · νέα γραμμή έρχεται από κάτω → φτιάχνεται ΑΠΟ ΤΗΝ ΑΡΧΗ
+FlashList: γραμμή φεύγει από πάνω → «ξαναβάφεται» με τα δεδομένα της νέας → μπαίνει κάτω
+           (ίδιο component, ίδια native στοιχεία, άλλα props)
+</code></pre><p>Σαν τα καθίσματα σε τρενάκι λούνα παρκ: δεν φτιάχνεις καινούριο βαγονάκι για κάθε επιβάτη, ο ίδιος κάνει τον γύρο ξανά και ξανά.</p>
+<p>Γι&#39; αυτό το προσοχή με το state:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">function</span> <span class="hljs-title function_">MovieRow</span>(<span class="hljs-params">{ movie }: { movie: Movie }</span>) {
+  <span class="hljs-keyword">const</span> [expanded, setExpanded] = <span class="hljs-title function_">useState</span>(<span class="hljs-literal">false</span>);   <span class="hljs-comment">// ⚠️</span>
+  …
+}
+</code></pre><p>Ανοίγεις την περιγραφή του Rocky (<code>expanded = true</code>), κάνεις scroll, και η γραμμή του Rocky «ανακυκλώνεται» για το Alien, με <strong>το ίδιο</strong> state: το Alien εμφανίζεται ανοιχτό. Λύση: το state στον γονιό, ανά id (lifting state up, εβδ. 4), ή καθάρισμα όταν αλλάζει το <code>movie.id</code>.</p>
 <h3>3. Αν μείνεις στο <code>FlatList</code></h3>
 <pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">FlatList</span>
   data={movies}
@@ -72,6 +112,55 @@
 <li>Μην κάνεις 20 κλήσεις όταν φτάνει μία (<code>Promise.all</code>, ή ένα endpoint που τα φέρνει μαζί, π.χ. το <code>append_to_response</code> του TMDB: <code>/movie/1366?append_to_response=credits,videos,similar</code>).</li>
 <li><code>staleTime</code> εκεί που τα δεδομένα αλλάζουν σπάνια.</li>
 </ul>
+<h3>8. Η σειρά που ακολουθείς</h3>
+<ol>
+<li><strong>Βρες</strong> την οθόνη/ενέργεια που «κολλάει» (preview build, φτηνό κινητό αν έχεις).</li>
+<li><strong>Μέτρα</strong>: Performance Monitor (JS ή UI;) και Profiler.</li>
+<li><strong>Διάλεξε</strong> τη λύση από τον πίνακα της §1.</li>
+<li><strong>Άλλαξε ένα πράγμα</strong> τη φορά.</li>
+<li><strong>Ξαναμέτρα</strong>. Βελτιώθηκε; Αν όχι, γύρνα το πίσω: δεν θες πολυπλοκότητα που δεν βοηθάει.</li>
+</ol>
+<p>Τις περισσότερες φορές, η «γρήγορη νίκη» είναι μία από τρεις: <strong>μικρότερες εικόνες</strong>, <strong>FlashList</strong> στις μεγάλες λίστες, και <strong>λιγότερα περιττά renders</strong> (memo + σταθερά props).</p>
+<h3>9. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>μετράς σε development</td>
+<td>«αργό» που δεν είναι αργό</td>
+<td>preview/release build</td>
+</tr>
+<tr>
+<td><code>original</code> εικόνες σε λίστες</td>
+<td>χαμηλό UI fps, πολλή μνήμη</td>
+<td>μικρά μεγέθη + <code>expo-image</code></td>
+</tr>
+<tr>
+<td>τοπικό state σε γραμμή FlashList</td>
+<td>«περνάει» σε άλλη γραμμή</td>
+<td>state στον γονιό / ανά id</td>
+</tr>
+<tr>
+<td><code>getItemLayout</code> με λάθος ύψος</td>
+<td>πηδήματα στο scroll</td>
+<td>μόνο αν <strong>όλες</strong> έχουν ίδιο ύψος</td>
+</tr>
+<tr>
+<td>20 κλήσεις για μία οθόνη</td>
+<td>αργό άνοιγμα</td>
+<td><code>append_to_response</code> / <code>Promise.all</code></td>
+</tr>
+<tr>
+<td>βελτιστοποίηση «στα τυφλά»</td>
+<td>πολύπλοκος κώδικας, καμία διαφορά</td>
+<td>μέτρα πριν και μετά</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

@@ -10,6 +10,18 @@
 - Αποστολή **push notifications** σε άλλους χρήστες (εβδ. 19).
 - Webhooks από άλλες υπηρεσίες.
 
+Θυμήσου την εβδ. 16: **ό,τι είναι μέσα στην app, το βρίσκει όποιος την έχει**. Μέχρι τώρα το TMDB token ήταν σε `EXPO_PUBLIC_TMDB_TOKEN`, άρα μέσα στην app. Κάποιος θα μπορούσε να το «βγάλει» και να το χρησιμοποιεί για δικούς του σκοπούς, με **δικό σου** λογαριασμό. Με ένα δωρεάν API δεν είναι τραγικό. Με ένα AI API ή πληρωμές, θα ήταν πολύ ακριβό.
+
+Η Edge Function είναι ένας **μικρός server**, χωρίς να στήσεις server:
+```
+πριν:   app (με το token μέσα) ─────────────────────────────▶ TMDB
+μετά:   app (χωρίς token) ──▶ Edge Function (token στον server) ──▶ TMDB
+                               └─ ελέγχει ποιος ρωτάει, τι ρωτάει
+```
+Η app ζητάει από τη function «φέρε μου το /movie/1366», και η function, που έχει το μυστικό, το ζητάει από το TMDB και επιστρέφει το αποτέλεσμα. Λέγεται **proxy** («ενδιάμεσος»).
+
+«Edge» σημαίνει ότι τρέχει σε servers σε πολλά σημεία του κόσμου, κοντά στον χρήστη, οπότε απαντάει γρήγορα.
+
 ### 2. Στήσιμο (μία φορά)
 Χρειάζεσαι το **Supabase CLI**:
 ```
@@ -51,6 +63,22 @@ Deno.serve(async (req) => {
 ```
 Οι Edge Functions τρέχουν σε **Deno** (όχι Node): το `fetch` υπάρχει, και οι μεταβλητές περιβάλλοντος διαβάζονται με `Deno.env.get`.
 
+Τι κάνει, βήμα-βήμα:
+```
+1. Deno.serve(async (req) => …)   «για κάθε αίτημα που έρχεται, τρέξε αυτό»
+2. await req.json()               διάβασε το σώμα: { path: "/movie/1366" }
+3. έλεγχος                        είναι string που ξεκινάει με «/»; αλλιώς 400 (Bad Request)
+4. fetch στο TMDB                 με το token, που υπάρχει ΜΟΝΟ εδώ
+5. new Response(…)                γύρνα στην app ό,τι απάντησε το TMDB, με το ίδιο status
+```
+Είναι σαν το `request` της εβδ. 11, αλλά από την **άλλη** πλευρά: τώρα **εσύ** είσαι ο server που απαντάει. Το `Request` (εισερχόμενο) και το `Response` (εξερχόμενο) είναι τα ίδια objects που ξέρεις από το `fetch`.
+
+Ο έλεγχος του βήματος 3 είναι σημαντικός: η function είναι δημόσια διεύθυνση στο internet. **Ποτέ** μην εμπιστεύεσαι ό,τι σου στέλνουν (ίδια λογική με το RLS και το Zod). Για αυστηρότερο έλεγχο, μπορείς να επιτρέπεις μόνο συγκεκριμένα paths:
+```ts
+const allowed = /^\/(movie|search\/movie|tv)\b/;
+if (!allowed.test(path)) return new Response(JSON.stringify({ error: "Δεν επιτρέπεται" }), { status: 403 });
+```
+
 ### 4. Το μυστικό στον server
 ```
 npx supabase secrets set TMDB_TOKEN=eyJ...
@@ -78,6 +106,32 @@ npx supabase functions serve tmdb
 
 ### 8. Κόστος
 Το δωρεάν πλάνο του Supabase περιλαμβάνει αρκετές κλήσεις Edge Functions τον μήνα για μια app μάθησης.
+
+### 9. Πώς αλλάζει η app
+Οι functions του `api/` αλλάζουν **μόνο** εσωτερικά. Οι οθόνες και τα hooks μένουν ίδια (θυμάσαι τον χωρισμό `api/` και `hooks/` της εβδ. 8;):
+```ts
+// api/tmdb.ts, πριν
+const res = await fetch(`https://api.themoviedb.org/3/movie/${id}`, {
+  headers: { Authorization: `Bearer ${process.env.EXPO_PUBLIC_TMDB_TOKEN}` },
+});
+
+// api/tmdb.ts, μετά
+const { data, error } = await supabase.functions.invoke("tmdb", { body: { path: `/movie/${id}` } });
+if (error) throw error;
+return data;
+```
+Και μην ξεχάσεις: **σβήσε** το `EXPO_PUBLIC_TMDB_TOKEN` από το `.env` και από τις μεταβλητές του EAS (εβδ. 10), και φτιάξε νέο token στο TMDB (το παλιό μπορεί να υπάρχει σε παλιά builds).
+
+### 10. Συνηθισμένα λάθη
+
+| ❌ Λάθος | Τι γίνεται | ✅ Σωστό |
+|---|---|---|
+| `process.env…` μέσα στη function | `undefined` (είναι Deno) | `Deno.env.get("…")` |
+| ξεχνάς `supabase secrets set` | η function δεν έχει το token | `npx supabase secrets set …` |
+| function χωρίς έλεγχο εισόδου | γίνεται «ανοιχτό proxy» για οποιονδήποτε | έλεγξε `path`, επίτρεψε μόνο ό,τι χρειάζεται |
+| άλλαξες τον κώδικα, ίδια συμπεριφορά | δεν έκανες deploy | `npx supabase functions deploy …` |
+| το token μένει και στην app | το μυστικό είναι ακόμα «έξω» | σβήσ' το και ανανέωσέ το |
+| `fetch` απευθείας στη function χωρίς token | 401 | `supabase.functions.invoke` |
 
 ## Άσκηση (40')
 

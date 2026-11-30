@@ -36,6 +36,15 @@
 <td>μορφοποίηση: κενά, εισαγωγικά, αλλαγές γραμμής. Τελειώνουν οι συζητήσεις «tabs ή spaces»</td>
 </tr>
 </tbody></table>
+<p>Ένα παράδειγμα για το καθένα:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-attr">title</span>: <span class="hljs-built_in">number</span> = <span class="hljs-string">&quot;Rocky&quot;</span>;               <span class="hljs-comment">// TypeScript: ❌ string δεν είναι number</span>
+
+<span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> { <span class="hljs-title function_">load</span>(query); }, []);       <span class="hljs-comment">// ESLint: ⚠️ το `query` λείπει από τα dependencies (stale, εβδ. 11)</span>
+<span class="hljs-keyword">if</span> (open) { <span class="hljs-keyword">const</span> [x] = <span class="hljs-title function_">useState</span>(<span class="hljs-number">0</span>); }       <span class="hljs-comment">// ESLint: ❌ hook μέσα σε if (εβδ. 5)</span>
+
+<span class="hljs-keyword">const</span> a={<span class="hljs-attr">b</span>:<span class="hljs-number">1</span>,<span class="hljs-attr">c</span>:<span class="hljs-number">2</span>}                            <span class="hljs-comment">// Prettier: γίνεται  const a = { b: 1, c: 2 };</span>
+</code></pre><p>Το TypeScript και το ESLint βρίσκουν <strong>bugs πριν τρέξει ο κώδικας</strong>. Το Prettier δεν βρίσκει bugs: κάνει όλο τον κώδικα να <strong>μοιάζει</strong> ίδιος, όποιος κι αν τον έγραψε. Έτσι, σε ένα diff βλέπεις μόνο τις πραγματικές αλλαγές, όχι «άλλαξα κενά».</p>
+<p>Είναι σαν τον <strong>ορθογράφο</strong> σε ένα κείμενο: δεν γράφει το κείμενο για σένα, αλλά πιάνει τα λάθη που δεν βλέπεις πια επειδή το έχεις διαβάσει 10 φορές.</p>
 <h3>2. ESLint στο Expo</h3>
 <pre><code class="hljs">npx expo lint
 </code></pre><p>Την πρώτη φορά στήνει μόνο του το ESLint με τους κανόνες του Expo (και των React hooks). Μετά, η ίδια εντολή ελέγχει όλο το project.</p>
@@ -73,6 +82,18 @@
 </code></pre><p>Στο αρχείο <code>.husky/pre-commit</code>:</p>
 <pre><code class="hljs">npx lint-staged
 </code></pre><p>Τώρα σε κάθε <code>git commit</code>, ελέγχονται και τακτοποιούνται <strong>μόνο</strong> τα αρχεία που άλλαξες. Αν υπάρχει λάθος, το commit σταματάει.</p>
+<p>Τα κομμάτια:</p>
+<ul>
+<li><strong>Husky</strong>: «άγκιστρα» (hooks) του git: «πριν από κάθε commit, τρέξε αυτό». Το αρχείο <code>.husky/pre-commit</code> είναι αυτό το «αυτό».</li>
+<li><strong>lint-staged</strong>: τρέχει τις εντολές <strong>μόνο</strong> στα αρχεία που είναι στο commit (όχι σε όλο το project), άρα είναι γρήγορο.</li>
+</ul>
+<pre><code class="hljs">git commit -m &quot;…&quot;
+  → Husky: τρέχει το .husky/pre-commit
+     → lint-staged: για κάθε αλλαγμένο .ts/.tsx:
+        → eslint --fix    (διορθώνει ό,τι μπορεί μόνο του, αλλιώς ❌ σταματάει)
+        → prettier --write (μορφοποιεί)
+  → όλα ✅ → γίνεται το commit
+</code></pre><p>Η ιδέα: τα λάθη να πιάνονται <strong>στο δικό σου PC</strong>, πριν φτάσουν στο repo.</p>
 <p>⚠️ Το repo σου έχει πολλά projects μέσα. Το Husky στήνεται στη <strong>ρίζα</strong> του git repo. Αν θες έλεγχο μόνο για το <code>movies-app</code>, στο <code>lint-staged</code> γράψε <code>&quot;projects/movies-app/**/*.{ts,tsx}&quot;</code> και τρέξε τις εντολές από εκεί. Ή κράτα απλώς το <code>npm run check</code> χειροκίνητα.</p>
 <h3>6. GitHub Actions (CI)</h3>
 <p>Τα ίδια checks μπορούν να τρέχουν <strong>αυτόματα στο GitHub</strong> σε κάθε push. Αρχείο <code>.github/workflows/check.yml</code> στη ρίζα:</p>
@@ -91,6 +112,80 @@
       <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">npm</span> <span class="hljs-string">ci</span>
       <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">npm</span> <span class="hljs-string">run</span> <span class="hljs-string">check</span>
 </code></pre><p>Στο GitHub, στην καρτέλα <strong>Actions</strong>, βλέπεις ✅ ή ❌ για κάθε push.</p>
+<p>Τι κάνει, γραμμή-γραμμή:</p>
+<table>
+<thead>
+<tr>
+<th>Γραμμή</th>
+<th>Σημαίνει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>on: [push]</code></td>
+<td>τρέξε σε κάθε push</td>
+</tr>
+<tr>
+<td><code>runs-on: ubuntu-latest</code></td>
+<td>σε έναν «καθαρό» Linux υπολογιστή του GitHub</td>
+</tr>
+<tr>
+<td><code>working-directory: projects/movies-app</code></td>
+<td>όλες οι εντολές από αυτόν τον φάκελο</td>
+</tr>
+<tr>
+<td><code>actions/checkout</code></td>
+<td>κατέβασε τον κώδικα</td>
+</tr>
+<tr>
+<td><code>actions/setup-node</code></td>
+<td>εγκατάστησε Node 22</td>
+</tr>
+<tr>
+<td><code>npm ci</code></td>
+<td>εγκατάστησε <strong>ακριβώς</strong> τα πακέτα του <code>package-lock.json</code></td>
+</tr>
+<tr>
+<td><code>npm run check</code></td>
+<td>typecheck + lint + tests</td>
+</tr>
+</tbody></table>
+<p>Γιατί και CI, αφού υπάρχει το Husky; Γιατί το Husky τρέχει <strong>μόνο</strong> στο δικό σου PC, και μπορεί να το παρακάμψει κάποιος (ή να μην το έχει εγκαταστήσει). Το CI τρέχει σε έναν <strong>ουδέτερο</strong> υπολογιστή, πάντα, για όλους. Αν «σε μένα δουλεύει» αλλά στο CI όχι, κάτι λείπει (ένα πακέτο, ένα αρχείο που δεν μπήκε στο git).</p>
+<p>Τα ίδια μοτίβα θα τα βρεις σε κάθε σοβαρή ομάδα: αλλαγή → έλεγχοι αυτόματα → ✅ → merge.</p>
+<h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>αγνοείς τα warnings του <code>exhaustive-deps</code></td>
+<td>stale τιμές, «παράξενα» bugs</td>
+<td>διόρθωσε τα dependencies</td>
+</tr>
+<tr>
+<td>Prettier χωρίς <code>eslint-config-prettier</code></td>
+<td>τα δύο «τσακώνονται» για τη μορφή</td>
+<td>πρόσθεσέ το στο τέλος της ρύθμισης</td>
+</tr>
+<tr>
+<td><code>git commit --no-verify</code> για να «περάσει»</td>
+<td>το λάθος φτάνει στο repo</td>
+<td>διόρθωσε το λάθος</td>
+</tr>
+<tr>
+<td><code>npm install</code> στο CI</td>
+<td>διαφορετικές εκδόσεις από το PC σου</td>
+<td><code>npm ci</code></td>
+</tr>
+<tr>
+<td>Husky σε υποφάκελο</td>
+<td>δεν τρέχει (δεν είναι η ρίζα του git)</td>
+<td>στη ρίζα του repo</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

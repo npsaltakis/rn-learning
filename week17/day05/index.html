@@ -22,6 +22,13 @@
 <li>Αποστολή <strong>push notifications</strong> σε άλλους χρήστες (εβδ. 19).</li>
 <li>Webhooks από άλλες υπηρεσίες.</li>
 </ul>
+<p>Θυμήσου την εβδ. 16: <strong>ό,τι είναι μέσα στην app, το βρίσκει όποιος την έχει</strong>. Μέχρι τώρα το TMDB token ήταν σε <code>EXPO_PUBLIC_TMDB_TOKEN</code>, άρα μέσα στην app. Κάποιος θα μπορούσε να το «βγάλει» και να το χρησιμοποιεί για δικούς του σκοπούς, με <strong>δικό σου</strong> λογαριασμό. Με ένα δωρεάν API δεν είναι τραγικό. Με ένα AI API ή πληρωμές, θα ήταν πολύ ακριβό.</p>
+<p>Η Edge Function είναι ένας <strong>μικρός server</strong>, χωρίς να στήσεις server:</p>
+<pre><code class="hljs">πριν:   app (με το token μέσα) ─────────────────────────────▶ TMDB
+μετά:   app (χωρίς token) ──▶ Edge Function (token στον server) ──▶ TMDB
+                               └─ ελέγχει ποιος ρωτάει, τι ρωτάει
+</code></pre><p>Η app ζητάει από τη function «φέρε μου το /movie/1366», και η function, που έχει το μυστικό, το ζητάει από το TMDB και επιστρέφει το αποτέλεσμα. Λέγεται <strong>proxy</strong> («ενδιάμεσος»).</p>
+<p>«Edge» σημαίνει ότι τρέχει σε servers σε πολλά σημεία του κόσμου, κοντά στον χρήστη, οπότε απαντάει γρήγορα.</p>
 <h3>2. Στήσιμο (μία φορά)</h3>
 <p>Χρειάζεσαι το <strong>Supabase CLI</strong>:</p>
 <pre><code class="hljs">npx supabase login
@@ -51,7 +58,17 @@
   });
 });
 </code></pre><p>Οι Edge Functions τρέχουν σε <strong>Deno</strong> (όχι Node): το <code>fetch</code> υπάρχει, και οι μεταβλητές περιβάλλοντος διαβάζονται με <code>Deno.env.get</code>.</p>
-<h3>4. Το μυστικό στον server</h3>
+<p>Τι κάνει, βήμα-βήμα:</p>
+<pre><code class="hljs">1. Deno.serve(async (req) =&gt; …)   «για κάθε αίτημα που έρχεται, τρέξε αυτό»
+2. await req.json()               διάβασε το σώμα: { path: &quot;/movie/1366&quot; }
+3. έλεγχος                        είναι string που ξεκινάει με «/»; αλλιώς 400 (Bad Request)
+4. fetch στο TMDB                 με το token, που υπάρχει ΜΟΝΟ εδώ
+5. new Response(…)                γύρνα στην app ό,τι απάντησε το TMDB, με το ίδιο status
+</code></pre><p>Είναι σαν το <code>request</code> της εβδ. 11, αλλά από την <strong>άλλη</strong> πλευρά: τώρα <strong>εσύ</strong> είσαι ο server που απαντάει. Το <code>Request</code> (εισερχόμενο) και το <code>Response</code> (εξερχόμενο) είναι τα ίδια objects που ξέρεις από το <code>fetch</code>.</p>
+<p>Ο έλεγχος του βήματος 3 είναι σημαντικός: η function είναι δημόσια διεύθυνση στο internet. <strong>Ποτέ</strong> μην εμπιστεύεσαι ό,τι σου στέλνουν (ίδια λογική με το RLS και το Zod). Για αυστηρότερο έλεγχο, μπορείς να επιτρέπεις μόνο συγκεκριμένα paths:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> allowed = <span class="hljs-regexp">/^\/(movie|search\/movie|tv)\b/</span>;
+<span class="hljs-keyword">if</span> (!allowed.<span class="hljs-title function_">test</span>(path)) <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Response</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">error</span>: <span class="hljs-string">&quot;Δεν επιτρέπεται&quot;</span> }), { <span class="hljs-attr">status</span>: <span class="hljs-number">403</span> });
+</code></pre><h3>4. Το μυστικό στον server</h3>
 <pre><code class="hljs">npx supabase secrets set TMDB_TOKEN=eyJ...
 </code></pre><p>Το token <strong>δεν</strong> υπάρχει πια πουθενά στην app ή στο repo.</p>
 <h3>5. Deploy</h3>
@@ -66,6 +83,58 @@
 </code></pre><p>(Χρειάζεται Docker. Αν δεν το έχεις, κάνε κατευθείαν deploy και δες τα logs στο dashboard: <strong>Edge Functions → tmdb → Logs</strong>.)</p>
 <h3>8. Κόστος</h3>
 <p>Το δωρεάν πλάνο του Supabase περιλαμβάνει αρκετές κλήσεις Edge Functions τον μήνα για μια app μάθησης.</p>
+<h3>9. Πώς αλλάζει η app</h3>
+<p>Οι functions του <code>api/</code> αλλάζουν <strong>μόνο</strong> εσωτερικά. Οι οθόνες και τα hooks μένουν ίδια (θυμάσαι τον χωρισμό <code>api/</code> και <code>hooks/</code> της εβδ. 8;):</p>
+<pre><code class="hljs language-ts"><span class="hljs-comment">// api/tmdb.ts, πριν</span>
+<span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`https://api.themoviedb.org/3/movie/<span class="hljs-subst">${id}</span>`</span>, {
+  <span class="hljs-attr">headers</span>: { <span class="hljs-title class_">Authorization</span>: <span class="hljs-string">`Bearer <span class="hljs-subst">${process.env.EXPO_PUBLIC_TMDB_TOKEN}</span>`</span> },
+});
+
+<span class="hljs-comment">// api/tmdb.ts, μετά</span>
+<span class="hljs-keyword">const</span> { data, error } = <span class="hljs-keyword">await</span> supabase.<span class="hljs-property">functions</span>.<span class="hljs-title function_">invoke</span>(<span class="hljs-string">&quot;tmdb&quot;</span>, { <span class="hljs-attr">body</span>: { <span class="hljs-attr">path</span>: <span class="hljs-string">`/movie/<span class="hljs-subst">${id}</span>`</span> } });
+<span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">throw</span> error;
+<span class="hljs-keyword">return</span> data;
+</code></pre><p>Και μην ξεχάσεις: <strong>σβήσε</strong> το <code>EXPO_PUBLIC_TMDB_TOKEN</code> από το <code>.env</code> και από τις μεταβλητές του EAS (εβδ. 10), και φτιάξε νέο token στο TMDB (το παλιό μπορεί να υπάρχει σε παλιά builds).</p>
+<h3>10. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>process.env…</code> μέσα στη function</td>
+<td><code>undefined</code> (είναι Deno)</td>
+<td><code>Deno.env.get(&quot;…&quot;)</code></td>
+</tr>
+<tr>
+<td>ξεχνάς <code>supabase secrets set</code></td>
+<td>η function δεν έχει το token</td>
+<td><code>npx supabase secrets set …</code></td>
+</tr>
+<tr>
+<td>function χωρίς έλεγχο εισόδου</td>
+<td>γίνεται «ανοιχτό proxy» για οποιονδήποτε</td>
+<td>έλεγξε <code>path</code>, επίτρεψε μόνο ό,τι χρειάζεται</td>
+</tr>
+<tr>
+<td>άλλαξες τον κώδικα, ίδια συμπεριφορά</td>
+<td>δεν έκανες deploy</td>
+<td><code>npx supabase functions deploy …</code></td>
+</tr>
+<tr>
+<td>το token μένει και στην app</td>
+<td>το μυστικό είναι ακόμα «έξω»</td>
+<td>σβήσ&#39; το και ανανέωσέ το</td>
+</tr>
+<tr>
+<td><code>fetch</code> απευθείας στη function χωρίς token</td>
+<td>401</td>
+<td><code>supabase.functions.invoke</code></td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <ol>
 <li>Στήσε το Supabase CLI και φτιάξε τη function <code>tmdb</code> της θεωρίας.</li>

@@ -47,6 +47,16 @@
   <span class="hljs-tag">&lt;<span class="hljs-name">Animated.View</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{[styles.card,</span> <span class="hljs-attr">style</span>]} /&gt;</span>
 <span class="hljs-tag">&lt;/<span class="hljs-name">GestureDetector</span>&gt;</span></span>
 </code></pre><p>Οι callbacks (<code>onUpdate</code>, <code>onEnd</code>) είναι worklets: τρέχουν στο UI thread.</p>
+<p>Γιατί όχι <code>Pressable</code> ή <code>onTouchMove</code>; Αυτά τρέχουν στο JS thread: κάθε κίνηση του δαχτύλου περνάει από τη JavaScript, και αν αυτή είναι απασχολημένη, η κάρτα «μένει πίσω» από το δάχτυλο. Η Gesture Handler αναγνωρίζει τη χειρονομία <strong>στο native κομμάτι</strong> και δίνει τις τιμές κατευθείαν στο UI thread της Reanimated: η κάρτα «κολλάει» στο δάχτυλο.</p>
+<p>Η ζωή μιας χειρονομίας:</p>
+<pre><code class="hljs">ακουμπάς   → onBegin   (ακούμπησε, αλλά δεν ξέρουμε ακόμα αν είναι pan)
+κινείσαι   → onStart   (αναγνωρίστηκε: «ναι, είναι pan»)
+           → onUpdate  (σε κάθε κίνηση: translationX/Y, velocityX/Y…)
+           → onUpdate …
+αφήνεις    → onEnd     (με την τελική ταχύτητα: «πετάχτηκε» ή «αφέθηκε»;)
+           → onFinalize (πάντα στο τέλος, ακόμα κι αν ακυρώθηκε)
+</code></pre><p>Το <code>e.translationX</code> είναι πόσο μετακινήθηκε το δάχτυλο <strong>από εκεί που ξεκίνησε η χειρονομία</strong>, όχι από την άκρη της οθόνης. Γι&#39; αυτό η κάρτα «ξέρει» να ακολουθεί το δάχτυλο όπου κι αν την έπιασες.</p>
+<p>⚠️ Για να δουλέψουν οι χειρονομίες, όλη η app πρέπει να είναι μέσα σε <code>GestureHandlerRootView</code> (εβδ. 14). Στο Expo Router πρότυπο υπάρχει συνήθως ήδη.</p>
 <h3>2. Να θυμάται πού το άφησες</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> start = <span class="hljs-title function_">useSharedValue</span>({ <span class="hljs-attr">x</span>: <span class="hljs-number">0</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">0</span> });
 
@@ -58,7 +68,13 @@
     x.<span class="hljs-property">value</span> = start.<span class="hljs-property">value</span>.<span class="hljs-property">x</span> + e.<span class="hljs-property">translationX</span>;
     y.<span class="hljs-property">value</span> = start.<span class="hljs-property">value</span>.<span class="hljs-property">y</span> + e.<span class="hljs-property">translationY</span>;
   });
-</code></pre><h3>3. Οι πιο χρήσιμες χειρονομίες</h3>
+</code></pre><p>Γιατί χρειάζεται το <code>start</code>: το <code>translationX</code> ξεκινάει από <strong>0</strong> σε κάθε νέα χειρονομία.</p>
+<pre><code class="hljs">1η: σέρνεις 100 δεξιά → x = 0 + 100 = 100 → αφήνεις, η κάρτα μένει στο 100
+2η: σέρνεις 30 δεξιά
+    χωρίς start: x = 30         → η κάρτα «πηδάει» πίσω στο 30 😕
+    με start:    x = 100 + 30   → 130 ✅ (συνεχίζει από εκεί που ήταν)
+</code></pre><p>Στο <code>onStart</code> «φωτογραφίζεις» πού είναι τώρα, και στο <code>onUpdate</code> προσθέτεις την κίνηση πάνω σε αυτό.</p>
+<h3>3. Οι πιο χρήσιμες χειρονομίες</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Tap</span>().<span class="hljs-title function_">numberOfTaps</span>(<span class="hljs-number">2</span>).<span class="hljs-title function_">onEnd</span>(<span class="hljs-function">() =&gt;</span> { ... });   <span class="hljs-comment">// διπλό πάτημα</span>
 <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">LongPress</span>().<span class="hljs-title function_">minDuration</span>(<span class="hljs-number">500</span>).<span class="hljs-title function_">onStart</span>(<span class="hljs-function">() =&gt;</span> { ... });
 <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Pinch</span>().<span class="hljs-title function_">onUpdate</span>(<span class="hljs-function">(<span class="hljs-params">e</span>) =&gt;</span> { scale.<span class="hljs-property">value</span> = e.<span class="hljs-property">scale</span>; });   <span class="hljs-comment">// τσίμπημα</span>
@@ -71,6 +87,12 @@
 <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Simultaneous</span>(pinch, pan);   <span class="hljs-comment">// μαζί (zoom και μετακίνηση φωτογραφίας)</span>
 <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Exclusive</span>(doubleTap, tap);  <span class="hljs-comment">// ή το ένα ή το άλλο (πρώτα ελέγχει το διπλό)</span>
 <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Race</span>(pan, longPress);       <span class="hljs-comment">// όποιο αναγνωριστεί πρώτο</span>
+</code></pre><p>Γιατί <code>Exclusive(doubleTap, tap)</code> με αυτή τη σειρά: όταν ακουμπάς μία φορά, η app δεν ξέρει ακόμα αν θα ακολουθήσει δεύτερο πάτημα. Με το <code>Exclusive</code>, περιμένει λίγο: αν έρθει δεύτερο, τρέχει το <code>doubleTap</code> (π.χ. ❤️ σαν στο Instagram), αλλιώς το <code>tap</code> (π.χ. άνοιξε τη φωτογραφία). Αν τα έβαζες ανάποδα, το <code>tap</code> θα κέρδιζε πάντα και το διπλό δεν θα αναγνωριζόταν ποτέ.</p>
+<p>Μια φωτογραφία με zoom που κινείται:</p>
+<pre><code class="hljs">δύο δάχτυλα: pinch (scale) ┐
+                           ├─ Simultaneous: ζουμάρεις ΚΑΙ μετακινείς ταυτόχρονα
+ένα/δύο δάχτυλα: pan (x,y) ┘
+διπλό πάτημα: tap → scale = withSpring(scale &gt; 1 ? 1 : 2)   (μεγέθυνση / επαναφορά)
 </code></pre><h3>5. Από worklet σε JavaScript</h3>
 <p>Για να καλέσεις κανονική function (π.χ. να βάλεις στα αγαπημένα) όταν τελειώσει μια χειρονομία:</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> doubleTap = <span class="hljs-title class_">Gesture</span>.<span class="hljs-title class_">Tap</span>()
@@ -80,7 +102,50 @@
 </code></pre><h3>6. Οριακές τιμές</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { clamp } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native-reanimated&quot;</span>;
 scale.<span class="hljs-property">value</span> = <span class="hljs-title function_">clamp</span>(e.<span class="hljs-property">scale</span>, <span class="hljs-number">1</span>, <span class="hljs-number">4</span>); <span class="hljs-comment">// ανάμεσα σε 1x και 4x</span>
-</code></pre><h2>Άσκηση (40&#39;)</h2>
+</code></pre><p>Το <code>clamp(τιμή, min, max)</code> «κόβει» μια τιμή μέσα σε όρια: κάτω από το 1 γίνεται 1, πάνω από το 4 γίνεται 4. Χωρίς αυτό, με pinch προς τα μέσα η εικόνα θα γινόταν μικροσκοπική (ή και ανάποδη, με αρνητικό scale).</p>
+<p>Το ίδιο για να μη «φύγει» μια κάρτα από την οθόνη:</p>
+<pre><code class="hljs language-tsx">x.<span class="hljs-property">value</span> = <span class="hljs-title function_">clamp</span>(start.<span class="hljs-property">value</span>.<span class="hljs-property">x</span> + e.<span class="hljs-property">translationX</span>, -maxX, maxX);
+</code></pre><h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>χωρίς <code>GestureHandlerRootView</code></td>
+<td>οι χειρονομίες δεν ανταποκρίνονται</td>
+<td>γύρω από όλη την app</td>
+</tr>
+<tr>
+<td><code>GestureDetector</code> γύρω από κανονικό <code>View</code> με animated στυλ</td>
+<td>δεν κινείται</td>
+<td><code>Animated.View</code></td>
+</tr>
+<tr>
+<td><code>x.value = e.translationX</code> χωρίς <code>start</code></td>
+<td>«πηδάει» πίσω σε κάθε νέο σύρσιμο</td>
+<td><code>start.value.x + e.translationX</code></td>
+</tr>
+<tr>
+<td>κλήση JS function (setState, router) από worklet</td>
+<td>crash</td>
+<td><code>.runOnJS(true)</code> ή <code>runOnJS(fn)()</code></td>
+</tr>
+<tr>
+<td><code>Exclusive(tap, doubleTap)</code></td>
+<td>το διπλό δεν αναγνωρίζεται ποτέ</td>
+<td><code>Exclusive(doubleTap, tap)</code></td>
+</tr>
+<tr>
+<td><code>pinch</code> χωρίς όρια</td>
+<td>μικροσκοπική / ανάποδη εικόνα</td>
+<td><code>clamp</code></td>
+</tr>
+</tbody></table>
+<h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>rn-lab</code> (οθόνη <code>animations.tsx</code>) και στο <code>movies-app</code>:</p>
 <ol>
 <li>Μια κάρτα που σέρνεις οπουδήποτε και γυρίζει με spring στο κέντρο όταν την αφήνεις.</li>

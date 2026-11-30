@@ -19,7 +19,42 @@
 <pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> onPress = jest.<span class="hljs-title function_">fn</span>();
 <span class="hljs-keyword">const</span> getMovie = jest.<span class="hljs-title function_">fn</span>().<span class="hljs-title function_">mockResolvedValue</span>({ <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Rocky&quot;</span> }); <span class="hljs-comment">// async που πετυχαίνει</span>
 <span class="hljs-keyword">const</span> failing = jest.<span class="hljs-title function_">fn</span>().<span class="hljs-title function_">mockRejectedValue</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Δίκτυο&quot;</span>));        <span class="hljs-comment">// async που αποτυγχάνει</span>
-</code></pre><h3>2. Mock ενός ολόκληρου module</h3>
+</code></pre><p>Τι είναι το mock: ένας <strong>κασκαντέρ</strong>. Στη σκηνή με την έκρηξη δεν βάζεις τον πρωταγωνιστή: βάζεις κάποιον που του μοιάζει και κάνει <strong>ακριβώς</strong> ό,τι του πεις. Στα tests, αντί για το πραγματικό API (που είναι αργό, χρειάζεται internet, και αλλάζει), βάζεις μια function που επιστρέφει ό,τι θες, <strong>αμέσως</strong> και <strong>πάντα το ίδιο</strong>.</p>
+<p>Γιατί:</p>
+<ul>
+<li><strong>Ταχύτητα</strong>: χωρίς δίκτυο, τα tests τρέχουν σε ms.</li>
+<li><strong>Σταθερότητα</strong>: το test δεν αποτυγχάνει επειδή έπεσε το TMDB.</li>
+<li><strong>Σενάρια που δύσκολα φτιάχνεις</strong>: «τι γίνεται αν ο server απαντήσει 500;», «αν η λίστα είναι άδεια;».</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Επιστρέφει</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>jest.fn()</code></td>
+<td><code>undefined</code></td>
+</tr>
+<tr>
+<td><code>.mockReturnValue(x)</code></td>
+<td><code>x</code> (σύγχρονα)</td>
+</tr>
+<tr>
+<td><code>.mockResolvedValue(x)</code></td>
+<td><code>Promise</code> που γίνεται <code>x</code></td>
+</tr>
+<tr>
+<td><code>.mockRejectedValue(err)</code></td>
+<td><code>Promise</code> που αποτυγχάνει με <code>err</code></td>
+</tr>
+<tr>
+<td><code>.mockResolvedValueOnce(x)</code></td>
+<td>μόνο την <strong>επόμενη</strong> φορά (μετά ό,τι ίσχυε πριν)</td>
+</tr>
+</tbody></table>
+<h3>2. Mock ενός ολόκληρου module</h3>
 <pre><code class="hljs language-ts"><span class="hljs-comment">// στην κορυφή του test</span>
 jest.<span class="hljs-title function_">mock</span>(<span class="hljs-string">&quot;@/src/features/movies/api&quot;</span>, <span class="hljs-function">() =&gt;</span> ({
   <span class="hljs-attr">getMovie</span>: jest.<span class="hljs-title function_">fn</span>(),
@@ -45,6 +80,15 @@ jest.<span class="hljs-title function_">mock</span>(<span class="hljs-string">&q
   <span class="hljs-title function_">expect</span>(<span class="hljs-keyword">await</span> screen.<span class="hljs-title function_">findByText</span>(<span class="hljs-regexp">/κάτι πήγε στραβά/i</span>)).<span class="hljs-title function_">toBeOnTheScreen</span>();
 });
 </code></pre><p>Αυτός είναι ο λόγος που άξιζε να βάλεις όλες τις κλήσεις σε <code>api.ts</code>: έχεις <strong>ένα</strong> σημείο να «παραστήσεις».</p>
+<p>Τι κάνει το <code>jest.mock(…)</code>:</p>
+<pre><code class="hljs">χωρίς mock:   MovieDetailsScreen → useMovie → getMovie (api.ts) → fetch → TMDB 🌐
+με mock:      MovieDetailsScreen → useMovie → getMovie (ΨΕΥΤΙΚΗ) → { title: &quot;Rocky&quot; } αμέσως
+</code></pre><p>Όταν το component κάνει <code>import { getMovie } from &quot;.../api&quot;</code>, το Jest του δίνει την ψεύτικη εκδοχή. Η οθόνη, το hook, το TanStack Query, όλα τρέχουν <strong>κανονικά</strong>: αλλάζει μόνο το τελευταίο κομμάτι, αυτό που μιλάει με τον έξω κόσμο.</p>
+<ul>
+<li>Το <code>jest.mock</code> «ανεβαίνει» μόνο του στην κορυφή του αρχείου (πριν από τα imports), οπότε δεν πειράζει πού το γράφεις.</li>
+<li>Το <code>jest.mocked(getMovie)</code> δεν αλλάζει τίποτα στην εκτέλεση. Απλώς λέει στην TS «αυτό είναι mock», ώστε να σου επιτρέπει <code>.mockResolvedValue</code>.</li>
+<li>Το <code>mockReset()</code> στο <code>beforeEach</code> «ξεχνάει» ό,τι είχε ρυθμιστεί στο προηγούμενο test.</li>
+</ul>
 <h3>3. Mock του <code>fetch</code></h3>
 <p>Αν θες να ελέγξεις και τη function του API:</p>
 <pre><code class="hljs language-ts"><span class="hljs-variable language_">global</span>.<span class="hljs-property">fetch</span> = jest.<span class="hljs-title function_">fn</span>().<span class="hljs-title function_">mockResolvedValue</span>({
@@ -73,8 +117,60 @@ jest.<span class="hljs-title function_">mock</span>(<span class="hljs-string">&q
 <span class="hljs-comment">// ... κώδικας με setTimeout/debounce</span>
 jest.<span class="hljs-title function_">advanceTimersByTime</span>(<span class="hljs-number">500</span>);
 jest.<span class="hljs-title function_">useRealTimers</span>();
+</code></pre><p>Σκέψου ένα <code>debounce</code> 300 ms (εβδ. 11). Αν το test περίμενε πραγματικά, θα ήταν αργό, και με 100 τέτοια tests η αναμονή θα γινόταν λεπτά. Με τα ψεύτικα timers, το Jest «παγώνει» το ρολόι, και εσύ το «σπρώχνεις» μπροστά όσο θες, ακαριαία:</p>
+<pre><code class="hljs language-ts">jest.<span class="hljs-title function_">useFakeTimers</span>();
+fireEvent.<span class="hljs-title function_">changeText</span>(input, <span class="hljs-string">&quot;roc&quot;</span>);
+<span class="hljs-title function_">expect</span>(mockSearch).<span class="hljs-property">not</span>.<span class="hljs-title function_">toHaveBeenCalled</span>();         <span class="hljs-comment">// δεν πέρασαν ακόμα 300ms</span>
+jest.<span class="hljs-title function_">advanceTimersByTime</span>(<span class="hljs-number">300</span>);                     <span class="hljs-comment">// «πέρασαν» 300ms, σε 0 πραγματικό χρόνο</span>
+<span class="hljs-title function_">expect</span>(mockSearch).<span class="hljs-title function_">toHaveBeenCalledWith</span>(<span class="hljs-string">&quot;roc&quot;</span>);
+jest.<span class="hljs-title function_">useRealTimers</span>();
 </code></pre><h3>7. Μην κάνεις mock τα πάντα</h3>
 <p>Αν κάνεις mock όλα όσα ακουμπάει ένα component, ελέγχεις τα mocks σου, όχι τον κώδικα. Mock <strong>μόνο</strong> στα όρια: δίκτυο, βάση, native modules, χρόνος.</p>
+<pre><code class="hljs">           ┌──────────────────── ο ΔΙΚΟΣ ΣΟΥ κώδικας: τρέχει κανονικά ───────────────────┐
+οθόνη → components → hooks → TanStack Query → stores → api.ts ─┤ ΟΡΙΟ ├→ fetch / Supabase / expo-*
+                                                                  ↑
+                                                      εδώ (και μόνο εδώ) το mock
+</code></pre><p>Ένα test που κάνει mock το <code>useMovie</code> <strong>και</strong> το <code>MovieCard</code> <strong>και</strong> το <code>useFavorites</code> στην ουσία δεν ελέγχει τίποτα: απλώς επιβεβαιώνει ότι τα mocks επιστρέφουν ό,τι τους είπες.</p>
+<h3>8. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>χωρίς <code>mockReset</code> ανάμεσα σε tests</td>
+<td>το mock του προηγούμενου test «μένει»</td>
+<td><code>beforeEach(() =&gt; mock.mockReset())</code></td>
+</tr>
+<tr>
+<td>mock του Supabase «από μέσα»</td>
+<td>εύθραυστα, τεράστια mocks</td>
+<td>mock των δικών σου <code>api</code> functions</td>
+</tr>
+<tr>
+<td>mock σε όλα</td>
+<td>το test δεν ελέγχει τίποτα πραγματικό</td>
+<td>μόνο στα όρια</td>
+</tr>
+<tr>
+<td>ψεύτικο δεδομένο με λάθος μορφή</td>
+<td>περνάει στο test, σκάει στην app</td>
+<td><code>as Movie</code> με ρεαλιστικά πεδία</td>
+</tr>
+<tr>
+<td>fake timers χωρίς <code>useRealTimers</code></td>
+<td>«κολλάνε» τα επόμενα tests</td>
+<td><code>useRealTimers()</code> στο τέλος / <code>afterEach</code></td>
+</tr>
+<tr>
+<td><code>jest.mock(&quot;…/api&quot;)</code> με λάθος διαδρομή</td>
+<td>χρησιμοποιείται το πραγματικό API</td>
+<td>ίδια διαδρομή με το import του component</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

@@ -87,16 +87,6 @@ eas submit -p ios --latest
 
 Με το `"appVersionSource": "remote"`, τον αριθμό τον κρατάει το EAS στους servers του (και όχι το `app.json`), οπότε δεν μπερδεύεται αν κάνεις build από δύο υπολογιστές.
 
-### 7. Συνηθισμένα λάθη
-
-| ❌ Λάθος | Τι γίνεται | ✅ Σωστό |
-|---|---|---|
-| χωρίς ενεργό Apple Developer (99 $) | το build σταματάει στα certificates | ενεργός λογαριασμός πρώτα |
-| ίδιο build number | η Apple απορρίπτει το ανέβασμα | `autoIncrement: true` |
-| μεταβλητές μόνο στο `preview` | το production build κλείνει αμέσως | `eas env:create … --environment production` |
-| λάθος `bundleIdentifier` | δεν ταιριάζει με το App Store Connect | ίδιο με το `app.json` |
-| περιμένεις το build αμέσως στο TestFlight | «δεν το βλέπω» | περίμενε την επεξεργασία (10–30') |
-
 ### 6. Το ίδιο για Android
 Για το Play Store το production build είναι **AAB** (όχι APK):
 ```
@@ -106,6 +96,16 @@ eas build -p android --profile production
 eas submit -p android --latest
 ```
 Περισσότερα στη Μέρα 5.
+
+### 7. Συνηθισμένα λάθη
+
+| ❌ Λάθος | Τι γίνεται | ✅ Σωστό |
+|---|---|---|
+| χωρίς ενεργό Apple Developer (99 $) | το build σταματάει στα certificates | ενεργός λογαριασμός πρώτα |
+| ίδιο build number | η Apple απορρίπτει το ανέβασμα | `autoIncrement: true` |
+| μεταβλητές μόνο στο `preview` | το production build κλείνει αμέσως | `eas env:create … --environment production` |
+| λάθος `bundleIdentifier` | δεν ταιριάζει με το App Store Connect | ίδιο με το `app.json` |
+| περιμένεις το build αμέσως στο TestFlight | «δεν το βλέπω» | περίμενε την επεξεργασία (10–30') |
 
 ## Άσκηση (40')
 

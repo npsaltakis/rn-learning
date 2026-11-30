@@ -12,6 +12,14 @@ npx expo install @testing-library/react-native -- --save-dev
 ### 1. Η φιλοσοφία
 Ελέγχεις **ό,τι βλέπει και κάνει ο χρήστης**, όχι πώς είναι γραμμένο από μέσα. Ο χρήστης δεν ξέρει ότι υπάρχει `useState`: βλέπει κείμενο, πατάει κουμπιά.
 
+```
+❌ «το state count έγινε 1»                      → αν αύριο γίνει useReducer, το test σπάει (χωρίς bug!)
+✅ «πατάω +1 και στην οθόνη γράφει 1»            → ό,τι κι αν αλλάξεις μέσα, αν δουλεύει, περνάει
+```
+Ένα καλό test σπάει **μόνο** όταν σπάσει κάτι που θα έβλεπε ο χρήστης.
+
+Πώς δουλεύει: το `render` «ζωγραφίζει» το component σε μια ψεύτικη, αόρατη οθόνη μέσα στο Jest (όχι στο κινητό). Από εκεί, το `screen` σε αφήνει να ψάξεις όπως θα έψαχνε ένας άνθρωπος («πού είναι το κουμπί "+1";»), και το `fireEvent` να «πατήσεις».
+
 ### 2. Το πρώτο component test
 ```tsx
 // src/components/ui/Counter.test.tsx
@@ -49,6 +57,12 @@ screen.getByTestId("movie-card-1366");               // 5. τελευταία λ
 expect(screen.queryByText("Σφάλμα")).not.toBeOnTheScreen();
 expect(await screen.findByText("Rocky")).toBeOnTheScreen();
 ```
+Γιατί τρεις οικογένειες:
+- **`getBy`** «σκάει» αμέσως αν δεν βρει, με καθαρό μήνυμα («Unable to find an element with text: Rocky»). Γι' αυτό είναι η προεπιλογή.
+- Για να ελέγξεις ότι κάτι **λείπει**, το `getBy` δεν κάνει: θα έσκαγε πριν φτάσεις στο `expect`. Γι' αυτό `queryBy`, που επιστρέφει `null`.
+- Τα δεδομένα από API έρχονται **αργότερα** (εβδ. 8). Το `findBy` ξαναψάχνει για λίγο (έως ~1 δευτ.) μέχρι να εμφανιστεί. Θέλει `await`.
+
+Το `{ name: "+1" }` στο `getByRole` είναι το **ίδιο** με αυτό που διαβάζει ο αναγνώστης οθόνης (εβδ. 14). Αν το test δεν βρίσκει το κουμπί με όνομα, πιθανότατα ούτε ο αναγνώστης οθόνης το «καταλαβαίνει» σωστά: τα tests σου γίνονται και έλεγχος προσβασιμότητας.
 
 ### 4. Ενέργειες
 ```tsx
@@ -75,6 +89,17 @@ it("καλεί το onToggle με το id της ταινίας", () => {
   expect(onToggle).toHaveBeenCalledWith(1366);
 });
 ```
+Το `jest.fn()` είναι μια function που **δεν κάνει τίποτα**, αλλά **θυμάται** κάθε φορά που την κάλεσαν και με τι. Το περνάς στη θέση του πραγματικού callback (εδώ, αντί για τη function του γονιού που θα άλλαζε το store) και μετά ρωτάς: «σε κάλεσαν; πόσες φορές; με τι;».
+
+Είναι ακριβώς ο έλεγχος του «τα events ανεβαίνουν» της εβδ. 4: το `FavoriteButton` δεν αλλάζει μόνο του τίποτα, απλώς **ειδοποιεί** τον γονιό. Το test ελέγχει ότι ειδοποιεί σωστά.
+
+Και το ανάποδο, «τα δεδομένα κατεβαίνουν»: δώσε διαφορετικά props, έλεγξε τι φαίνεται.
+```tsx
+it("δείχνει γεμάτη καρδιά όταν είναι αγαπημένο", () => {
+  render(<FavoriteButton movieId={1} isFav onToggle={jest.fn()} />);
+  expect(screen.getByRole("button", { name: /αφαίρεση/i })).toBeOnTheScreen();
+});
+```
 
 ### 6. Providers
 Αν το component χρειάζεται θέμα, QueryClient κ.λπ., φτιάξε ένα βοηθητικό:
@@ -85,6 +110,21 @@ export function renderWithProviders(ui: React.ReactElement) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 ```
+Γιατί: στην app, τα components είναι μέσα σε Providers (QueryClient, θέμα…, εβδ. 5, 8, 14). Στο test, το `render(<MovieCard />)` το ζωγραφίζει **μόνο του**, χωρίς τίποτα από πάνω. Ένα `useQuery` ή ένα `useTheme` θα έσκαγε («No QueryClient set»).
+
+- **Νέο** `QueryClient` σε **κάθε** test: αλλιώς η cache του ενός test «περνάει» στο επόμενο.
+- `retry: false`: αλλιώς ένα test σφάλματος θα περίμενε 3 retries με backoff (εβδ. 11) πριν δείξει το μήνυμα.
+
+### 7. Συνηθισμένα λάθη
+
+| ❌ Λάθος | Τι γίνεται | ✅ Σωστό |
+|---|---|---|
+| `getBy…` για κάτι που δεν πρέπει να υπάρχει | σκάει πριν το `expect` | `queryBy…` + `.not.toBeOnTheScreen()` |
+| `getBy…` για δεδομένα από API | δεν βρίσκει (δεν ήρθαν ακόμα) | `await findBy…` |
+| `getByTestId` παντού | tests άσχετα με τον χρήστη | `getByRole` / `getByText` |
+| ελέγχεις state ή εσωτερικές functions | σπάει σε κάθε αλλαγή κώδικα | έλεγξε ό,τι φαίνεται |
+| ίδιο `QueryClient` σε όλα τα tests | «διαρροή» cache ανάμεσα σε tests | νέο σε κάθε `render` |
+| `render` χωρίς Providers | «No QueryClient set» | `renderWithProviders` |
 
 ## Άσκηση (40')
 

@@ -23,6 +23,8 @@
 <li><strong>Android:</strong> Ρυθμίσεις → Προσβασιμότητα → TalkBack</li>
 </ul>
 <p>💡 Ρύθμισε συντόμευση (τριπλό πάτημα στο πλαϊνό κουμπί) για να το ανοιγοκλείνεις γρήγορα.</p>
+<p>Ποιοι το χρησιμοποιούν: άνθρωποι τυφλοί ή με χαμηλή όραση, αλλά και πολλοί ακόμα που τους βοηθάει ένα από τα σημερινά: μεγάλα γράμματα (ηλικιωμένοι), λιγότερη κίνηση (ζαλάδα), μεγάλα κουμπιά (τρεμάμενα χέρια, ή απλώς ένα χέρι στο λεωφορείο). Η προσβασιμότητα κάνει την app καλύτερη για <strong>όλους</strong>. Και τα stores την ελέγχουν όλο και περισσότερο.</p>
+<p>Πώς «βλέπει» την οθόνη ο αναγνώστης: όχι σαν εικόνα, αλλά σαν <strong>λίστα από στοιχεία</strong>, το ένα μετά το άλλο, από πάνω αριστερά προς τα κάτω δεξιά. Για κάθε στοιχείο λέει: <strong>τι γράφει</strong>, <strong>τι είναι</strong> (κουμπί, επικεφαλίδα…) και <strong>σε τι κατάσταση</strong> (επιλεγμένο, απενεργοποιημένο).</p>
 <h3>2. Τα βασικά props</h3>
 <pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Pressable</span>
   onPress={toggle}
@@ -62,6 +64,18 @@
 </tr>
 </tbody></table>
 <p>Χωρίς label, ένα κουμπί-καρδιά διαβάζεται ως «κουμπί». Ο χρήστης δεν ξέρει τι κάνει.</p>
+<p>Τι ακούει ο χρήστης, με και χωρίς:</p>
+<pre><code class="hljs">χωρίς τίποτα:        «Κουμπί»                                              😕
+με label:            «Προσθήκη στα αγαπημένα, κουμπί»                      🙂
+με label + state:    «Προσθήκη στα αγαπημένα, επιλεγμένο, κουμπί»          ✅
++ hint (αν σταθεί):  «…Αποθηκεύει την ταινία στη λίστα σου»
+</code></pre><p>Κανόνες για καλό label:</p>
+<ul>
+<li>Λέει <strong>τι κάνει</strong>, όχι πώς φαίνεται: «Προσθήκη στα αγαπημένα», όχι «Καρδιά».</li>
+<li><strong>Χωρίς</strong> τη λέξη «κουμπί» (το λέει ήδη το <code>role</code>).</li>
+<li>Σύντομο. Το <code>hint</code> είναι για επιπλέον εξήγηση, όχι για να επαναλάβει το label.</li>
+</ul>
+<p>Κουμπιά που έχουν <strong>ήδη</strong> κείμενο (<code>&lt;AppButton title=&quot;Σύνδεση&quot; /&gt;</code>) διαβάζονται σωστά μόνα τους: το label χρειάζεται κυρίως σε κουμπιά με <strong>μόνο εικονίδιο</strong>.</p>
 <h3>3. Ομαδοποίηση</h3>
 <p>Μια κάρτα ταινίας με 4 <code>Text</code> = 4 «στάσεις» για τον αναγνώστη. Καλύτερα μία:</p>
 <pre><code class="hljs language-tsx">&lt;<span class="hljs-title class_">Pressable</span>
@@ -74,7 +88,9 @@
   <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{movie.title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>
   <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{movie.year}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>
 &lt;/<span class="hljs-title class_">Pressable</span>&gt;
-</code></pre><h3>4. Εικόνες</h3>
+</code></pre><p>Γιατί: σκέψου μια λίστα 20 ταινιών, με 4 στοιχεία η καθεμία. Ο χρήστης θα έπρεπε να «σύρει» 80 φορές, ακούγοντας «εικόνα», «Rocky», «1976», «7,8» για κάθε μία. Με ομαδοποίηση: 20 στάσεις, η καθεμία λέει όλη την πληροφορία σε μία πρόταση.</p>
+<p>⚠️ Αν μέσα στην κάρτα υπάρχει <strong>ξεχωριστό</strong> κουμπί (π.χ. ❤️), μην το «θάψεις» στην ομάδα: πρέπει να μένει ξεχωριστή στάση, αλλιώς δεν πατιέται. Βάλε το <code>accessible</code> στο κομμάτι με τις πληροφορίες και άφησε το κουμπί έξω από αυτό.</p>
+<h3>4. Εικόνες</h3>
 <ul>
 <li>Διακοσμητικές: <code>accessibilityElementsHidden</code> (iOS) / <code>importantForAccessibility=&quot;no-hide-descendants&quot;</code> (Android), ή μέσα σε ομάδα με label.</li>
 <li>Με νόημα (αφίσα χωρίς τίτλο δίπλα): <code>accessibilityLabel={\</code>Αφίσα της ταινίας ${title}`}`.</li>
@@ -99,6 +115,58 @@
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">AccessibilityInfo</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react-native&quot;</span>;
 <span class="hljs-keyword">const</span> reduce = <span class="hljs-keyword">await</span> <span class="hljs-title class_">AccessibilityInfo</span>.<span class="hljs-title function_">isReduceMotionEnabled</span>();
 </code></pre><p>Αν είναι ενεργό, κάνε τα animations πιο ήπια (η Reanimated έχει και <code>useReducedMotion()</code>).</p>
+<h3>10. Πώς ελέγχεις μια οθόνη (5 λεπτά)</h3>
+<ol>
+<li>Άνοιξε VoiceOver/TalkBack και πέρασε <strong>όλη</strong> την οθόνη με σύρσιμο. Ξέρεις κάθε στιγμή πού είσαι και τι θα κάνει το πάτημα;</li>
+<li>Βρες κουμπιά που λένε σκέτο «κουμπί». Πρόσθεσε label.</li>
+<li>Μεγάλωσε τη γραμματοσειρά του κινητού στο μέγιστο. Κόβεται ή επικαλύπτεται κάτι;</li>
+<li>Κλείσε τα μάτια σου (ή το «σκοτάδι οθόνης» του VoiceOver) και προσπάθησε να κάνεις μια εργασία, π.χ. «πρόσθεσε μια ταινία στα αγαπημένα».</li>
+</ol>
+<h3>11. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι ακούει / βλέπει ο χρήστης</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>κουμπί-εικονίδιο χωρίς label</td>
+<td>«κουμπί»</td>
+<td><code>accessibilityLabel</code></td>
+</tr>
+<tr>
+<td>label «Καρδιά»</td>
+<td>ξέρει πώς φαίνεται, όχι τι κάνει</td>
+<td>«Προσθήκη στα αγαπημένα»</td>
+</tr>
+<tr>
+<td>κάρτα με 5 ξεχωριστά <code>Text</code></td>
+<td>5 στάσεις ανά κάρτα</td>
+<td><code>accessible</code> + ένα label</td>
+</tr>
+<tr>
+<td><code>allowFontScaling={false}</code></td>
+<td>δεν μπορεί να διαβάσει</td>
+<td><code>maxFontSizeMultiplier</code></td>
+</tr>
+<tr>
+<td>σταθερό <code>height</code> σε κουτί με κείμενο</td>
+<td>κομμένο κείμενο με μεγάλα γράμματα</td>
+<td><code>minHeight</code> ή χωρίς ύψος</td>
+</tr>
+<tr>
+<td>σφάλμα μόνο με κόκκινο χρώμα</td>
+<td>δεν το καταλαβαίνει (αχρωματοψία, αναγνώστης)</td>
+<td>και κείμενο / εικονίδιο</td>
+</tr>
+<tr>
+<td>εικονίδιο 20×20 χωρίς <code>hitSlop</code></td>
+<td>δύσκολο να το πετύχει</td>
+<td><code>hitSlop={12}</code></td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>movies-app</code>:</p>
 <ol>

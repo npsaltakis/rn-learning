@@ -39,6 +39,13 @@
 <li>Όσο τρέχει το «transition», φαίνεται η αισιόδοξη τιμή.</li>
 <li>Όταν τελειώσει, επιστρέφει στην πραγματική (<code>isFav</code>), που θα έχει ενημερωθεί αν πέτυχε.</li>
 </ul>
+<p>Γιατί «αισιόδοξη» (optimistic): η app <strong>υποθέτει</strong> ότι ο server θα πει «ναι» (συνήθως λέει), και δείχνει το αποτέλεσμα από πριν. Ο χρήστης νιώθει ότι η app απαντάει ακαριαία, ακόμα και με αργό δίκτυο.</p>
+<pre><code class="hljs">χωρίς optimistic:   πατάς ❤️ → ⏳ (500ms δίκτυο) → ❤️ γεμίζει         «αργή app»
+με optimistic:      πατάς ❤️ → ❤️ γεμίζει ΑΜΕΣΩΣ → (στο παρασκήνιο: server)
+                      ├─ πέτυχε → isFav = true → μένει ❤️ ✅
+                      └─ απέτυχε → isFav μένει false → γυρίζει 🤍 (και δείξε μήνυμα)
+</code></pre><p>Ο «κανόνας»: η αισιόδοξη τιμή ζει <strong>μόνο</strong> όσο τρέχει το transition. Μετά, η αλήθεια είναι πάντα το <code>isFav</code> που έρχεται από πάνω (από το query/store). Δεν χρειάζεται να «γυρίσεις πίσω» με το χέρι σε αποτυχία: γίνεται μόνο του.</p>
+<p>Ταιριάζει για ενέργειες που <strong>σχεδόν πάντα</strong> πετυχαίνουν και είναι εύκολο να «αναιρεθούν» οπτικά: ❤️, «μου αρέσει», σημάδι «το είδα», σειρά σε λίστα. <strong>Όχι</strong> για πληρωμές ή διαγραφές λογαριασμού.</p>
 <h3>2. <code>useTransition</code>: «αυτή η αλλαγή δεν είναι επείγουσα»</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [isPending, startTransition] = <span class="hljs-title function_">useTransition</span>();
 
@@ -47,6 +54,17 @@
   <span class="hljs-title function_">startTransition</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">setFilterText</span>(text));  <span class="hljs-comment">// μπορεί να περιμένει: το βαρύ φίλτρο</span>
 };
 </code></pre><p>Το <code>isPending</code> είναι <code>true</code> όσο τρέχει η μη επείγουσα αλλαγή.</p>
+<p>Το πρόβλημα που λύνει: γράφεις σε ένα input και από κάτω φιλτράρεται μια <strong>τεράστια</strong> λίστα. Αν το φιλτράρισμα κρατάει 100 ms, κάθε πλήκτρο «κολλάει» 100 ms, και τα γράμματα εμφανίζονται με καθυστέρηση. Με το <code>startTransition</code> λες στο React: «πρώτα ενημέρωσε το input (αυτό το βλέπει ο χρήστης αμέσως), και τη λίστα όποτε προλάβεις. Αν έρθει νέο πλήκτρο στο μεταξύ, πέτα τον παλιό υπολογισμό».</p>
+<pre><code class="hljs">χωρίς transition:  «r» → [input + φίλτρο 100ms] → «o» → [input + φίλτρο 100ms]   ← το input αργεί
+με transition:     «r» → [input] → «o» → [input] → «c» → [input] … [φίλτρο για «roc»]   ← το input πετάει
+</code></pre><p>Το ίδιο, πιο απλά, με το <code>useDeferredValue</code>:</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> [query, setQuery] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&quot;&quot;</span>);
+<span class="hljs-keyword">const</span> deferredQuery = <span class="hljs-title function_">useDeferredValue</span>(query);              <span class="hljs-comment">// «καθυστερημένη» εκδοχή</span>
+<span class="hljs-keyword">const</span> results = <span class="hljs-title function_">useMemo</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">heavyFilter</span>(movies, deferredQuery), [deferredQuery]);
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">TextInput</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{query}</span> <span class="hljs-attr">onChangeText</span>=<span class="hljs-string">{setQuery}</span> /&gt;</span></span>        <span class="hljs-comment">// πάντα άμεσο</span>
+{query !== deferredQuery &amp;&amp; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ActivityIndicator</span> /&gt;</span></span>}          <span class="hljs-comment">// «η λίστα ακολουθεί»</span>
+</code></pre><p>⚠️ Δεν κάνουν τον υπολογισμό πιο γρήγορο. Απλώς δεν τον αφήνουν να μπλοκάρει όσα είναι επείγοντα.</p>
 <h3>3. <code>useActionState</code>: κατάσταση μιας «ενέργειας»</h3>
 <p>Για φόρμες και κουμπιά που καλούν server: κρατάει το αποτέλεσμα, το σφάλμα και το «περίμενε» μαζί.</p>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { useActionState } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
@@ -69,6 +87,15 @@
 {state.<span class="hljs-property">error</span> &amp;&amp; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span> <span class="hljs-attr">style</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">color:</span> &quot;<span class="hljs-attr">red</span>&quot; }}&gt;</span>{state.error}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>}
 {state.<span class="hljs-property">ok</span> &amp;&amp; <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>Έλεγξε το email σου ✉️<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>}
 </code></pre><p>Στον browser (React DOM) δένεται κατευθείαν σε <code>&lt;form action={submit}&gt;</code>. Στο React Native, που δεν έχει <code>&lt;form&gt;</code>, το καλείς μέσα σε <code>startTransition</code>.</p>
+<p>Τι σου γλιτώνει: χωρίς αυτό θα έγραφες τρία <code>useState</code> (<code>isPending</code>, <code>error</code>, <code>ok</code>), ένα <code>try/catch/finally</code> και θα θυμόσουν να κάνεις <code>setIsPending(false)</code> παντού. Το <code>useActionState</code> τα κρατάει όλα σε <strong>ένα</strong> σημείο:</p>
+<pre><code class="hljs">[state, submit, isPending] = useActionState(action, αρχικό_state)
+
+submit({ email }) → isPending = true
+  → action(προηγούμενο_state, { email }) τρέχει
+  → ό,τι ΕΠΙΣΤΡΕΨΕΙ γίνεται το νέο state
+→ isPending = false
+</code></pre><p>Η <code>action</code> μοιάζει με reducer (εβδ. 5): παίρνει το προηγούμενο state και ό,τι του έστειλες, και επιστρέφει το νέο. Η διαφορά είναι ότι μπορεί να είναι <code>async</code>.</p>
+<p>Σύγκριση με το <code>useMutation</code> του TanStack Query (εβδ. 8): κάνουν παρόμοια δουλειά. Αν η app σου χρησιμοποιεί ήδη TanStack Query, μείνε σε αυτό (έχει και invalidation της cache). Το <code>useActionState</code> είναι χρήσιμο χωρίς εξωτερική βιβλιοθήκη, και θα το βλέπεις όλο και πιο συχνά.</p>
 <h3>4. <code>use</code>: διάβασε ένα Promise ή context</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { use } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
 
@@ -79,6 +106,15 @@
   <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{movie.title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>;
 }
 </code></pre><p>⚠️ Το Promise <strong>δεν</strong> πρέπει να φτιάχνεται μέσα στο ίδιο component (θα ξαναφτιαχνόταν σε κάθε render). Έρχεται από πάνω, ή από cache. Για δεδομένα από API, το TanStack Query παραμένει η καλύτερη επιλογή.</p>
+<p>Το <code>use</code> είναι η <strong>μόνη</strong> «hook-οειδής» function που επιτρέπεται μέσα σε <code>if</code> (θυμάσαι τους κανόνες της εβδ. 5;):</p>
+<pre><code class="hljs language-tsx"><span class="hljs-keyword">function</span> <span class="hljs-title function_">Price</span>(<span class="hljs-params">{ showCurrency }: { showCurrency: <span class="hljs-built_in">boolean</span> }</span>) {
+  <span class="hljs-keyword">if</span> (showCurrency) {
+    <span class="hljs-keyword">const</span> { currency } = <span class="hljs-title function_">use</span>(<span class="hljs-title class_">SettingsContext</span>);   <span class="hljs-comment">// ✅ με use</span>
+    <span class="hljs-comment">// const { currency } = useContext(SettingsContext);  ❌ με useContext</span>
+  }
+  …
+}
+</code></pre><p>Με Promise, «περιμένει» όπως το <code>useSuspenseQuery</code> της Μέρας 4: δείχνει το <code>fallback</code> του πιο κοντινού <code>Suspense</code>, και αν το Promise αποτύχει, «πετάει» το σφάλμα στο πιο κοντινό <code>ErrorBoundary</code>.</p>
 <h3>5. Τι να κρατήσεις</h3>
 <table>
 <thead>
@@ -102,6 +138,41 @@
 <tr>
 <td>Κουμπί/φόρμα με pending + error</td>
 <td><code>useActionState</code></td>
+</tr>
+</tbody></table>
+<h3>6. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>setOptimistic</code> έξω από <code>startTransition</code></td>
+<td>προειδοποίηση, δεν δουλεύει σωστά</td>
+<td>μέσα σε <code>startTransition(async () =&gt; …)</code></td>
+</tr>
+<tr>
+<td>optimistic για πληρωμή / διαγραφή</td>
+<td>ο χρήστης βλέπει «έγινε» ενώ δεν έγινε</td>
+<td>κανονικό pending + επιβεβαίωση</td>
+</tr>
+<tr>
+<td><code>startTransition</code> για το ίδιο το input</td>
+<td>το input αργεί</td>
+<td>το input επείγον, το βαρύ στο transition</td>
+</tr>
+<tr>
+<td><code>use(fetch(url))</code> μέσα στο component</td>
+<td>νέο Promise σε κάθε render, ατελείωτο loop</td>
+<td>Promise από πάνω ή TanStack Query</td>
+</tr>
+<tr>
+<td><code>useActionState</code> χωρίς <code>startTransition</code> στο RN</td>
+<td>προειδοποίηση</td>
+<td><code>startTransition(() =&gt; submit(…))</code></td>
 </tr>
 </tbody></table>
 <h2>Άσκηση (40&#39;)</h2>

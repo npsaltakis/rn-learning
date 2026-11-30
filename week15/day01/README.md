@@ -11,6 +11,23 @@ npx expo install react-native-reanimated react-native-worklets
 
 ## Θεωρία (20')
 
+### 0. Γιατί χρειάζεται ειδική βιβλιοθήκη
+Θα μπορούσες να κάνεις animation με `useState` και `setInterval`: κάθε 16 ms αλλάζεις μια τιμή, και το React ξαναζωγραφίζει. Το πρόβλημα:
+```
+JS thread (ο «μάγειρας» της εβδ. 11):  render · render · fetch · render · ΒΑΡΥ φίλτρο · render …
+                                                               ↑ εδώ το animation «κολλάει»
+```
+Το React render και ό,τι άλλο κάνει η app σου μοιράζονται **ένα** νήμα. Αν κάτι το απασχολήσει για 50 ms, το animation χάνει 3 καρέ και «σκαλώνει».
+
+Η **Reanimated** τρέχει τα animations σε **άλλο νήμα**, το **UI thread**, που ασχολείται μόνο με το να ζωγραφίζει την οθόνη:
+```
+JS thread:   ό,τι θέλει (renders, fetch, υπολογισμοί)
+UI thread:   ▶ καρέ ▶ καρέ ▶ καρέ ▶ καρέ ▶ καρέ   ← 60 (ή 120) τη στιγμή, πάντα ομαλά
+```
+Το JS thread λέει **μία** φορά «πήγαινε στο 200 σε 400 ms», και από εκεί και πέρα το UI thread κάνει όλη τη δουλειά μόνο του, ακόμα κι αν το JS είναι απασχολημένο.
+
+💡 Η Reanimated έρχεται ήδη εγκατεστημένη στο πρότυπο του Expo.
+
 ### 1. Τα 3 βασικά κομμάτια
 ```tsx
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from "react-native-reanimated";
@@ -35,6 +52,26 @@ export default function Box() {
 - **`useAnimatedStyle`**: function που ξανατρέχει στο UI thread όποτε αλλάζει ένα shared value.
 - **`Animated.View`**, `Animated.Text`, `Animated.Image`, `Animated.ScrollView`, `Animated.FlatList`.
 
+Τι γίνεται όταν πατάς «Πήγαινε»:
+```
+onPress (JS)  → offset.value = withTiming(200)       ← «ξεκίνα ένα animation προς το 200»
+UI thread:    offset: 0 → 12 → 31 → 58 → … → 200     ← κάθε καρέ, νέα τιμή
+              σε κάθε καρέ ξανατρέχει το useAnimatedStyle → translateX: 12, 31, 58…
+React:        κανένα render ✅
+```
+Σύγκριση με όσα ξέρεις:
+
+| | `useState` | `useRef` | `useSharedValue` |
+|---|---|---|---|
+| Αλλαγή | `setX(…)` | `ref.current = …` | `sv.value = …` |
+| Προκαλεί React render | ✅ | ❌ | ❌ |
+| Το βλέπει το UI thread | ❌ | ❌ | ✅ |
+| Για | ό,τι δείχνει το JSX | κρυφές τιμές | **κίνηση** |
+
+⚠️ Γράφεις `.value` **και** όταν διαβάζεις **και** όταν αλλάζεις: `offset.value`, όχι σκέτο `offset`.
+
+⚠️ Στο `style` ενός **κανονικού** `View`, το animated στυλ δεν κάνει τίποτα. Πρέπει να είναι `Animated.View`.
+
 ### 2. `withTiming`: από Α σε Β σε συγκεκριμένο χρόνο
 ```tsx
 import { Easing } from "react-native-reanimated";
@@ -45,6 +82,26 @@ offset.value = withTiming(200, { duration: 400, easing: Easing.out(Easing.cubic)
 - `Easing.linear`: σταθερή
 - `Easing.out(...)`: γρήγορα στην αρχή, φρενάρει στο τέλος (το πιο φυσικό για UI)
 - `Easing.inOut(...)`: αργά-γρήγορα-αργά
+
+```
+θέση
+ 200 ┤            ┌──── linear: σταθερή ταχύτητα, «ρομποτικό»
+     │         ╱  ╭──── out: «φρενάρει» στο τέλος, σαν αντικείμενο που σταματάει
+     │      ╱   ╭─╯
+     │   ╱   ╭──╯
+   0 ┼──────────────▶ χρόνος
+```
+Στον πραγματικό κόσμο τίποτα δεν κινείται με σταθερή ταχύτητα και δεν σταματάει «μαχαίρι». Γι' αυτό το `Easing.out` φαίνεται φυσικό και το `linear` μηχανικό.
+
+Οι διάρκειες που «νιώθονται» σωστές:
+
+| Τι | Διάρκεια |
+|---|---|
+| μικρό feedback (πάτημα, toggle) | 100–200 ms |
+| εμφάνιση/εξαφάνιση στοιχείου | 200–300 ms |
+| μεγάλη μετακίνηση, αλλαγή οθόνης | 300–500 ms |
+
+Πάνω από 500 ms ο χρήστης αρχίζει να **περιμένει** το animation, αντί να το απολαμβάνει.
 
 ### 3. Τι μπορείς να «κινήσεις»
 Οτιδήποτε αριθμητικό στο στυλ: `opacity`, `transform` (`translateX/Y`, `scale`, `rotate`), `width`, `height`, `borderRadius`, και χρώματα (`backgroundColor`).
@@ -85,6 +142,37 @@ offset.value = withTiming(200, { duration: 300 }, (finished) => {
 });
 ```
 Για να καλέσεις από εκεί μια κανονική JS function (π.χ. `setState`), χρειάζεται `runOnJS(fn)()` (στη Reanimated 4: `scheduleOnRN(fn)` από το `react-native-worklets`).
+
+Φαντάσου τα δύο νήματα σαν **δύο δωμάτια** με ένα παραθυράκι ανάμεσα:
+```
+JS thread                         UI thread
+(React, state, fetch, stores)     (worklets: useAnimatedStyle, callbacks animation)
+          │                              │
+          │ ── sv.value = … ──────────▶  │   ← το shared value «περνάει» και στα δύο
+          │                              │
+          │ ◀── runOnJS(setDone)(true) ─ │   ← για κανονική function, «στείλ' τη» πίσω
+```
+Ο worklet μπορεί να διαβάσει **μόνο** ό,τι υπάρχει στο δωμάτιό του: shared values, και «αντίγραφα» σταθερών τιμών που είχε όταν φτιάχτηκε (closure, εβδ. 11). Το React state **δεν** το βλέπει ζωντανά.
+
+```tsx
+const [done, setDone] = useState(false);
+
+offset.value = withTiming(200, {}, (finished) => {
+  setDone(true);              // ❌ κρασάρει: το setDone ζει στο JS thread
+  runOnJS(setDone)(true);     // ✅ «στείλε αυτή την κλήση στο JS thread»
+});
+```
+
+### 7. Συνηθισμένα λάθη
+
+| ❌ Λάθος | Τι γίνεται | ✅ Σωστό |
+|---|---|---|
+| `offset = withTiming(200)` | δεν κάνει τίποτα (ή σφάλμα) | `offset.value = withTiming(200)` |
+| animated στυλ σε κανονικό `View` | δεν κινείται | `Animated.View` |
+| `useState` για τιμή που κινείται | renders σε κάθε καρέ, «σκαλώνει» | `useSharedValue` |
+| React state μέσα σε `useAnimatedStyle` | παλιά τιμή / δεν ενημερώνεται | shared value |
+| `setState` μέσα σε callback animation | crash | `runOnJS(setState)(…)` |
+| animation σε `width`/`height` | πιο βαρύ | `transform: scale` / `translate` όπου γίνεται |
 
 ## Άσκηση (40')
 

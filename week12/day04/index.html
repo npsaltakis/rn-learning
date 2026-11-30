@@ -24,6 +24,44 @@
 <span class="hljs-title function_">byId</span>(users, <span class="hljs-number">7</span>);             <span class="hljs-comment">// ✅ T = User</span>
 <span class="hljs-title function_">byId</span>([<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-string">&quot;b&quot;</span>], <span class="hljs-number">1</span>);        <span class="hljs-comment">// ❌ το string δεν έχει id</span>
 </code></pre><p>Χωρίς το <code>extends</code>, η TS δεν θα σε άφηνε να γράψεις <code>item.id</code>, γιατί δεν θα ήξερε ότι υπάρχει.</p>
+<p>Θυμήσου το generic της εβδ. 2: το <code>T</code> είναι μια «θέση για τύπο» που τη συμπληρώνει όποιος καλεί τη function. Χωρίς περιορισμό, το <code>T</code> μπορεί να είναι <strong>οτιδήποτε</strong> (ένας αριθμός, ένα string), οπότε η TS σε αφήνει να κάνεις μόνο ό,τι γίνεται σε <strong>όλα</strong>: σχεδόν τίποτα.</p>
+<p>Το <code>T extends { id: number }</code> είναι <strong>συμβόλαιο</strong>: «δέχομαι οποιονδήποτε τύπο, <strong>αρκεί</strong> να έχει <code>id: number</code>». Μπορεί να έχει και άλλα πεδία:</p>
+<table>
+<thead>
+<tr>
+<th>Καλείς με</th>
+<th><code>T</code> γίνεται</th>
+<th>Περνάει;</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Movie[]</code> (<code>id</code>, <code>title</code>, <code>year</code>)</td>
+<td><code>Movie</code></td>
+<td>✅ έχει <code>id</code></td>
+</tr>
+<tr>
+<td><code>User[]</code> (<code>id</code>, <code>email</code>)</td>
+<td><code>User</code></td>
+<td>✅ έχει <code>id</code></td>
+</tr>
+<tr>
+<td><code>{ name: string }[]</code></td>
+<td>—</td>
+<td>❌ δεν έχει <code>id</code></td>
+</tr>
+<tr>
+<td><code>{ id: string }[]</code></td>
+<td>—</td>
+<td>❌ το <code>id</code> δεν είναι number</td>
+</tr>
+</tbody></table>
+<p>Γιατί <code>T</code> και όχι απλώς <code>{ id: number }</code>;</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">byId1</span> = (<span class="hljs-params"><span class="hljs-attr">list</span>: { id: <span class="hljs-built_in">number</span> }[], <span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt; list.<span class="hljs-title function_">find</span>(<span class="hljs-function">(<span class="hljs-params">i</span>) =&gt;</span> i.<span class="hljs-property">id</span> === id);
+<span class="hljs-title function_">byId1</span>(movies, <span class="hljs-number">1</span>)?.<span class="hljs-property">title</span>;   <span class="hljs-comment">// ❌ η TS ξέχασε ότι ήταν Movie: ξέρει μόνο ότι έχει id</span>
+
+<span class="hljs-keyword">const</span> byId2 = &lt;T <span class="hljs-keyword">extends</span> { <span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span> }&gt;<span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">list</span>: T[], <span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) =&gt;</span> list.<span class="hljs-title function_">find</span>(<span class="hljs-function">(<span class="hljs-params">i</span>) =&gt;</span> i.<span class="hljs-property">id</span> === id);
+<span class="hljs-title function_">byId2</span>(movies, <span class="hljs-number">1</span>)?.<span class="hljs-property">title</span>;   <span class="hljs-comment">// ✅ επιστρέφει Movie, με όλα του τα πεδία</span>
+</code></pre><p>Το <code>T</code> <strong>θυμάται</strong> τον ακριβή τύπο που μπήκε και τον δίνει πίσω.</p>
 <h3>2. <code>K extends keyof T</code></h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> pluck = &lt;T, K <span class="hljs-keyword">extends</span> keyof T&gt;(<span class="hljs-attr">list</span>: T[], <span class="hljs-attr">key</span>: K): T[K][] =&gt; {
   <span class="hljs-keyword">return</span> list.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">item</span>) =&gt;</span> item[key]);
@@ -31,9 +69,25 @@
 
 <span class="hljs-title function_">pluck</span>(movies, <span class="hljs-string">&quot;title&quot;</span>); <span class="hljs-comment">// string[]</span>
 <span class="hljs-title function_">pluck</span>(movies, <span class="hljs-string">&quot;year&quot;</span>);  <span class="hljs-comment">// number[]</span>
+</code></pre><p>Δύο θέσεις, η δεύτερη εξαρτάται από την πρώτη:</p>
+<pre><code class="hljs">pluck(movies, &quot;title&quot;)
+  T  = Movie                          (από το movies)
+  K  = &quot;title&quot;                        (από το &quot;title&quot;, και ελέγχεται ότι είναι keyof Movie)
+  T[K] = Movie[&quot;title&quot;] = string      (Μέρα 2: indexed access)
+  επιστρέφει string[]
+</code></pre><p>Αν γράψεις <code>pluck(movies, &quot;titel&quot;)</code>, η TS λέει «&quot;titel&quot; δεν είναι keyof Movie», και σου δείχνει τα σωστά στην αυτόματη συμπλήρωση.</p>
+<p>Το ίδιο μοτίβο σε μια γενική ταξινόμηση:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> sortBy = &lt;T, K <span class="hljs-keyword">extends</span> keyof T&gt;(<span class="hljs-attr">list</span>: T[], <span class="hljs-attr">key</span>: K): T[] =&gt;
+  [...list].<span class="hljs-title function_">sort</span>(<span class="hljs-function">(<span class="hljs-params">a, b</span>) =&gt;</span> (a[key] &lt; b[key] ? -<span class="hljs-number">1</span> : a[key] &gt; b[key] ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>));
+
+<span class="hljs-title function_">sortBy</span>(movies, <span class="hljs-string">&quot;year&quot;</span>);
+<span class="hljs-title function_">sortBy</span>(users, <span class="hljs-string">&quot;email&quot;</span>);
 </code></pre><h3>3. Προεπιλεγμένοι τύποι</h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">ApiResponse</span>&lt;T = <span class="hljs-built_in">unknown</span>&gt; = { <span class="hljs-attr">data</span>: T; <span class="hljs-attr">error</span>: <span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span> };
 <span class="hljs-keyword">const</span> <span class="hljs-attr">r</span>: <span class="hljs-title class_">ApiResponse</span> = { <span class="hljs-attr">data</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">error</span>: <span class="hljs-literal">null</span> }; <span class="hljs-comment">// T = unknown</span>
+</code></pre><p>Όπως οι προεπιλεγμένες τιμές σε ορίσματα functions (<code>(initial = false) =&gt;</code>), αλλά για τύπους. Αν δώσεις <code>T</code>, παίρνει αυτό, αλλιώς το προεπιλεγμένο:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">a</span>: <span class="hljs-title class_">ApiResponse</span>&lt;<span class="hljs-title class_">Movie</span>[]&gt; = { <span class="hljs-attr">data</span>: movies, <span class="hljs-attr">error</span>: <span class="hljs-literal">null</span> };   <span class="hljs-comment">// T = Movie[]</span>
+<span class="hljs-keyword">const</span> <span class="hljs-attr">b</span>: <span class="hljs-title class_">ApiResponse</span> = { <span class="hljs-attr">data</span>: <span class="hljs-string">&quot;οτιδήποτε&quot;</span>, <span class="hljs-attr">error</span>: <span class="hljs-literal">null</span> };       <span class="hljs-comment">// T = unknown</span>
 </code></pre><h3>4. Πολλά generics</h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> groupBy = &lt;T, K <span class="hljs-keyword">extends</span> <span class="hljs-title class_">PropertyKey</span>&gt;(<span class="hljs-attr">list</span>: T[], <span class="hljs-attr">getKey</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">item</span>: T</span>) =&gt;</span> K): <span class="hljs-title class_">Record</span>&lt;K, T[]&gt; =&gt; {
   <span class="hljs-keyword">const</span> out = {} <span class="hljs-keyword">as</span> <span class="hljs-title class_">Record</span>&lt;K, T[]&gt;;
@@ -47,8 +101,55 @@
 <span class="hljs-keyword">const</span> byDecade = <span class="hljs-title function_">groupBy</span>(movies, <span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-built_in">Math</span>.floor(m.year / <span class="hljs-number">10</span>) * <span class="hljs-number">10</span>}</span>s`</span>);
 <span class="hljs-comment">// Record&lt;string, Movie[]&gt;</span>
 </code></pre><p>Το <code>PropertyKey</code> είναι <code>string | number | symbol</code>: ό,τι μπορεί να είναι κλειδί object. Το <code>??=</code> σημαίνει «αν είναι <code>null</code>/<code>undefined</code>, βάλε αυτό».</p>
+<p>Τι κάνει, βήμα-βήμα:</p>
+<pre><code class="hljs">movies = [Rocky 1976, Alien 1979, Creed 2015]
+getKey = (m) =&gt; &quot;1970s&quot; / &quot;1970s&quot; / &quot;2010s&quot;
+
+Rocky → k = &quot;1970s&quot; → out[&quot;1970s&quot;] δεν υπάρχει → ??= [] → push → { &quot;1970s&quot;: [Rocky] }
+Alien → k = &quot;1970s&quot; → υπάρχει                   → push → { &quot;1970s&quot;: [Rocky, Alien] }
+Creed → k = &quot;2010s&quot; → ??= []                    → push → { …, &quot;2010s&quot;: [Creed] }
+</code></pre><ul>
+<li>Το <code>(out[k] ??= [])</code> είναι συντομία του <code>if (!out[k]) out[k] = []; out[k]</code> σε μία έκφραση.</li>
+<li>Το <code>{} as Record&lt;K, T[]&gt;</code> χρειάζεται <code>as</code> γιατί ένα άδειο <code>{}</code> «δεν έχει ακόμα» όλα τα κλειδιά. Είναι από τις λίγες περιπτώσεις όπου το <code>as</code> δικαιολογείται: ξέρεις ότι θα το γεμίσεις.</li>
+<li>Δύο generics: το <code>T</code> (τι είναι τα στοιχεία) και το <code>K</code> (τι είναι τα κλειδιά). Τα μαντεύει και τα δύο η TS από τα ορίσματα.</li>
+</ul>
 <h3>5. Η TS μαντεύει το <code>T</code> μόνη της</h3>
 <p>Σπάνια γράφεις <code>byId&lt;Movie&gt;(...)</code>. Η TS το βρίσκει από τα ορίσματα. Το γράφεις μόνο όταν δεν μπορεί να το μαντέψει, π.χ. <code>useState&lt;Movie | null&gt;(null)</code>.</p>
+<p>Γιατί στο <code>useState(null)</code> δεν μπορεί: από το <code>null</code> η TS βγάζει <code>T = null</code>, άρα θα μπορούσες να βάζεις <strong>μόνο</strong> <code>null</code> για πάντα. Το ίδιο με τον άδειο πίνακα (<code>useState([])</code> → <code>never[]</code>, εβδ. 4). Όταν η αρχική τιμή δεν «δείχνει» τι θα έρθει αργότερα, το λες εσύ.</p>
+<table>
+<thead>
+<tr>
+<th>Κλήση</th>
+<th>Η TS βγάζει</th>
+<th>Χρειάζεται <code>&lt;…&gt;</code>;</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>useState(0)</code></td>
+<td><code>number</code></td>
+<td>όχι</td>
+</tr>
+<tr>
+<td><code>useState&lt;Movie[]&gt;([])</code></td>
+<td><code>Movie[]</code></td>
+<td><strong>ναι</strong></td>
+</tr>
+<tr>
+<td><code>useQuery({ queryFn: fetchShows })</code></td>
+<td>ό,τι επιστρέφει η <code>fetchShows</code></td>
+<td>όχι</td>
+</tr>
+<tr>
+<td><code>useRef&lt;TextInput&gt;(null)</code></td>
+<td><code>TextInput</code></td>
+<td><strong>ναι</strong></td>
+</tr>
+<tr>
+<td><code>byId(movies, 1)</code></td>
+<td><code>Movie</code></td>
+<td>όχι</td>
+</tr>
+</tbody></table>
 <h3>6. Generic hooks και components</h3>
 <pre><code class="hljs language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Fragment</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">ReactNode</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;react&quot;</span>;
@@ -66,8 +167,54 @@
 &lt;<span class="hljs-title class_">List</span> items={movies} keyOf={<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> <span class="hljs-title class_">String</span>(m.<span class="hljs-property">id</span>)} renderItem={<span class="hljs-function">(<span class="hljs-params">m</span>) =&gt;</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Text</span>&gt;</span>{m.title}<span class="hljs-tag">&lt;/<span class="hljs-name">Text</span>&gt;</span></span>} /&gt;
 <span class="hljs-comment">// μέσα στο renderItem, το m είναι Movie, χωρίς να το πεις</span>
 </code></pre><p>Έτσι ακριβώς είναι φτιαγμένο και το <code>FlatList</code>!</p>
+<p>Η «ροή» του τύπου:</p>
+<pre><code class="hljs">&lt;List items={movies} …&gt;
+       └─ items: T[] = Movie[]  →  T = Movie
+                                    ├─ keyOf:     (item: Movie) =&gt; string
+                                    └─ renderItem:(item: Movie) =&gt; ReactNode
+</code></pre><p>Δίνεις τα δεδομένα <strong>μία</strong> φορά, και η TS «σπρώχνει» τον τύπο τους σε όλα τα άλλα props.</p>
+<p>⚠️ Γιατί <code>function List&lt;T&gt;</code> και όχι <code>const List = &lt;T,&gt;(…) =&gt;</code>; Και τα δύο δουλεύουν. Το <code>function</code> απλώς αποφεύγει το κόμμα <code>&lt;T,&gt;</code> που χρειάζεται στα <code>.tsx</code> (εβδ. 5).</p>
 <h3>7. Πότε <strong>όχι</strong> generics</h3>
 <p>Αν μια function δουλεύει μόνο με <code>Movie</code>, γράψε <code>Movie</code>. Generics μόνο όταν η ίδια λογική εφαρμόζεται σε <strong>πολλούς</strong> τύπους.</p>
+<p>Ένα σημάδι ότι <strong>δεν</strong> χρειάζεσαι generic: το <code>T</code> εμφανίζεται <strong>μία</strong> μόνο φορά.</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> log = &lt;T,&gt;<span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">x</span>: T</span>) =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(x);   <span class="hljs-comment">// ❌ το T δεν «συνδέει» τίποτα με τίποτα</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">log</span> = (<span class="hljs-params"><span class="hljs-attr">x</span>: <span class="hljs-built_in">unknown</span></span>) =&gt; <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(x); <span class="hljs-comment">// ✅ ίδιο αποτέλεσμα, πιο απλό</span>
+</code></pre><p>Το generic αξίζει όταν <strong>συνδέει</strong> δύο σημεία: «ό,τι μπαίνει εδώ, βγαίνει εκεί» (<code>byId</code>), «το κλειδί ανήκει σε αυτό το object» (<code>pluck</code>), «ό,τι είναι τα items, αυτό παίρνει το renderItem» (<code>List</code>).</p>
+<h3>8. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>item.id</code> με σκέτο <code>&lt;T&gt;</code></td>
+<td>«Property &#39;id&#39; does not exist on type &#39;T&#39;»</td>
+<td><code>&lt;T extends { id: number }&gt;</code></td>
+</tr>
+<tr>
+<td><code>key: string</code> για πεδίο</td>
+<td>δέχεται λάθος ονόματα</td>
+<td><code>K extends keyof T</code></td>
+</tr>
+<tr>
+<td><code>&lt;T&gt;</code> σε arrow, σε <code>.tsx</code></td>
+<td>η TS το θεωρεί JSX</td>
+<td><code>&lt;T,&gt;</code> ή <code>function</code></td>
+</tr>
+<tr>
+<td><code>useState([])</code></td>
+<td><code>never[]</code></td>
+<td><code>useState&lt;Movie[]&gt;([])</code></td>
+</tr>
+<tr>
+<td>generic που εμφανίζεται μία φορά</td>
+<td>περιττή πολυπλοκότητα</td>
+<td>κανονικός τύπος ή <code>unknown</code></td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>week12/day04/index.ts</code>:</p>
 <ol>

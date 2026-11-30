@@ -28,6 +28,20 @@
 <span class="hljs-title class_">ReturnType</span>&lt;<span class="hljs-keyword">typeof</span> getMovie&gt;    <span class="hljs-comment">// ο τύπος που επιστρέφει μια function</span>
 <span class="hljs-title class_">Awaited</span>&lt;<span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">Movie</span>&gt;&gt;        <span class="hljs-comment">// Movie (τι «βγάζει» ένα Promise)</span>
 <span class="hljs-title class_">Parameters</span>&lt;<span class="hljs-keyword">typeof</span> fn&gt;          <span class="hljs-comment">// οι τύποι των ορισμάτων, ως tuple</span>
+</code></pre><p>Σκέψου τους utility types σαν <strong>functions για τύπους</strong>: παίρνουν έναν τύπο και βγάζουν έναν καινούριο. Δεν γράφεις ξανά τα ίδια πεδία: τα «παράγεις» από τον αρχικό.</p>
+<p>Στην πράξη, από <strong>έναν</strong> <code>Movie</code> βγαίνουν όλοι οι τύποι που χρειάζεται μια app:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Movie</span> = { <span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">rating</span>?: <span class="hljs-built_in">number</span> };
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">NewMovie</span> = <span class="hljs-title class_">Omit</span>&lt;<span class="hljs-title class_">Movie</span>, <span class="hljs-string">&quot;id&quot;</span>&gt;;                 <span class="hljs-comment">// φόρμα «νέα ταινία»: το id το δίνει η βάση</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">MoviePatch</span> = <span class="hljs-title class_">Partial</span>&lt;<span class="hljs-title class_">Omit</span>&lt;<span class="hljs-title class_">Movie</span>, <span class="hljs-string">&quot;id&quot;</span>&gt;&gt;;      <span class="hljs-comment">// «άλλαξε μόνο όσα στείλεις»</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">MovieRow</span> = <span class="hljs-title class_">Pick</span>&lt;<span class="hljs-title class_">Movie</span>, <span class="hljs-string">&quot;id&quot;</span> | <span class="hljs-string">&quot;title&quot;</span>&gt;;       <span class="hljs-comment">// ό,τι χρειάζεται μια γραμμή λίστας</span>
+
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">updateMovie</span> = (<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">patch</span>: <span class="hljs-title class_">MoviePatch</span></span>) =&gt; { … };
+<span class="hljs-title function_">updateMovie</span>(<span class="hljs-number">1</span>, { <span class="hljs-attr">rating</span>: <span class="hljs-number">5</span> });                     <span class="hljs-comment">// ✅ μόνο ένα πεδίο</span>
+<span class="hljs-title function_">updateMovie</span>(<span class="hljs-number">1</span>, { <span class="hljs-attr">id</span>: <span class="hljs-number">2</span> });                         <span class="hljs-comment">// ❌ το id δεν αλλάζει</span>
+</code></pre><p>Αν αύριο προσθέσεις <code>director</code> στο <code>Movie</code>, <strong>όλοι</strong> οι παραπάνω τύποι το παίρνουν αυτόματα (εκτός από το <code>Pick</code>, που κρατάει μόνο όσα ονόμασες).</p>
+<p>Τα <code>ReturnType</code> και <code>Awaited</code> βολεύουν όταν ο τύπος «βγαίνει» από κάποια function που δεν έγραψες εσύ:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">ShowsData</span> = <span class="hljs-title class_">Awaited</span>&lt;<span class="hljs-title class_">ReturnType</span>&lt;<span class="hljs-keyword">typeof</span> fetchShows&gt;&gt;;   <span class="hljs-comment">// ό,τι επιστρέφει η fetchShows, χωρίς το Promise</span>
 </code></pre><h3>2. <code>keyof</code> και indexed access</h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">MovieKey</span> = keyof <span class="hljs-title class_">Movie</span>;         <span class="hljs-comment">// &quot;id&quot; | &quot;title&quot; | &quot;year&quot; | &quot;rating&quot;</span>
 <span class="hljs-keyword">type</span> <span class="hljs-title class_">Title</span> = <span class="hljs-title class_">Movie</span>[<span class="hljs-string">&quot;title&quot;</span>];         <span class="hljs-comment">// string</span>
@@ -35,10 +49,19 @@
 <span class="hljs-keyword">const</span> <span class="hljs-title function_">sortBy</span> = (<span class="hljs-params"><span class="hljs-attr">list</span>: <span class="hljs-title class_">Movie</span>[], <span class="hljs-attr">key</span>: keyof <span class="hljs-title class_">Movie</span></span>) =&gt; { ... };
 <span class="hljs-title function_">sortBy</span>(movies, <span class="hljs-string">&quot;year&quot;</span>);    <span class="hljs-comment">// ✅</span>
 <span class="hljs-title function_">sortBy</span>(movies, <span class="hljs-string">&quot;yeer&quot;</span>);    <span class="hljs-comment">// ❌</span>
+</code></pre><ul>
+<li>Το <strong><code>keyof Movie</code></strong> δίνει την ένωση των <strong>ονομάτων</strong> των πεδίων. Αν προσθέσεις πεδίο στο <code>Movie</code>, το <code>keyof</code> ενημερώνεται μόνο του.</li>
+<li>Το <strong><code>Movie[&quot;title&quot;]</code></strong> δίνει τον <strong>τύπο</strong> ενός πεδίου, όπως το <code>movie.title</code> δίνει την τιμή του. Χρήσιμο όταν θες «ό,τι τύπο έχει το id, αυτόν»:</li>
+</ul>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">findMovie</span> = (<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-title class_">Movie</span>[<span class="hljs-string">&quot;id&quot;</span>]</span>) =&gt; …;   <span class="hljs-comment">// αν το id γίνει string αύριο, αλλάζει κι εδώ</span>
 </code></pre><h3>3. <code>typeof</code> για τύπους από τιμές</h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> defaultSettings = { <span class="hljs-attr">theme</span>: <span class="hljs-string">&quot;dark&quot;</span>, <span class="hljs-attr">lang</span>: <span class="hljs-string">&quot;el&quot;</span>, <span class="hljs-attr">daily</span>: <span class="hljs-literal">true</span> };
 <span class="hljs-keyword">type</span> <span class="hljs-title class_">Settings</span> = <span class="hljs-keyword">typeof</span> defaultSettings; <span class="hljs-comment">// { theme: string; lang: string; daily: boolean }</span>
-</code></pre><h3>4. Mapped types: «για κάθε κλειδί…»</h3>
+</code></pre><p>Υπάρχουν <strong>δύο</strong> <code>typeof</code>, ανάλογα με το πού τα γράφεις:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> x === <span class="hljs-string">&quot;string&quot;</span>)     <span class="hljs-comment">// σε κώδικα (JS): επιστρέφει ένα string στην εκτέλεση</span>
+<span class="hljs-keyword">type</span> S = <span class="hljs-keyword">typeof</span> defaultSettings;  <span class="hljs-comment">// σε τύπο (TS): «δώσε μου τον τύπο αυτής της τιμής»</span>
+</code></pre><p>Το δεύτερο αντιστρέφει τη συνηθισμένη σειρά: αντί να γράψεις τύπο και μετά τιμή, γράφεις την τιμή και <strong>βγάζεις</strong> τον τύπο από αυτήν. Χρήσιμο για ρυθμίσεις, σταθερές, αρχικές τιμές.</p>
+<h3>4. Mapped types: «για κάθε κλειδί…»</h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Flags</span>&lt;T&gt; = { [K <span class="hljs-keyword">in</span> keyof T]: <span class="hljs-built_in">boolean</span> };
 <span class="hljs-keyword">type</span> <span class="hljs-title class_">MovieFlags</span> = <span class="hljs-title class_">Flags</span>&lt;<span class="hljs-title class_">Movie</span>&gt;; <span class="hljs-comment">// { id: boolean; title: boolean; year: boolean; rating?: boolean }</span>
 
@@ -47,7 +70,21 @@
 </code></pre><p>Παράδειγμα: σφάλματα φόρμας, ένα ανά πεδίο:</p>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">FormErrors</span>&lt;T&gt; = { [K <span class="hljs-keyword">in</span> keyof T]?: <span class="hljs-built_in">string</span> };
 <span class="hljs-keyword">const</span> <span class="hljs-attr">errors</span>: <span class="hljs-title class_">FormErrors</span>&lt;<span class="hljs-title class_">Omit</span>&lt;<span class="hljs-title class_">Movie</span>, <span class="hljs-string">&quot;id&quot;</span>&gt;&gt; = { <span class="hljs-attr">title</span>: <span class="hljs-string">&quot;Υποχρεωτικό&quot;</span> };
-</code></pre><h3>5. Template literal types</h3>
+</code></pre><p>Διάβασε το <code>{ [K in keyof T]: boolean }</code> σαν βρόχο <code>for</code> για τύπους:</p>
+<pre><code class="hljs">for (κάθε K από τα κλειδιά του T) {
+  φτιάξε πεδίο K με τύπο boolean
+}
+
+T = Movie → κλειδιά: id, title, year, rating
+          → { id: boolean; title: boolean; year: boolean; rating?: boolean }
+</code></pre><p>Και το <code>T[K]</code> σημαίνει «ο τύπος που είχε αυτό το πεδίο στο T». Έτσι το <code>MyPartial</code> κρατάει τους ίδιους τύπους, απλώς προσθέτει <code>?</code> σε όλα.</p>
+<p>Ένα ακόμα χρήσιμο: «για κάθε πεδίο, μια function που το αλλάζει»:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Setters</span>&lt;T&gt; = { [K <span class="hljs-keyword">in</span> keyof T <span class="hljs-keyword">as</span> <span class="hljs-string">`set<span class="hljs-subst">${Capitalize&lt;<span class="hljs-built_in">string</span> &amp; K&gt;}</span>`</span>]: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">value</span>: T[K]</span>) =&gt;</span> <span class="hljs-built_in">void</span> };
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">MovieSetters</span> = <span class="hljs-title class_">Setters</span>&lt;{ <span class="hljs-attr">title</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">year</span>: <span class="hljs-built_in">number</span> }&gt;;
+<span class="hljs-comment">// { setTitle: (value: string) =&gt; void; setYear: (value: number) =&gt; void }</span>
+</code></pre><p>(Εδώ μπλέκονται mapped + template literal types. Δεν χρειάζεται να το γράφεις, αρκεί να καταλαβαίνεις τι κάνει όταν το δεις.)</p>
+<h3>5. Template literal types</h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Size</span> = <span class="hljs-string">&quot;w185&quot;</span> | <span class="hljs-string">&quot;w342&quot;</span> | <span class="hljs-string">&quot;w500&quot;</span>;
 <span class="hljs-keyword">type</span> <span class="hljs-title class_">PosterUrl</span> = <span class="hljs-string">`https://image.tmdb.org/t/p/<span class="hljs-subst">${Size}</span>/<span class="hljs-subst">${<span class="hljs-built_in">string</span>}</span>`</span>;
 
@@ -56,10 +93,54 @@
 <span class="hljs-keyword">type</span> <span class="hljs-title class_">Route</span> = <span class="hljs-string">`/movie/<span class="hljs-subst">${<span class="hljs-built_in">number</span>}</span>`</span>;
 <span class="hljs-keyword">const</span> <span class="hljs-attr">r</span>: <span class="hljs-title class_">Route</span> = <span class="hljs-string">&quot;/movie/42&quot;</span>;      <span class="hljs-comment">// ✅</span>
 <span class="hljs-comment">// const bad: Route = &quot;/movie/abc&quot;; // ❌</span>
-</code></pre><h3>6. Conditional types (μόνο για να τους αναγνωρίζεις)</h3>
+</code></pre><p>Είναι τα template strings της εβδ. 1 (<code>`Γεια ${name}`</code>), αλλά για <strong>τύπους</strong>: φτιάχνουν «μοτίβα» από strings. Με ένωση μέσα, βγάζουν όλους τους συνδυασμούς:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Size</span> = <span class="hljs-string">&quot;s&quot;</span> | <span class="hljs-string">&quot;m&quot;</span> | <span class="hljs-string">&quot;l&quot;</span>;
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Color</span> = <span class="hljs-string">&quot;red&quot;</span> | <span class="hljs-string">&quot;blue&quot;</span>;
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Variant</span> = <span class="hljs-string">`<span class="hljs-subst">${Color}</span>-<span class="hljs-subst">${Size}</span>`</span>;   <span class="hljs-comment">// &quot;red-s&quot; | &quot;red-m&quot; | &quot;red-l&quot; | &quot;blue-s&quot; | &quot;blue-m&quot; | &quot;blue-l&quot;</span>
+</code></pre><p>Έτσι λειτουργούν τα <strong>typed routes</strong> του Expo Router (εβδ. 7): από τα αρχεία του <code>app/</code> φτιάχνει τύπους σαν <code>`/movie/${string}`</code>, και γι&#39; αυτό σε προειδοποιεί όταν γράφεις λάθος <code>href</code>.</p>
+<p>Βοηθητικοί για strings: <code>Uppercase&lt;…&gt;</code>, <code>Lowercase&lt;…&gt;</code>, <code>Capitalize&lt;…&gt;</code>, <code>Uncapitalize&lt;…&gt;</code>.</p>
+<h3>6. Conditional types (μόνο για να τους αναγνωρίζεις)</h3>
 <pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">IsString</span>&lt;T&gt; = T <span class="hljs-keyword">extends</span> <span class="hljs-built_in">string</span> ? <span class="hljs-string">&quot;ναι&quot;</span> : <span class="hljs-string">&quot;όχι&quot;</span>;
 <span class="hljs-keyword">type</span> A = <span class="hljs-title class_">IsString</span>&lt;<span class="hljs-string">&quot;x&quot;</span>&gt;; <span class="hljs-comment">// &quot;ναι&quot;</span>
 </code></pre><p>Τους βλέπεις σε βιβλιοθήκες. Σπάνια θα γράψεις δικούς σου.</p>
+<p>Διαβάζονται σαν το ternary της JS (<code>a ? b : c</code>), αλλά για τύπους: «αν ο T ταιριάζει με το string, τότε &quot;ναι&quot;, αλλιώς &quot;όχι&quot;». Μερικοί από τους utility types της §1 είναι γραμμένοι έτσι, π.χ.:</p>
+<pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">MyNonNullable</span>&lt;T&gt; = T <span class="hljs-keyword">extends</span> <span class="hljs-literal">null</span> | <span class="hljs-literal">undefined</span> ? <span class="hljs-built_in">never</span> : T;
+<span class="hljs-keyword">type</span> X = <span class="hljs-title class_">MyNonNullable</span>&lt;<span class="hljs-built_in">string</span> | <span class="hljs-literal">null</span>&gt;;   <span class="hljs-comment">// string (το null «εξαφανίστηκε» ως never)</span>
+</code></pre><h3>7. Συνηθισμένα λάθη</h3>
+<table>
+<thead>
+<tr>
+<th>❌ Λάθος</th>
+<th>Τι γίνεται</th>
+<th>✅ Σωστό</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ξαναγράφεις τα πεδία για τη φόρμα</td>
+<td>ξεσυγχρονίζονται με το <code>Movie</code></td>
+<td><code>Omit&lt;Movie, &quot;id&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>Partial</code> στο κανονικό μοντέλο</td>
+<td>όλα γίνονται προαιρετικά παντού</td>
+<td><code>Partial</code> μόνο για «αλλαγές»</td>
+</tr>
+<tr>
+<td><code>key: string</code> αντί για <code>keyof Movie</code></td>
+<td>δέχεται και λάθος ονόματα</td>
+<td><code>keyof Movie</code></td>
+</tr>
+<tr>
+<td><code>typeof Movie</code> (Movie είναι type)</td>
+<td>σφάλμα: το <code>typeof</code> θέλει τιμή</td>
+<td><code>Movie</code> κατευθείαν</td>
+</tr>
+<tr>
+<td>τεράστιοι «έξυπνοι» τύποι</td>
+<td>κανείς δεν τους καταλαβαίνει</td>
+<td>απλοί τύποι, όσο γίνεται</td>
+</tr>
+</tbody></table>
 <h2>Άσκηση (40&#39;)</h2>
 <p>Στο <code>week12/day02/index.ts</code>, με αφετηρία ένα <code>type Movie</code> με 6 πεδία (ένα optional):</p>
 <ol>

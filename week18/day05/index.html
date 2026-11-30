@@ -29,6 +29,38 @@
 <span class="hljs-bullet">-</span> <span class="hljs-attr">tapOn:</span> <span class="hljs-string">&quot;Αγαπημένα&quot;</span>
 <span class="hljs-bullet">-</span> <span class="hljs-attr">assertVisible:</span> <span class="hljs-string">&quot;Rocky&quot;</span>
 </code></pre><p>Βρίσκει στοιχεία με βάση το <strong>κείμενο</strong> ή το <strong>accessibilityLabel</strong>. (Ξανά! Το accessibility αποδίδει.)</p>
+<p>Τι είναι το E2E («end-to-end», από άκρη σε άκρη): ένα «ρομπότ» που ανοίγει την <strong>πραγματική</strong> app, σε πραγματικό (ή εικονικό) κινητό, και κάνει ό,τι θα έκανε ένας άνθρωπος: πατάει, γράφει, κάνει scroll, και ελέγχει τι βλέπει. <strong>Κανένα</strong> mock: πραγματικό δίκτυο, πραγματική βάση, πραγματικά animations.</p>
+<p>Σύγκριση με τα component tests της Τρίτης:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Component test (RNTL)</th>
+<th>E2E (Maestro)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Τι τρέχει</td>
+<td>ένα component, σε ψεύτικη οθόνη</td>
+<td>όλη την app, σε κινητό</td>
+</tr>
+<tr>
+<td>Δίκτυο</td>
+<td>mocks</td>
+<td>πραγματικό</td>
+</tr>
+<tr>
+<td>Ταχύτητα</td>
+<td>δευτερόλεπτα</td>
+<td>λεπτά</td>
+</tr>
+<tr>
+<td>Πιάνει</td>
+<td>λάθη λογικής σε ένα κομμάτι</td>
+<td>«τα κομμάτια δεν δένουν» (navigation, auth, native)</td>
+</tr>
+</tbody></table>
+<p>Το YAML διαβάζεται σαν <strong>σενάριο</strong> για τον χρήστη: κάθε <code>-</code> είναι ένα βήμα, από πάνω προς τα κάτω. Δεν χρειάζεται να ξέρεις πώς είναι γραμμένη η app για να το καταλάβεις. Το <code>appId</code> είναι το <code>package</code> του <code>app.json</code> (εβδ. 10): έτσι το Maestro ξέρει <strong>ποια</strong> app να ανοίξει.</p>
 <h3>2. Χρήσιμες εντολές</h3>
 <pre><code class="hljs language-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">tapOn:</span> { <span class="hljs-attr">id:</span> <span class="hljs-string">&quot;login-button&quot;</span> }        <span class="hljs-comment"># με testID</span>
 <span class="hljs-bullet">-</span> <span class="hljs-attr">scrollUntilVisible:</span> { <span class="hljs-attr">element:</span> <span class="hljs-string">&quot;Creed&quot;</span> }
@@ -58,6 +90,51 @@
 <p>Το <strong>EAS Workflows</strong> του Expo μπορεί να τρέχει Maestro tests αυτόματα σε κάθε build. Είναι για πιο προχωρημένη χρήση, αλλά αξίζει να ξέρεις ότι υπάρχει.</p>
 <h3>6. Λογαριασμός για tests</h3>
 <p>Φτιάξε έναν <strong>ξεχωριστό</strong> λογαριασμό στο Supabase για τα tests (π.χ. <code>test@…</code>), ώστε τα tests να μην πειράζουν τα δικά σου δεδομένα.</p>
+<p>Ένα flow σύνδεσης που το ξαναχρησιμοποιείς παντού (<code>runFlow: login.yaml</code>):</p>
+<pre><code class="hljs language-yaml"><span class="hljs-comment"># .maestro/login.yaml</span>
+<span class="hljs-attr">appId:</span> <span class="hljs-string">com.npsaltakis.cinelist</span>
+<span class="hljs-meta">---</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">launchApp:</span>
+    <span class="hljs-attr">clearState:</span> <span class="hljs-literal">true</span>          <span class="hljs-comment"># «καθαρή» app, σαν πρώτη εγκατάσταση</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">tapOn:</span> <span class="hljs-string">&quot;Email&quot;</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">inputText:</span> <span class="hljs-string">${EMAIL}</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">tapOn:</span> <span class="hljs-string">&quot;Κωδικός&quot;</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">inputText:</span> <span class="hljs-string">${PASSWORD}</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">tapOn:</span> <span class="hljs-string">&quot;Σύνδεση&quot;</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">assertVisible:</span> <span class="hljs-string">&quot;Δημοφιλείς&quot;</span>
+</code></pre><pre><code class="hljs">maestro test .maestro/login.yaml -e EMAIL=test@example.com -e PASSWORD=…
+</code></pre><p>Τα <code>${EMAIL}</code> / <code>${PASSWORD}</code> έρχονται από την εντολή, ώστε ο κωδικός να <strong>μη</strong> γράφεται μέσα στο αρχείο (και στο git).</p>
+<h3>7. Γιατί «σπάνε» τα E2E (flaky tests)</h3>
+<p>Τα E2E είναι πιο «ευαίσθητα» από τα unit tests: μερικές φορές αποτυγχάνουν χωρίς να υπάρχει bug.</p>
+<table>
+<thead>
+<tr>
+<th>Αιτία</th>
+<th>Λύση</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>το δίκτυο άργησε</td>
+<td>το Maestro περιμένει μόνο του λίγο· για μεγαλύτερες αναμονές <code>extendedWaitUntil</code></td>
+</tr>
+<tr>
+<td>animation στη μέση</td>
+<td><code>waitForAnimationToEnd</code></td>
+</tr>
+<tr>
+<td>δεδομένα από προηγούμενο test</td>
+<td><code>clearState: true</code>, ή καθάρισμα του λογαριασμού δοκιμών</td>
+</tr>
+<tr>
+<td>το κείμενο άλλαξε («Σύνδεση» → «Είσοδος»)</td>
+<td><code>testID</code> για στοιχεία που αλλάζουν κείμενο συχνά</td>
+</tr>
+<tr>
+<td>«Rocky» υπάρχει δύο φορές στην οθόνη</td>
+<td>πιο συγκεκριμένο κείμενο, ή <code>index</code></td>
+</tr>
+</tbody></table>
+<p>Ένα E2E που αποτυγχάνει «πότε-πότε» είναι χειρότερο από κανένα: σε μαθαίνει να αγνοείς τα ❌. Κράτα τα λίγα και σταθερά.</p>
 <h2>Άσκηση (40&#39;)</h2>
 <ol>
 <li>Εγκατάστησε το Maestro (μέσω WSL) και ένα Android emulator, ή σύνδεσε το κινητό σου.</li>

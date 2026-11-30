@@ -15,6 +15,24 @@
 
 Ένα development build είναι η app σου + τα εργαλεία ανάπτυξης. Το φτιάχνεις **μία φορά**, και μετά δουλεύεις όπως πριν με `npx expo start`. Νέο build χρειάζεσαι μόνο όταν προσθέτεις βιβλιοθήκη με native κώδικα ή αλλάζεις ρυθμίσεις στο `app.json`.
 
+Γιατί το Expo Go δεν φτάνει πια: θυμήσου την εβδ. 6. Το Expo Go είναι μια **έτοιμη** app, που έχει μέσα της ένα σταθερό σετ από native βιβλιοθήκες. Μπορεί να τρέξει **μόνο** JavaScript που χρησιμοποιεί αυτές. Μια βιβλιοθήκη με **δικό της** native κώδικα (π.χ. `react-native-keyboard-controller`, εβδ. 14, ή το Sentry) δεν υπάρχει μέσα στο Expo Go, και δεν μπορεί να «κατέβει» από το PC σου, γιατί ο native κώδικας μπαίνει μόνο με **build**.
+
+```
+Expo Go                                  Development build
+┌──────────────────────────┐             ┌──────────────────────────┐
+│ native: ό,τι έβαλε η Expo│             │ native: ό,τι χρειάζεται  │  ← το φτιάχνεις εσύ (EAS)
+│ ─────────────────────────│             │ Η ΔΙΚΗ ΣΟΥ app           │
+│ JS: από το PC (Metro) ◀──┼── Wi-Fi     │ JS: από το PC (Metro) ◀──┼── Wi-Fi  ← ίδια ροή με πριν
+└──────────────────────────┘             └──────────────────────────┘
+```
+Σκέψου το development build σαν **δικό σου, «προσωπικό» Expo Go**, που έχει ακριβώς τις native βιβλιοθήκες που χρειάζεται η app σου.
+
+| | Expo Go | Development build | Preview / Production build |
+|---|---|---|---|
+| JavaScript | από το PC (ζωντανά) | από το PC (ζωντανά) | **μέσα** στην app |
+| Χρειάζεται PC για να τρέξει | ναι | ναι | όχι |
+| Για | αρχή, μάθηση | καθημερινή ανάπτυξη | δοκιμαστές, store |
+
 ### 2. Στήσιμο
 ```
 npx expo install expo-dev-client
@@ -53,6 +71,23 @@ npx expo start
 
 ### 7. Continuous Native Generation (CNG)
 Οι φάκελοι `android/` και `ios/` **δεν** υπάρχουν στο project σου, και αυτό είναι σωστό. Το Expo τους φτιάχνει κάθε φορά από το `app.json` και τα plugins (`npx expo prebuild`). Έτσι οι αναβαθμίσεις είναι πολύ πιο εύκολες.
+
+```
+app.json + plugins  ──prebuild──▶  android/ + ios/  ──build──▶  APK / IPA
+   (το «σχέδιο»)                     (προσωρινά, δεν
+                                      μπαίνουν στο git)
+```
+Είναι η ίδια λογική με το `npm run site` αυτού του repo: τα `README.md` είναι η πηγή, και τα `index.html` φτιάχνονται από αυτά. Δεν «διορθώνεις» το `index.html` με το χέρι, γιατί θα ξαναγραφτεί. Το ίδιο εδώ: δεν αλλάζεις τίποτα στο `android/`, αλλάζεις το `app.json` (ή ένα config plugin).
+
+### 8. Συνηθισμένα λάθη
+
+| ❌ Λάθος | Τι γίνεται | ✅ Σωστό |
+|---|---|---|
+| νέα native βιβλιοθήκη χωρίς νέο build | «Cannot find native module» / crash | νέο development build |
+| ανοίγεις την app χωρίς `npx expo start` | «Could not connect to development server» | ξεκίνα το Metro πρώτα |
+| ανοίγεις το Expo Go αντί για τη δική σου app | λείπουν οι native βιβλιοθήκες | άνοιξε τη **δική σου** app (ή `s` στο terminal) |
+| μεταβλητές μόνο για `preview` | κενές τιμές στο development build | `eas env:create … --environment development` |
+| αλλαγές με το χέρι στο `android/` | χάνονται στο επόμενο prebuild | `app.json` / config plugin |
 
 ## Άσκηση (40')
 
