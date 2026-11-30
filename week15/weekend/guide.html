@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ζωντάνεψε το Movies App · Οδηγός βημάτων</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<style>
+  .intro { color: var(--muted); }
+  .bar { position: sticky; top: 49px; z-index: 1; background: var(--bg); padding: 10px 0; display: flex; align-items: center; gap: 12px; }
+  .bar .track { flex: 1; height: 8px; border-radius: 99px; background: var(--inline-bg); overflow: hidden; }
+  .bar .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  .bar span { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; min-width: 3.5em; text-align: right; }
+  .step { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 4px 18px 14px; margin: 18px 0; }
+  .step.done { opacity: .65; }
+  .step h2 { border: 0; margin: 14px 0 6px; font-size: 1.15rem; display: flex; gap: 10px; align-items: baseline; }
+  .step h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step .goal { margin: 0 0 10px; color: var(--muted); }
+  .tasks { list-style: none; padding: 0; margin: 0; }
+  .tasks li { margin: 6px 0; }
+  .tasks label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.45; }
+  .tasks input { margin-top: 4px; flex: none; width: 16px; height: 16px; accent-color: var(--accent); }
+  .tasks input:checked + span { text-decoration: line-through; color: var(--muted); }
+  details { margin-top: 10px; border-left: 3px solid var(--border); padding: 2px 0 2px 12px; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .95rem; }
+  details[open] summary { margin-bottom: 6px; }
+  details.q { border-left-color: #b58900; }
+  details.q summary { color: #b58900; }
+  details.warn { border-left-color: #d1242f; }
+  details.warn summary { color: #d1242f; }
+  details p, details ul { margin: 6px 0; }
+  .final { border-style: dashed; }
+  .reset { margin-top: 24px; background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">← Εκφώνηση</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><span></span></header>
+<main>
+<h1>🧭 Ζωντάνεψε το Movies App, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο κινητό, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Ξεκίνημα</h2>
+  <p class="goal">Στόχος: να ξέρεις τι έχεις ήδη από την εβδομάδα και τι λείπει από τη λίστα ελέγχου.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ξαναδιάβασε τους τέσσερις κανόνες της εκφώνησης: γρήγορα, με νόημα, συνεπή, με σεβασμό στη μείωση κίνησης.</span></label></li>
+    <li><label><input type="checkbox"><span>Τρέξε το <code>movies-app</code> στο κινητό (όχι μόνο στον emulator, η αίσθηση μετράει).</span></label></li>
+    <li><label><input type="checkbox"><span>Πέρνα τη λίστα ελέγχου και σημείωσε τι έφτιαξες ήδη στις Μ2–Μ5 και τι όχι.</span></label></li>
+    <li><label><input type="checkbox"><span>Αποφάσισε δύο-τρεις σταθερές διάρκειες (π.χ. «γρήγορη», «κανονική») και βάλ' τες σε ένα κοινό αρχείο, όπως τα tokens της Εβδ. 14.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Για κάθε animation που σκοπεύεις να βάλεις: ποια ερώτηση του χρήστη απαντάει; «Από πού ήρθε;», «Πού πήγε;», «Πέτυχε;». Αν δεν απαντάει καμία, το χρειάζεσαι;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> Κάρτες που βουλιάζουν</h2>
+  <p class="goal">Στόχος: κάθε κάρτα στην app να αντιδρά στο πάτημα με τον ίδιο τρόπο.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Έχεις ένα <code>PressableScale</code> (Εβδ. 15 · Μ2) στο UI kit σου.</span></label></li>
+    <li><label><input type="checkbox"><span>Τύλιξε με αυτό τις κάρτες στην αρχική, στην αναζήτηση και στα αγαπημένα.</span></label></li>
+    <li><label><input type="checkbox"><span>Το «βούλιαγμα» είναι μικρό και γυρίζει γρήγορα, χωρίς να καθυστερεί την πλοήγηση.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε τα <code>onPressIn</code> και <code>onPressOut</code> του <code>Pressable</code> και θυμήσου το <code>withSpring</code>. Κάνε αναζήτηση στο project για κάθε σημείο που αποδίδει κάρτα ταινίας.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν η κάρτα είναι μέσα σε λίστα που κάνει scroll, το πάτημα δεν πρέπει να «κολλάει» βουλιαγμένο όταν ο χρήστης απλώς σέρνει. Δοκίμασε scroll ξεκινώντας πάνω σε κάρτα.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> Η καρδιά</h2>
+  <p class="goal">Στόχος: το «αγαπημένο» να φαίνεται και να νιώθεται, από το κουμπί και από διπλό πάτημα στην αφίσα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η καρδιά κάνει «παλμό» μόνο όταν γίνεται αγαπημένη, όχι όταν βγαίνει.</span></label></li>
+    <li><label><input type="checkbox"><span>Την ίδια στιγμή γίνεται μια ελαφριά δόνηση με <code>expo-haptics</code> (Εβδ. 15 · Μ5).</span></label></li>
+    <li><label><input type="checkbox"><span>Διπλό πάτημα στην αφίσα στις λεπτομέρειες την κάνει αγαπημένη.</span></label></li>
+    <li><label><input type="checkbox"><span>Μια μεγάλη ❤️ εμφανίζεται στο κέντρο της αφίσας και σβήνει μόνη της.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα απλό πάτημα στην αφίσα κάνει ό,τι έκανε και πριν.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Για τον παλμό, ψάξε το <code>withSequence</code> (Μ2). Για το διπλό πάτημα, το <code>Gesture.Tap</code> με <code>numberOfTaps</code> (Μ4). Για να ξεχωρίσει το απλό από το διπλό, δες το <code>Gesture.Exclusive</code>.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Τα callbacks των gestures είναι worklets και τρέχουν στο UI thread. Η αλλαγή στο store των αγαπημένων είναι κανονική JS. Θυμήσου τι είπε η Μ1 για το πέρασμα από worklet σε JavaScript.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν η ταινία είναι ήδη αγαπημένη και κάνεις διπλό πάτημα, πρέπει να βγει από τα αγαπημένα; Τι κάνουν οι γνωστές apps;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> Λίστες που ρέουν</h2>
+  <p class="goal">Στόχος: οι λίστες να μπαίνουν με καταρράκτη και να αλλάζουν ομαλά.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Στην αρχική οι κάρτες μπαίνουν με stagger, μόνο οι πρώτες δέκα (Εβδ. 15 · Μ3).</span></label></li>
+    <li><label><input type="checkbox"><span>Όταν αλλάζει η λίστα (ταξινόμηση, φίλτρο, αφαίρεση), τα στοιχεία γλιστράνε στη νέα θέση με <code>layout</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Το empty state των αγαπημένων μπαίνει με zoom.</span></label></li>
+    <li><label><input type="checkbox"><span>Όταν γυρνάς στην αρχική, ο καταρράκτης δεν ξαναπαίζει κάθε φορά.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Τα έτοιμα animations (<code>FadeInDown</code>, <code>ZoomIn</code> κ.λπ.) δέχονται καθυστέρηση. Σκέψου πώς το <code>index</code> του στοιχείου γίνεται καθυστέρηση, με ένα ανώτατο όριο.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν βάλεις entering σε εκατοντάδες στοιχεία που φορτώνουν μαζί (π.χ. infinite scroll), το UI θα κολλήσει. Η Μ3 το λέει ρητά.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> Λεπτομέρειες με βάθος</h2>
+  <p class="goal">Στόχος: parallax στο backdrop και κεφαλίδα που εμφανίζεται όσο κάνεις scroll.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το scroll της οθόνης γράφεται σε ένα shared value.</span></label></li>
+    <li><label><input type="checkbox"><span>Το backdrop κινείται πιο αργά από το περιεχόμενο.</span></label></li>
+    <li><label><input type="checkbox"><span>Όταν τραβάς προς τα κάτω στην κορυφή, το backdrop μεγαλώνει αντί να αφήνει κενό.</span></label></li>
+    <li><label><input type="checkbox"><span>Μια κεφαλίδα με τον τίτλο της ταινίας εμφανίζεται σταδιακά όταν το backdrop έχει σχεδόν φύγει.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε το <code>useAnimatedScrollHandler</code> και το <code>Animated.ScrollView</code> (Εβδ. 15 · Μ2). Το <code>interpolate</code> με <code>Extrapolation.CLAMP</code> σού δίνει από μία τιμή scroll και τη θέση, και το μέγεθος, και τη διαφάνεια.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί το scroll δεν πρέπει να πηγαίνει σε <code>useState</code>; Τι θα γινόταν με ένα React render για κάθε pixel;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> Η αφίσα σε πλήρη οθόνη</h2>
+  <p class="goal">Στόχος: zoom με δύο δάχτυλα και σύρσιμο προς τα κάτω για κλείσιμο.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Πάτημα στην αφίσα ανοίγει ένα modal route με την αφίσα σε πλήρη οθόνη.</span></label></li>
+    <li><label><input type="checkbox"><span>Pinch για zoom από 1x έως 4x, και pan για μετακίνηση όταν έχει zoom (Εβδ. 15 · Μ4).</span></label></li>
+    <li><label><input type="checkbox"><span>Διπλό πάτημα επαναφέρει στο 1x.</span></label></li>
+    <li><label><input type="checkbox"><span>Σύρσιμο προς τα κάτω πέρα από ένα όριο κλείνει την οθόνη. Λιγότερο, και η αφίσα επιστρέφει.</span></label></li>
+    <li><label><input type="checkbox"><span>Το φόντο ξεθωριάζει όσο σέρνεις.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε <code>Gesture.Simultaneous</code>, <code>Gesture.Pinch</code> και το <code>clamp</code> της Reanimated. Για να ξεκινά ένα νέο pinch από εκεί που άφησες το προηγούμενο, θυμήσου το «να θυμάται πού το άφησες» της Μ4.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το σύρσιμο για κλείσιμο και το pan μετά από zoom είναι η ίδια κίνηση. Σκέψου πότε ισχύει το καθένα, αλλιώς ο χρήστης θα κλείνει την οθόνη ενώ ήθελε να δει μια γωνία της αφίσας.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> Swipe-to-delete στα αγαπημένα</h2>
+  <p class="goal">Στόχος: σύρσιμο αριστερά βγάζει μια ταινία από τα αγαπημένα, και οι υπόλοιπες κλείνουν το κενό ομαλά.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η γραμμή ακολουθεί το δάχτυλο και από κάτω φαίνεται κόκκινο φόντο με εικονίδιο.</span></label></li>
+    <li><label><input type="checkbox"><span>Πέρα από το όριο η γραμμή φεύγει και η ταινία αφαιρείται. Πριν από αυτό, γυρνάει πίσω.</span></label></li>
+    <li><label><input type="checkbox"><span>Δόνηση τη στιγμή που περνάς το όριο, όχι στο τέλος.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι υπόλοιπες γλιστράνε στη θέση της με <code>layout</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Το κάθετο scroll της λίστας δουλεύει ακόμα κανονικά.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Τη λογική την έγραψες στο <code>todo-app</code> την Εβδ. 15 · Μ5. Για να μην «κλέβει» το οριζόντιο σύρσιμο το κάθετο scroll, ψάξε τα <code>activeOffsetX</code> και <code>failOffsetY</code> του <code>Gesture.Pan</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Η αφαίρεση από τα αγαπημένα δεν ρωτάει «Είσαι σίγουρος;». Πώς θα έδινες στον χρήστη τρόπο να το αναιρέσει; Θυμήσου τα toasts της Εβδ. 14 · Μ3.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> «Τι να δω απόψε;»</h2>
+  <p class="goal">Στόχος: στοίβα καρτών από δημοφιλείς ταινίες, δεξιά στα αγαπημένα, αριστερά προσπέρασμα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η οθόνη φέρνει δημοφιλείς ταινίες με το ίδιο query που έχεις ήδη.</span></label></li>
+    <li><label><input type="checkbox"><span>Η πάνω κάρτα γέρνει όσο τη σέρνεις και δείχνει ετικέτα «ΘΕΛΩ» ή «ΟΧΙ».</span></label></li>
+    <li><label><input type="checkbox"><span>Η επόμενη κάρτα περιμένει από κάτω λίγο μικρότερη και μεγαλώνει όσο σέρνεις.</span></label></li>
+    <li><label><input type="checkbox"><span>Πέρα από το όριο, ή με γρήγορη κίνηση, η κάρτα πετάει έξω και ενημερώνονται τα αγαπημένα.</span></label></li>
+    <li><label><input type="checkbox"><span>Όταν τελειώσουν οι κάρτες, φαίνεται ένα φιλικό μήνυμα.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Όλα τα κομμάτια περιγράφονται στη θεωρία της Εβδ. 15 · Μ5. Για τη γρήγορη κίνηση ψάξε το <code>velocityX</code> στο <code>onEnd</code>. Η κλίση και οι ετικέτες βγαίνουν με <code>interpolate</code> από την ίδια μετατόπιση.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Όταν αλλάζεις στην επόμενη κάρτα, ξέχασες να μηδενίσεις τα shared values; Αν η νέα κάρτα εμφανίζεται ήδη «πεταμένη», εκεί είναι το πρόβλημα.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">8</span> Μικρές πινελιές και συνέπεια</h2>
+  <p class="goal">Στόχος: skeletons που αναπνέουν, φόρμα που κουνιέται σε λάθος, και ίδιες διάρκειες παντού.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>Skeleton</code> αναπνέει με επαναλαμβανόμενη αλλαγή διαφάνειας.</span></label></li>
+    <li><label><input type="checkbox"><span>Σε λάθος κωδικό η φόρμα σύνδεσης κουνιέται δεξιά-αριστερά για λιγότερο από μισό δευτερόλεπτο.</span></label></li>
+    <li><label><input type="checkbox"><span>Το μήνυμα λάθους μπαίνει και φεύγει με fade (Εβδ. 15 · Μ3).</span></label></li>
+    <li><label><input type="checkbox"><span>Πέρνα όλα τα animations: παρόμοια πράγματα έχουν ίδια διάρκεια και ίδιο είδος κίνησης.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε <code>withRepeat</code> και <code>withSequence</code>. Η θεωρία της Μ2 έχει το «κούνημα» ως παράδειγμα σειράς. Για τη συνέπεια, χρησιμοποίησε τις σταθερές διάρκειες που όρισες στο βήμα 0.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ποιο animation στην app σου είναι το πιο αργό; Περιμένει ο χρήστης να τελειώσει για να συνεχίσει; Αν ναι, ταιριάζει με τον κανόνα των 500ms;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">9</span> Έλεγχος απόδοσης</h2>
+  <p class="goal">Στόχος: το UI να μένει κοντά στα 60 fps ακόμα και όταν τα πιέζεις όλα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Άνοιξε το Performance Monitor όπως λέει η εκφώνηση.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάνε γρήγορο scroll, σύρε κάρτες, άνοιξε και κλείσε οθόνες.</span></label></li>
+    <li><label><input type="checkbox"><span>Σημείωσε πού πέφτουν τα fps του UI.</span></label></li>
+    <li><label><input type="checkbox"><span>Όπου πέφτουν, έλεγξε αν κινείς <code>width</code>/<code>height</code> αντί για <code>transform</code>, ή αν τρέχουν πολλά entering μαζί, και διόρθωσε.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ποια η διαφορά ανάμεσα στα fps του UI και στα fps του JS; Ποιο από τα δύο επηρεάζουν τα animations της Reanimated, και γιατί;</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Σε development mode όλα είναι πιο αργά. Αν κάτι «κολλάει» λίγο, μέτρα πριν το ξαναγράψεις. Η Εβδ. 13 σού έμαθε να μετράς πριν διορθώσεις.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">10</span> Bonus: μείωση κίνησης</h2>
+  <p class="goal">Στόχος: με ενεργή τη «Μείωση κίνησης» στο κινητό, η app να γίνεται πιο ήρεμη.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Βρες τη ρύθμιση στο κινητό σου και ενεργοποίησέ την.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα έντονα animations (spring, parallax, καταρράκτης) γίνονται απλό fade ή χάνονται.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα animations που εξηγούν κάτι (π.χ. ότι η κάρτα έφυγε) μένουν, αλλά πιο ήπια.</span></label></li>
+    <li><label><input type="checkbox"><span>Απενεργοποίησε τη ρύθμιση και δες ότι όλα γυρνάνε όπως ήταν.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Η εκφώνηση αναφέρει το <code>useReducedMotion()</code> της Reanimated. Η Εβδ. 14 · Μ5 σού έδειξε και τον τρόπο του <code>AccessibilityInfo</code>, και η Εβδ. 15 · Μ3 το <code>reduceMotion</code> στα layout animations.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Μείωση κίνησης σημαίνει «καθόλου κίνηση»; Ποιος χρήστης ενεργοποιεί αυτή τη ρύθμιση και τι τον ενοχλεί;</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Όλα τα σημεία της λίστας ελέγχου της εκφώνησης είναι τσεκαρισμένα.</span></label></li>
+    <li><label><input type="checkbox"><span>Κανένα animation δεν ξεπερνά τα 500ms όταν ο χρήστης περιμένει.</span></label></li>
+    <li><label><input type="checkbox"><span>Το UI μένει κοντά στα 60 fps στο Performance Monitor.</span></label></li>
+    <li><label><input type="checkbox"><span>Έκανες την εγγραφή οθόνης για το portfolio.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες το Σ/Κ στο <code>PROGRAM.md</code> και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+
+<button class="reset" id="reset" type="button">Μηδένισε την πρόοδο του οδηγού</button>
+</main>
+<script>
+(() => {
+  const KEY = "rn-learning/week15/weekend/guide";
+  const boxes = [...document.querySelectorAll(".tasks input")];
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+  boxes.forEach((b, i) => { b.checked = !!saved[i]; });
+
+  const paint = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    const pct = Math.round((done / boxes.length) * 100);
+    document.getElementById("fill").style.width = pct + "%";
+    document.getElementById("pct").textContent = pct + "%";
+    document.querySelectorAll(".step").forEach((s) => {
+      const own = [...s.querySelectorAll(".tasks input")];
+      s.classList.toggle("done", own.length > 0 && own.every((b) => b.checked));
+    });
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(boxes.map((b) => b.checked))); } catch {} };
+
+  boxes.forEach((b) => b.addEventListener("change", () => { save(); paint(); }));
+  document.getElementById("reset").addEventListener("click", () => {
+    if (!confirm("Να ξετσεκαριστούν όλα τα βήματα;")) return;
+    boxes.forEach((b) => { b.checked = false; });
+    save(); paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

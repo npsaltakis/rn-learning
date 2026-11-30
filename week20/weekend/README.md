@@ -4,6 +4,8 @@
 
 **Χρόνος:** 1 ώρα.
 
+🧭 Κόλλησες; Δες τον [οδηγό βημάτων](guide.html), με hints χωρίς έτοιμο κώδικα.
+
 ## 1. README για κάθε app (portfolio)
 Στο `projects/movies-app/README.md` και στο `projects/<η-app-σου>/README.md`:
 ```markdown

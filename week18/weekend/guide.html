@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests για το Movies App · Οδηγός βημάτων</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<style>
+  .intro { color: var(--muted); }
+  .bar { position: sticky; top: 49px; z-index: 1; background: var(--bg); padding: 10px 0; display: flex; align-items: center; gap: 12px; }
+  .bar .track { flex: 1; height: 8px; border-radius: 99px; background: var(--inline-bg); overflow: hidden; }
+  .bar .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  .bar span { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; min-width: 3.5em; text-align: right; }
+  .step { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 4px 18px 14px; margin: 18px 0; }
+  .step.done { opacity: .65; }
+  .step h2 { border: 0; margin: 14px 0 6px; font-size: 1.15rem; display: flex; gap: 10px; align-items: baseline; }
+  .step h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step .goal { margin: 0 0 10px; color: var(--muted); }
+  .tasks { list-style: none; padding: 0; margin: 0; }
+  .tasks li { margin: 6px 0; }
+  .tasks label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.45; }
+  .tasks input { margin-top: 4px; flex: none; width: 16px; height: 16px; accent-color: var(--accent); }
+  .tasks input:checked + span { text-decoration: line-through; color: var(--muted); }
+  details { margin-top: 10px; border-left: 3px solid var(--border); padding: 2px 0 2px 12px; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .95rem; }
+  details[open] summary { margin-bottom: 6px; }
+  details.q { border-left-color: #b58900; }
+  details.q summary { color: #b58900; }
+  details.warn { border-left-color: #d1242f; }
+  details.warn summary { color: #d1242f; }
+  details p, details ul { margin: 6px 0; }
+  .final { border-style: dashed; }
+  .reset { margin-top: 24px; background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">← Εκφώνηση</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><span></span></header>
+<main>
+<h1>🧭 Tests για το Movies App, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να περνάει στο terminal (ή στο GitHub), και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Πού είσαι τώρα</h2>
+  <p class="goal">Στόχος: να ξέρεις με αριθμούς τι καλύπτουν ήδη τα tests σου.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Στο <code>projects/movies-app</code>, όλα τα tests των πέντε ημερών περνάνε.</span></label></li>
+    <li><label><input type="checkbox"><span>Τρέξε <code>npx jest --coverage</code> και διάβασε τον πίνακα που βγάζει.</span></label></li>
+    <li><label><input type="checkbox"><span>Μέτρησε πόσα unit, component, screen και E2E tests έχεις ήδη, και σύγκρινέ τα με τον πίνακα της εκφώνησης.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Το coverage φτιάχνει και μια σελίδα HTML μέσα στον φάκελο <code>coverage</code>. Άνοιξέ τη στον browser: δείχνει γραμμή γραμμή τι δεν εκτελέστηκε ποτέ. Βεβαιώσου ότι ο φάκελος αυτός είναι στο <code>.gitignore</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Σημαίνει το 100% coverage ότι η app δεν έχει bugs; Τι δεν μπορεί να σου πει αυτός ο αριθμός;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> Χάρτης κινδύνου</h2>
+  <p class="goal">Στόχος: μια λίστα με τα σημεία που, αν χαλάσουν, πονάνε περισσότερο.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Γράψε σε ένα πρόχειρο τα αρχεία με λογική: μορφοποιήσεις, υπολογισμοί, μετατροπές δεδομένων του TMDB, Zod schemas, stores, reducers.</span></label></li>
+    <li><label><input type="checkbox"><span>Δίπλα σε καθένα σημείωσε αν έχει ήδη tests.</span></label></li>
+    <li><label><input type="checkbox"><span>Βάλε σειρά προτεραιότητας: πρώτα ό,τι χρησιμοποιείται σε πολλές οθόνες ή χειρίζεται δεδομένα χρήστη.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ξαναδές την ενότητα «Τι αξίζει να ελέγχεις» στην Εβδ. 18 · Μ1. Ένα απλό component που μόνο δείχνει κείμενο είναι στο τέλος της λίστας.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ποιο bug του Movies App σε ταλαιπώρησε περισσότερο μέχρι τώρα; Θα το είχε πιάσει κάποιο test;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> Unit tests (15+)</h2>
+  <p class="goal">Στόχος: γρήγορα tests για κάθε καθαρή function, schema και store του χάρτη σου.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Βοηθητικές functions: κανονική περίπτωση και οριακές (άδειος πίνακας, <code>null</code>, 0, ελληνικά και κεφαλαία).</span></label></li>
+    <li><label><input type="checkbox"><span>Zod schemas: έγκυρα δεδομένα περνάνε, κάθε κανόνας έχει και μια περίπτωση που αποτυγχάνει.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα Zustand store: ξεκινάει από γνωστή κατάσταση πριν από κάθε test.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένας reducer, αν έχεις (π.χ. από την Εβδ. 10).</span></label></li>
+    <li><label><input type="checkbox"><span>Κάθε <code>it</code> ελέγχει μία συμπεριφορά και το όνομά του διαβάζεται σαν πρόταση.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 18 · Μ1: ενότητες για τους matchers και το «Test σε Zustand store». Για schemas ψάξε τι επιστρέφει το <code>safeParse</code>. Για αντικείμενα και πίνακες θυμήσου τη διαφορά <code>toBe</code> και <code>toEqual</code>.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Ένα store ζει ανάμεσα στα tests. Αν δεν το επαναφέρεις πριν από κάθε test, το ένα test «περνάει» μόνο επειδή έτρεξε πριν από ένα άλλο. Δοκίμασε να τρέξεις ένα test μόνο του για να το δεις.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> Component tests (8+)</h2>
+  <p class="goal">Στόχος: να ελέγχεις τι βλέπει και τι πατάει ο χρήστης σε κουμπιά, κάρτες, φόρμες και empty/error states.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Κουμπιά: τίτλος, κλήση του callback, καμία κλήση όταν είναι disabled, spinner όταν φορτώνει.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάρτα ταινίας και καρδιά αγαπημένων, με το σωστό <code>accessibilityLabel</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Φόρμα κριτικής: λάθος δεδομένα δείχνουν μήνυμα, σωστά καλούν το submit με τις τιμές.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα empty state και ένα error state.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα components που θέλουν θέμα ή providers τα κάνεις render με το <code>renderWithProviders</code>.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 18 · Μ2, «Πώς βρίσκεις στοιχεία». Προτίμησε ρόλο και όνομα, άφησε το <code>testID</code> για το τέλος. Για ό,τι εμφανίζεται μετά από async validation, ψάξε τα <code>findBy</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν ένα test σπάει κάθε φορά που αλλάζεις το εσωτερικό ενός component, χωρίς να αλλάζει τι βλέπει ο χρήστης, τι ελέγχει στην πραγματικότητα;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> Screen tests με mocks (3+)</h2>
+  <p class="goal">Στόχος: αναζήτηση, λεπτομέρειες και αγαπημένα ελέγχονται χωρίς internet, TMDB ή Supabase.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Αναζήτηση: αποτελέσματα, σφάλμα και «Δεν βρέθηκε…».</span></label></li>
+    <li><label><input type="checkbox"><span>Λεπτομέρειες: ο τίτλος εμφανίζεται, και σε σφάλμα φαίνεται μήνυμα με «Ξαναδοκίμασε».</span></label></li>
+    <li><label><input type="checkbox"><span>Αγαπημένα: λίστα με στοιχεία και empty state.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάνεις mock μόνο στα όρια: το <code>api.ts</code>, το Supabase, τα Expo modules, τον χρόνο.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάθε test ξεκινάει με καθαρά mocks.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 18 · Μ3: «Mock ενός ολόκληρου module» και «Χρόνος» για το debounce. Ψάξε τα <code>jest.mocked</code>, <code>mockResolvedValue</code>, <code>mockRejectedValue</code> και fake timers.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το TanStack Query ξαναδοκιμάζει τις αποτυχημένες κλήσεις από προεπιλογή. Σε ένα test σφάλματος αυτό σημαίνει αργό ή κολλημένο test. Ψάξε πώς κλείνεις το <code>retry</code> στον <code>QueryClient</code> που φτιάχνεις για τα tests, και φτιάχνε νέο για κάθε test.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> E2E με Maestro (2–3)</h2>
+  <p class="goal">Στόχος: login, αγαπημένο και logout τρέχουν μόνα τους σε emulator ή κινητό.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ξεχωριστός λογαριασμός tests στο Supabase, όχι ο δικός σου.</span></label></li>
+    <li><label><input type="checkbox"><span>Flow σύνδεσης που ξαναχρησιμοποιείται από τα άλλα.</span></label></li>
+    <li><label><input type="checkbox"><span>Flow αγαπημένου: αναζήτηση, λεπτομέρειες, καρδιά, έλεγχος στο tab Αγαπημένα.</span></label></li>
+    <li><label><input type="checkbox"><span>Flow αποσύνδεσης.</span></label></li>
+    <li><label><input type="checkbox"><span>Τρέχεις όλο τον φάκελο <code>.maestro</code> και περνάνε όλα.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 18 · Μ5. Τα στοιχεία βρίσκονται με κείμενο ή <code>accessibilityLabel</code>, οπότε η δουλειά της Εβδ. 14 πληρώνει εδώ. Ψάξε το <code>runFlow</code> για να μη γράφεις τη σύνδεση τρεις φορές.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Ο κωδικός του λογαριασμού tests είναι κι αυτός μυστικό. Μην τον γράφεις μέσα στα αρχεία YAML που μπαίνουν στο git. Ψάξε πώς το Maestro διαβάζει τιμές από μεταβλητές περιβάλλοντος.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν το στήσιμο (WSL, emulator) σε φάει, γράψε τα flows και τρέξ' τα αργότερα. Ποια ροή αν σπάσει κάνει την app άχρηστη; Αυτή αξίζει E2E, όχι κάθε κουμπί.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> Όλα πράσινα με npm run check</h2>
+  <p class="goal">Στόχος: typecheck, lint και tests περνάνε με μία εντολή.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το script <code>check</code> τρέχει με τη σειρά typecheck, lint και tests.</span></label></li>
+    <li><label><input type="checkbox"><span>Το lint δεν έχει ούτε σφάλματα ούτε προειδοποιήσεις <code>exhaustive-deps</code> που δεν κατάλαβες.</span></label></li>
+    <li><label><input type="checkbox"><span>Κανένα test δεν είναι «προσωρινά» απενεργοποιημένο.</span></label></li>
+    <li><label><input type="checkbox"><span>Η κονσόλα του Jest δεν γεμίζει προειδοποιήσεις (π.χ. για <code>act</code>).</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 18 · Μ4, ενότητα «Scripts». Αν έστησες Husky και lint-staged, οι έλεγχοι τρέχουν και πριν από κάθε commit.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Μην «σωπάσεις» ένα λάθος του lint με σχόλιο που το απενεργοποιεί, ούτε έναν τύπο με <code>any</code>. Κατάλαβε πρώτα γιατί διαμαρτύρεται.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> GitHub Actions ✅</h2>
+  <p class="goal">Στόχος: σε κάθε push το GitHub τρέχει τους ίδιους ελέγχους και δείχνει ✅.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το workflow τρέχει στον φάκελο του <code>movies-app</code>, όχι στη ρίζα του repo.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάνε push και δες το ✅ στην καρτέλα Actions.</span></label></li>
+    <li><label><input type="checkbox"><span>Χάλασε επίτηδες ένα test, κάνε push, δες το ❌, και διόρθωσέ το.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 18 · Μ4, ενότητα «GitHub Actions (CI)». Αν δουλεύει τοπικά και όχι στο GitHub, ψάξε το <code>working-directory</code> και σύγκρινε τις εκδόσεις του Node.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν κάποιο test χρειάζεται κλειδί ή token για να τρέξει, δεν το βάζεις στο αρχείο του workflow. Τα tests σου με mocks δεν πρέπει να χρειάζονται τίποτα τέτοιο. Αν κάποτε χρειαστεί, ψάξε τα GitHub Actions secrets.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">8</span> Bonus: TESTING.md</h2>
+  <p class="goal">Στόχος: κάποιος άλλος (ή εσύ σε έξι μήνες) να ξέρει πώς τρέχουν τα tests και τι καλύπτουν.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Φτιάξε το <code>projects/movies-app/TESTING.md</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Πώς τρέχει κάθε είδος: unit και component, coverage, Maestro.</span></label></li>
+    <li><label><input type="checkbox"><span>Τι καλύπτει κάθε ομάδα tests και τι επίτηδες δεν καλύπτεται.</span></label></li>
+    <li><label><input type="checkbox"><span>Πώς στήνεται ο λογαριασμός tests, χωρίς να γράψεις τον κωδικό του.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ο κανόνας «πρώτα test που αναπαράγει το bug, μετά διόρθωση»: πού στο <code>TESTING.md</code> θα τον έγραφες ώστε να τον θυμάσαι;</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Έπιασες τους αριθμούς του πίνακα: 15+ unit, 8+ component, 3+ screen, 2–3 E2E.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα tests δεν εξαρτώνται από internet, TMDB ή δεδομένα της βάσης σήμερα.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>npm run check</code> βγαίνει πράσινο τοπικά και το GitHub Actions δείχνει ✅.</span></label></li>
+    <li><label><input type="checkbox"><span>Κανένας κωδικός ή token σε αρχείο tests ή workflow.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες το Σ/Κ στο <code>PROGRAM.md</code> και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+
+<button class="reset" id="reset" type="button">Μηδένισε την πρόοδο του οδηγού</button>
+</main>
+<script>
+(() => {
+  const KEY = "rn-learning/week18/weekend/guide";
+  const boxes = [...document.querySelectorAll(".tasks input")];
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+  boxes.forEach((b, i) => { b.checked = !!saved[i]; });
+
+  const paint = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    const pct = Math.round((done / boxes.length) * 100);
+    document.getElementById("fill").style.width = pct + "%";
+    document.getElementById("pct").textContent = pct + "%";
+    document.querySelectorAll(".step").forEach((s) => {
+      const own = [...s.querySelectorAll(".tasks input")];
+      s.classList.toggle("done", own.length > 0 && own.every((b) => b.checked));
+    });
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(boxes.map((b) => b.checked))); } catch {} };
+
+  boxes.forEach((b) => b.addEventListener("change", () => { save(); paint(); }));
+  document.getElementById("reset").addEventListener("click", () => {
+    if (!confirm("Να ξετσεκαριστούν όλα τα βήματα;")) return;
+    boxes.forEach((b) => { b.checked = false; });
+    save(); paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

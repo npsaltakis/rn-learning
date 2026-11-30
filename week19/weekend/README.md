@@ -4,6 +4,8 @@
 
 **Χρόνος:** 1 ώρα.
 
+🧭 Κόλλησες; Δες τον [οδηγό βημάτων](guide.html), με hints χωρίς έτοιμο κώδικα.
+
 ## 1. Πριν το build
 - [ ] `npm run check` (typecheck + lint + tests): όλα πράσινα
 - [ ] Maestro E2E: περνάνε

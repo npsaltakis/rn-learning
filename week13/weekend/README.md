@@ -4,6 +4,8 @@
 
 **Χρόνος:** 1 ώρα.
 
+🧭 Κόλλησες; Δες τον [οδηγό βημάτων](guide.html), με hints χωρίς έτοιμο κώδικα.
+
 ## Πριν (ανά είδος)
 ```
 components/  MovieCard, MovieRow, FavoriteButton, LoginForm, Avatar, …

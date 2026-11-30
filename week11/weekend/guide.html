@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cache με expiry · Οδηγός βημάτων</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<style>
+  .intro { color: var(--muted); }
+  .bar { position: sticky; top: 49px; z-index: 1; background: var(--bg); padding: 10px 0; display: flex; align-items: center; gap: 12px; }
+  .bar .track { flex: 1; height: 8px; border-radius: 99px; background: var(--inline-bg); overflow: hidden; }
+  .bar .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  .bar span { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; min-width: 3.5em; text-align: right; }
+  .step { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 4px 18px 14px; margin: 18px 0; }
+  .step.done { opacity: .65; }
+  .step h2 { border: 0; margin: 14px 0 6px; font-size: 1.15rem; display: flex; gap: 10px; align-items: baseline; }
+  .step h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step .goal { margin: 0 0 10px; color: var(--muted); }
+  .tasks { list-style: none; padding: 0; margin: 0; }
+  .tasks li { margin: 6px 0; }
+  .tasks label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.45; }
+  .tasks input { margin-top: 4px; flex: none; width: 16px; height: 16px; accent-color: var(--accent); }
+  .tasks input:checked + span { text-decoration: line-through; color: var(--muted); }
+  details { margin-top: 10px; border-left: 3px solid var(--border); padding: 2px 0 2px 12px; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .95rem; }
+  details[open] summary { margin-bottom: 6px; }
+  details.q { border-left-color: #b58900; }
+  details.q summary { color: #b58900; }
+  details.warn { border-left-color: #d1242f; }
+  details.warn summary { color: #d1242f; }
+  details p, details ul { margin: 6px 0; }
+  .final { border-style: dashed; }
+  .reset { margin-top: 24px; background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">← Εκφώνηση</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><span></span></header>
+<main>
+<h1>🧭 Ένα μικρό cache με expiry, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο terminal, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step" data-step="0">
+  <h2><span class="n">0</span> Στήσιμο</h2>
+  <p class="goal">Στόχος: δύο αρχεία στη θέση τους και τα εργαλεία της Παρασκευής διαθέσιμα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Φτιάξε τα <code>cache.ts</code> και <code>index.ts</code> στο <code>week11/weekend/</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Ξαναδιάβασε τα <code>fetchJson</code>, <code>retry</code>, <code>NetworkError</code> και <code>HttpError</code> από την Εβδ. 11 · Μ5. Θα τα χρειαστείς στο <code>index.ts</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Αποφάσισε αν θα τα αντιγράψεις σε ένα δικό τους αρχείο στο <code>weekend/</code> ή αν θα τα κάνεις import από τη Μέρα 5.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα <code>console.log</code> στο <code>index.ts</code> τρέχει με <code>node</code>, όπως στις ασκήσεις της εβδομάδας.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι κάνει το TanStack Query που χρησιμοποιείς στο Movies App όταν δύο οθόνες ζητάνε την ίδια ταινία; Αυτό ακριβώς θα φτιάξεις, σε μικρογραφία.</p></details>
+</section>
+
+<section class="step" data-step="1">
+  <h2><span class="n">1</span> Το καλούπι: createCache</h2>
+  <p class="goal">Στόχος: μια function που επιστρέφει ένα object με μεθόδους, και κρύβει μέσα της τα δεδομένα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η <code>createCache</code> παίρνει ένα object ρυθμίσεων με το <code>ttlMs</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Μέσα της φτιάχνει ένα <code>Map</code>, όπου κάθε κλειδί δείχνει σε μια τιμή και στη στιγμή που λήγει.</span></label></li>
+    <li><label><input type="checkbox"><span>Δίπλα στο <code>Map</code>, δύο μετρητές για hits και misses.</span></label></li>
+    <li><label><input type="checkbox"><span>Επιστρέφει ένα object με τις μεθόδους <code>get</code>, <code>invalidate</code>, <code>clear</code> και <code>stats</code>. Ξεκίνα με άδειες μεθόδους.</span></label></li>
+    <li><label><input type="checkbox"><span>Φτιάξε δύο caches και επιβεβαίωσε ότι δεν μοιράζονται δεδομένα.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Είναι το ίδιο μοτίβο με το <code>makeCounter</code> που επιστρέφει object στην Εβδ. 11 · Μ1. Το <code>Map</code> και οι μετρητές είναι οι «ιδιωτικές» μεταβλητές. Για τον τύπο του <code>Map</code> δες την Εβδ. 11 · Μ4.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί εδώ ταιριάζει <code>Map</code> και όχι απλό object; Θα γίνει ποτέ JSON αυτό το cache;</p></details>
+</section>
+
+<section class="step" data-step="2">
+  <h2><span class="n">2</span> Το get: hit ή miss</h2>
+  <p class="goal">Στόχος: η δεύτερη κλήση για το ίδιο κλειδί να απαντά ακαριαία, χωρίς fetch.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>get</code> παίρνει ένα κλειδί και έναν <code>loader</code>, μια function που ξέρει να φέρει την τιμή.</span></label></li>
+    <li><label><input type="checkbox"><span>Αν το κλειδί υπάρχει και δεν έχει λήξει, μετράει hit και επιστρέφει την αποθηκευμένη τιμή.</span></label></li>
+    <li><label><input type="checkbox"><span>Αλλιώς μετράει miss, καλεί τον <code>loader</code>, αποθηκεύει το αποτέλεσμα με νέα λήξη και το επιστρέφει.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>get</code> είναι generic, ώστε όποιος το καλεί να παίρνει πίσω τον σωστό τύπο.</span></label></li>
+    <li><label><input type="checkbox"><span>Δοκίμασε με έναν ψεύτικο loader που τυπώνει «φορτώνω…»: τυπώνεται μόνο την πρώτη φορά;</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε το <code>Date.now</code>. Η λήξη είναι «τώρα» συν το <code>ttlMs</code>. Το <code>Map</code> κρατάει <code>unknown</code>. Σκέψου πού ακριβώς λες στην TS «εμπιστέψου με, αυτό είναι T».</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Μην περιμένεις 30 δευτερόλεπτα για να δεις αν δουλεύει η λήξη. Φτιάξε για δοκιμή ένα cache με πολύ μικρό <code>ttlMs</code> και ένα <code>sleep</code> σαν αυτό της Εβδ. 11 · Μ3.</p></details>
+</section>
+
+<section class="step" data-step="3">
+  <h2><span class="n">3</span> invalidate και clear</h2>
+  <p class="goal">Στόχος: να μπορείς να «ξεχάσεις» ένα κλειδί ή όλα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>invalidate</code> σβήνει ένα κλειδί.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>clear</code> σβήνει όλα τα κλειδιά.</span></label></li>
+    <li><label><input type="checkbox"><span>Μετά από <code>invalidate</code>, το επόμενο <code>get</code> για εκείνο το κλειδί είναι miss.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε τις μεθόδους του <code>Map</code>. Υπάρχει έτοιμη μέθοδος και για τα δύο.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Πρέπει το <code>clear</code> να μηδενίζει και τους μετρητές hits/misses; Τι θα ήθελες να βλέπεις αν μετράς πόσο καλά δουλεύει το cache;</p></details>
+</section>
+
+<section class="step" data-step="4">
+  <h2><span class="n">4</span> stats</h2>
+  <p class="goal">Στόχος: μια ματιά στο τι κάνει το cache.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>stats</code> επιστρέφει hits, misses και πόσα κλειδιά υπάρχουν.</span></label></li>
+    <li><label><input type="checkbox"><span>Επιστρέφει νέο object, όχι κάτι που μπορεί να αλλάξει απ' έξω τους μετρητές σου.</span></label></li>
+    <li><label><input type="checkbox"><span>Τύπωσέ το μετά από κάθε δοκιμή και έλεγξε ότι τα νούμερα βγαίνουν όπως τα περιμένεις.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ένα κλειδί που έχει λήξει αλλά δεν ξαναζητήθηκε, μετράει στο μέγεθος; Θες να σβήνεις τα ληγμένα όταν τα βρίσκεις στο <code>get</code>;</p></details>
+</section>
+
+<section class="step" data-step="5">
+  <h2><span class="n">5</span> Χωρίς διπλές κλήσεις</h2>
+  <p class="goal">Στόχος: δύο ταυτόχρονα <code>get</code> για το ίδιο κλειδί να κάνουν ένα μόνο fetch.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Πρώτα απόδειξε το πρόβλημα: δύο <code>get</code> μέσα σε <code>Promise.all</code>, και ο loader τυπώνει «φορτώνω…» δύο φορές.</span></label></li>
+    <li><label><input type="checkbox"><span>Άλλαξε το cache ώστε να αποθηκεύει το Promise του loader αμέσως, πριν αυτό τελειώσει.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>get</code> επιστρέφει πάντα Promise, και στο hit και στο miss.</span></label></li>
+    <li><label><input type="checkbox"><span>Ξανατρέξε τη δοκιμή: ένα «φορτώνω…», και οι δύο κλήσεις παίρνουν την ίδια τιμή.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Θυμήσου την Εβδ. 11 · Μ3. Όταν ξεκινά το πρώτο <code>get</code>, ο loader δεν έχει απαντήσει ακόμα. Το δεύτερο <code>get</code> τρέχει πριν έρθει η απάντηση. Τι πρέπει να βρει στο <code>Map</code> εκείνη τη στιγμή;</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Η δεύτερη ταυτόχρονη κλήση είναι hit ή miss; Και η λήξη μετράει από τη στιγμή που ξεκίνησε το fetch ή από τη στιγμή που τελείωσε;</p></details>
+</section>
+
+<section class="step" data-step="6">
+  <h2><span class="n">6</span> Σφάλματα: δεν μένουν στο cache</h2>
+  <p class="goal">Στόχος: μια αποτυχία να μη «κολλάει» στο cache για 30 δευτερόλεπτα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Αν το Promise του loader απορριφθεί, το κλειδί σβήνεται από το <code>Map</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Όποιος κάλεσε το <code>get</code> παίρνει κανονικά το σφάλμα. Το cache δεν το «καταπίνει».</span></label></li>
+    <li><label><input type="checkbox"><span>Δοκίμασε έναν loader που αποτυγχάνει την πρώτη φορά και πετυχαίνει τη δεύτερη. Η δεύτερη κλήση πρέπει να ξαναδοκιμάσει.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε πώς «κολλάς» έναν χειρισμό σφάλματος πάνω σε ένα Promise που έχεις ήδη, χωρίς να αλλάξεις αυτό που παίρνει ο caller. Σκέψου τι επιστρέφει το <code>.catch</code> και αν πρέπει να ξαναπετάξεις το σφάλμα.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Ανάμεσα στην αποτυχία και τη διαγραφή, κάποιος μπορεί να έχει κάνει <code>invalidate</code> και νέο <code>get</code>. Αν σβήσεις στα τυφλά το κλειδί, σβήνεις την καινούργια, σωστή εγγραφή. Έλεγξε ότι στο <code>Map</code> είναι ακόμα το δικό σου Promise.</p></details>
+</section>
+
+<section class="step" data-step="7">
+  <h2><span class="n">7</span> Όλα μαζί στο index.ts</h2>
+  <p class="goal">Στόχος: <code>node week11/weekend/index.ts</code> και βλέπεις κάθε σενάριο να δουλεύει.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ο loader χρησιμοποιεί το <code>fetchJson</code> τυλιγμένο στο <code>retry</code> της Παρασκευής, με το TVmaze.</span></label></li>
+    <li><label><input type="checkbox"><span>Πρώτο <code>get</code>: fetch. Δεύτερο: ακαριαίο. Μέτρα τους χρόνους με <code>Date.now</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Μετά από <code>invalidate</code>: ξανά fetch.</span></label></li>
+    <li><label><input type="checkbox"><span>Δύο ταυτόχρονα <code>get</code>: ένα fetch.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα id σειράς που δεν υπάρχει: το σφάλμα φτάνει σε σένα και το κλειδί δεν μένει στο cache.</span></label></li>
+    <li><label><input type="checkbox"><span>Στο τέλος τύπωσε το <code>stats</code> και έλεγξε ότι συμφωνεί με όσα έκανες.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Γράψε πριν από κάθε σενάριο μια γραμμή τίτλου στο terminal. Θα διαβάζεις την έξοδο πολύ πιο εύκολα.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Το <code>retry</code> είναι μέσα στον loader ή γύρω από το <code>get</code>; Τι αλλάζει στο πόσα fetch γίνονται και στο τι κρατάει το cache;</p></details>
+</section>
+
+<section class="step" data-step="8">
+  <h2><span class="n">8</span> Bonus: maxSize</h2>
+  <p class="goal">Στόχος: το cache να μη μεγαλώνει για πάντα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Νέα προαιρετική ρύθμιση <code>maxSize</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Πριν αποθηκεύσεις νέο κλειδί σε γεμάτο cache, σβήσε το παλιότερο.</span></label></li>
+    <li><label><input type="checkbox"><span>Χωρίς <code>maxSize</code>, όλα δουλεύουν όπως πριν.</span></label></li>
+    <li><label><input type="checkbox"><span>Δοκίμασε με <code>maxSize</code> 2 και τρία διαφορετικά κλειδιά: ποιο έφυγε;</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Το <code>Map</code> θυμάται τη σειρά εισαγωγής. Ψάξε τι επιστρέφει το <code>keys</code> του και πώς παίρνεις το πρώτο στοιχείο ενός iterator.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>«Παλιότερο» σημαίνει αυτό που μπήκε πρώτο ή αυτό που χρησιμοποιήθηκε λιγότερο πρόσφατα; Τι θα άλλαζε αν σε κάθε hit έβγαζες το κλειδί και το ξανάβαζες;</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>Map</code> και οι μετρητές δεν φαίνονται έξω από τη <code>createCache</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Δύο ταυτόχρονες κλήσεις κάνουν ένα fetch.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα σφάλμα δεν μένει στο cache, και η επόμενη κλήση ξαναδοκιμάζει.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα <code>stats</code> στο τέλος συμφωνούν με όσα έκανες.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες το Σ/Κ στο <code>PROGRAM.md</code> και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+
+<button class="reset" id="reset" type="button">Μηδένισε την πρόοδο του οδηγού</button>
+</main>
+<script>
+(() => {
+  const KEY = "rn-learning/week11/weekend/guide";
+  const boxes = [...document.querySelectorAll(".tasks input")];
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+  boxes.forEach((b, i) => { b.checked = !!saved[i]; });
+
+  const paint = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    const pct = Math.round((done / boxes.length) * 100);
+    document.getElementById("fill").style.width = pct + "%";
+    document.getElementById("pct").textContent = pct + "%";
+    document.querySelectorAll(".step").forEach((s) => {
+      const own = [...s.querySelectorAll(".tasks input")];
+      s.classList.toggle("done", own.length > 0 && own.every((b) => b.checked));
+    });
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(boxes.map((b) => b.checked))); } catch {} };
+
+  boxes.forEach((b) => b.addEventListener("change", () => { save(); paint(); }));
+  document.getElementById("reset").addEventListener("click", () => {
+    if (!confirm("Να ξετσεκαριστούν όλα τα βήματα;")) return;
+    boxes.forEach((b) => { b.checked = false; });
+    save(); paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

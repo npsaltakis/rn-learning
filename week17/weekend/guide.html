@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="el" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Κριτικές ταινιών σε πραγματικό χρόνο · Οδηγός βημάτων</title>
+<link rel="stylesheet" href="../../tools/site.css">
+<script src="../../tools/theme.js"></script>
+<style>
+  .intro { color: var(--muted); }
+  .bar { position: sticky; top: 49px; z-index: 1; background: var(--bg); padding: 10px 0; display: flex; align-items: center; gap: 12px; }
+  .bar .track { flex: 1; height: 8px; border-radius: 99px; background: var(--inline-bg); overflow: hidden; }
+  .bar .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  .bar span { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; min-width: 3.5em; text-align: right; }
+  .step { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 4px 18px 14px; margin: 18px 0; }
+  .step.done { opacity: .65; }
+  .step h2 { border: 0; margin: 14px 0 6px; font-size: 1.15rem; display: flex; gap: 10px; align-items: baseline; }
+  .step h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step .goal { margin: 0 0 10px; color: var(--muted); }
+  .tasks { list-style: none; padding: 0; margin: 0; }
+  .tasks li { margin: 6px 0; }
+  .tasks label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.45; }
+  .tasks input { margin-top: 4px; flex: none; width: 16px; height: 16px; accent-color: var(--accent); }
+  .tasks input:checked + span { text-decoration: line-through; color: var(--muted); }
+  details { margin-top: 10px; border-left: 3px solid var(--border); padding: 2px 0 2px 12px; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .95rem; }
+  details[open] summary { margin-bottom: 6px; }
+  details.q { border-left-color: #b58900; }
+  details.q summary { color: #b58900; }
+  details.warn { border-left-color: #d1242f; }
+  details.warn summary { color: #d1242f; }
+  details p, details ul { margin: 6px 0; }
+  .final { border-style: dashed; }
+  .reset { margin-top: 24px; background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">← Εκφώνηση</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><span></span></header>
+<main>
+<h1>🧭 Κριτικές ταινιών σε πραγματικό χρόνο, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο κινητό, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Ξεκίνημα</h2>
+  <p class="goal">Στόχος: να έχεις μπροστά σου ό,τι έφτιαξες στις πέντε μέρες και δύο λογαριασμούς για δοκιμές.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Άνοιξε το <code>projects/movies-app</code> και βεβαιώσου ότι η app ανοίγει χωρίς σφάλματα.</span></label></li>
+    <li><label><input type="checkbox"><span>Στο Supabase, έλεγξε ότι υπάρχουν οι πίνακες <code>profiles</code> και <code>reviews</code>, το bucket <code>avatars</code> και οι functions της Εβδ. 17 · Μ4.</span></label></li>
+    <li><label><input type="checkbox"><span>Έχεις δύο λογαριασμούς και δύο «οθόνες» (δύο κινητά, ή κινητό και web).</span></label></li>
+    <li><label><input type="checkbox"><span>Γράψε δίπλα σου ποια κουτάκια της λίστας ελέγχου έχεις ήδη και ποια λείπουν.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Αν δεν έχεις δεύτερο κινητό, θυμήσου ότι το Expo ανοίγει την app και στον browser. Ξαναδές την άσκηση της Εβδ. 17 · Μ3.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί σχεδόν κάθε κουτάκι αυτής της λίστας θέλει δύο λογαριασμούς για να το ελέγξεις σωστά;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> Λίστα κριτικών με τον συντάκτη</h2>
+  <p class="goal">Στόχος: στις λεπτομέρειες ταινίας να φαίνονται οι κριτικές μαζί με avatar και username.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Μία κλήση φέρνει τις κριτικές της ταινίας μαζί με τα στοιχεία του <code>profiles</code> (join).</span></label></li>
+    <li><label><input type="checkbox"><span>Κάθε γραμμή δείχνει avatar, username, αστέρια, κείμενο και ημερομηνία.</span></label></li>
+    <li><label><input type="checkbox"><span>Η κλήση ζει στο <code>api.ts</code> του feature και το hook στο <code>hooks.ts</code>, με <code>queryKey</code> που περιέχει το id της ταινίας.</span></label></li>
+    <li><label><input type="checkbox"><span>Υπάρχουν loading, error και empty state («Γράψε την πρώτη κριτική»).</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ξαναδές την ενότητα «Joins με το Supabase» στην Εβδ. 17 · Μ1. Το Supabase καταλαβαίνει τη σχέση από το foreign key, οπότε το join γράφεται μέσα στο <code>select</code>.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Ένας χρήστης χωρίς avatar ή χωρίς username δεν πρέπει να σπάει τη γραμμή. Σκέψου τι δείχνεις όταν λείπουν, π.χ. αρχικά γράμματα ή εικονίδιο.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> Η δική σου κριτική</h2>
+  <p class="goal">Στόχος: να γράφεις, να αλλάζεις και να σβήνεις μόνο τη δική σου κριτική.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η φόρμα έχει validation με React Hook Form και Zod (βαθμός 1 έως 5, κείμενο με όριο).</span></label></li>
+    <li><label><input type="checkbox"><span>Η αποθήκευση γίνεται με <code>upsert</code>, ώστε η δεύτερη φορά να ενημερώνει και όχι να φτιάχνει νέα.</span></label></li>
+    <li><label><input type="checkbox"><span>Αν έχεις ήδη γράψει, η φόρμα ανοίγει γεμάτη με την κριτική σου.</span></label></li>
+    <li><label><input type="checkbox"><span>Κουμπί διαγραφής εμφανίζεται μόνο στη δική σου κριτική, με επιβεβαίωση.</span></label></li>
+    <li><label><input type="checkbox"><span>Μετά από αποθήκευση ή διαγραφή, η λίστα και ο μέσος όρος ανανεώνονται.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ξαναδές την ενότητα «Upsert» στην Εβδ. 17 · Μ1. Ψάξε την επιλογή <code>onConflict</code> και σκέψου ποιες στήλες έχουν το <code>unique</code> στον πίνακα.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ποιο <code>queryKey</code> πρέπει να ακυρώσεις μετά από ένα <code>useMutation</code>; Μόνο τις κριτικές ή και κάτι ακόμα;</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το να κρύψεις το κουμπί δεν είναι ασφάλεια. Αυτό που σε προστατεύει είναι η RLS. Θα το ελέγξεις στο βήμα 9.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> «(επεξεργασμένη)» και η βαθμολογία της κοινότητας</h2>
+  <p class="goal">Στόχος: «★ 4.2 (17)» δίπλα στον τίτλο και σήμανση στις κριτικές που άλλαξαν.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ο μέσος όρος και το πλήθος έρχονται από τη <code>movie_rating</code> με RPC, όχι από υπολογισμό στο κινητό.</span></label></li>
+    <li><label><input type="checkbox"><span>Χωρίς καμία κριτική, η οθόνη δείχνει κάτι λογικό και όχι «★ null (0)».</span></label></li>
+    <li><label><input type="checkbox"><span>Η στήλη <code>updated_at</code> ενημερώνεται από trigger κάθε φορά που αλλάζει μια κριτική.</span></label></li>
+    <li><label><input type="checkbox"><span>Η κριτική δείχνει «(επεξεργασμένη)» μόνο όταν όντως άλλαξε μετά τη δημιουργία της.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Όλα αυτά είναι στην Εβδ. 17 · Μ4: η ενότητα για τις SQL functions και η ενότητα «Trigger για <code>updated_at</code>». Για τη σύγκριση, σκέψου τι σχέση έχουν οι δύο ημερομηνίες όταν μια κριτική δεν πειράχτηκε ποτέ.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί είναι καλύτερο να ενημερώνει το <code>updated_at</code> η βάση και όχι η app; Τι γίνεται αν αύριο αλλάξεις μια κριτική από το Table Editor;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> Ζωντανές κριτικές</h2>
+  <p class="goal">Στόχος: γράφεις κριτική από το ένα κινητό και εμφανίζεται μόνη της στο άλλο, με animation.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το realtime είναι ενεργό για τον πίνακα <code>reviews</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Η οθόνη ακούει μόνο τις αλλαγές της συγκεκριμένης ταινίας.</span></label></li>
+    <li><label><input type="checkbox"><span>Σε κάθε αλλαγή, ζητάς από το TanStack Query να ξαναφέρει τις κριτικές.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι νέες κριτικές μπαίνουν με animation του Reanimated.</span></label></li>
+    <li><label><input type="checkbox"><span>Μπες και βγες πέντε φορές από μια ταινία: δεν βλέπεις διπλά μηνύματα.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 17 · Μ3, ενότητες 2 και 3. Για το animation ψάξε τα entering animations του Reanimated (Εβδ. 15).</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το μήνυμα του realtime έχει μόνο τις στήλες του πίνακα, όχι το join με το <code>profiles</code>. Αν το βάλεις κατευθείαν στη λίστα, θα λείπουν avatar και username. Και χωρίς cleanup στο <code>useEffect</code>, τα κανάλια πολλαπλασιάζονται.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> «👀 Χ βλέπουν τώρα»</h2>
+  <p class="goal">Στόχος: να φαίνεται πόσοι έχουν ανοιχτή την ίδια ταινία αυτή τη στιγμή.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Κάθε χρήστης δηλώνει την παρουσία του στο κανάλι της ταινίας μόλις συνδεθεί.</span></label></li>
+    <li><label><input type="checkbox"><span>Ο αριθμός ενημερώνεται όταν κάποιος μπαίνει ή φεύγει.</span></label></li>
+    <li><label><input type="checkbox"><span>Ο ίδιος χρήστης σε δύο συσκευές μετράει μία φορά.</span></label></li>
+    <li><label><input type="checkbox"><span>Όταν είσαι μόνος, το μήνυμα είναι λογικό (ή δεν εμφανίζεται).</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 17 · Μ3, ενότητα «Presence». Δες τι επιστρέφει το <code>presenceState</code> και ποιο είναι το «κλειδί» κάθε εγγραφής.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Θες ένα κανάλι για τις αλλαγές της βάσης και ένα για το presence, ή ένα για όλα; Τι γίνεται με τη μπαταρία όταν η app πάει στο background;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> Προφίλ: avatar και username</h2>
+  <p class="goal">Στόχος: η φωτογραφία σου ανεβαίνει στο Storage και φαίνεται δίπλα στις κριτικές σου σε όλους.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η εικόνα μικραίνει πριν ανέβει.</span></label></li>
+    <li><label><input type="checkbox"><span>Ανεβαίνει στον δικό σου φάκελο του bucket <code>avatars</code> και το URL σώζεται στο <code>profiles</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Όσο ανεβαίνει φαίνεται πρόοδος, και σε σφάλμα φιλικό μήνυμα.</span></label></li>
+    <li><label><input type="checkbox"><span>Η αλλαγή username δείχνει φιλικό μήνυμα όταν το όνομα υπάρχει ήδη.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 17 · Μ2: ενότητες «Ανέβασμα από React Native» και «Μικρότερες εικόνες». Για το username, ψάξε ποιον κωδικό σφάλματος βγάζει το Postgres όταν παραβιάζεται ένα <code>unique</code>.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν το νέο avatar έχει το ίδιο όνομα αρχείου με το παλιό, το κινητό μπορεί να δείχνει την παλιά εικόνα από την cache. Σκέψου πώς κάνεις κάθε όνομα μοναδικό, και τι κάνεις με το παλιό αρχείο (Εβδ. 17 · Μ2, «Διαγραφή παλιών αρχείων»).</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> «Οι κριτικές μου»</h2>
+  <p class="goal">Στόχος: στο Προφίλ, λίστα με όλες τις κριτικές σου και τον τίτλο κάθε ταινίας.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Φέρνεις τις κριτικές σου ξεκινώντας από το <code>profiles</code> προς το <code>reviews</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι τίτλοι των ταινιών έρχονται από το TMDB, μέσω της Edge Function.</span></label></li>
+    <li><label><input type="checkbox"><span>Πατώντας μια κριτική ανοίγουν οι λεπτομέρειες της ταινίας.</span></label></li>
+    <li><label><input type="checkbox"><span>Χωρίς κριτικές, υπάρχει empty state που σε στέλνει να βρεις ταινία.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Η βάση σου ξέρει μόνο το <code>movie_id</code>. Ψάξε πώς τρέχεις πολλά queries μαζί στο TanStack Query (<code>useQueries</code>), ή αν η λίστα ταινιών που έχεις ήδη στην cache αρκεί.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν έχεις 40 κριτικές, θες 40 κλήσεις στο TMDB κάθε φορά που ανοίγεις το Προφίλ; Τι βοηθάει εδώ το <code>staleTime</code>;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">8</span> Αρχική: «🏆 Αγαπημένες της κοινότητας»</h2>
+  <p class="goal">Στόχος: μια οριζόντια λίστα στην Αρχική με τις ταινίες με την καλύτερη βαθμολογία της κοινότητας.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Τα δεδομένα έρχονται από τη <code>top_movies</code> με RPC.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάθε κάρτα δείχνει αφίσα, τίτλο και «★ μέσος όρος (πλήθος)».</span></label></li>
+    <li><label><input type="checkbox"><span>Χρησιμοποιείς ξανά την κάρτα ταινίας που ήδη έχεις.</span></label></li>
+    <li><label><input type="checkbox"><span>Αν δεν υπάρχουν αρκετές κριτικές, η ενότητα κρύβεται ή δείχνει μήνυμα.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Η <code>top_movies</code> θέλει τουλάχιστον δύο κριτικές ανά ταινία. Γιατί; Τι θα έβγαινε πρώτο χωρίς αυτόν τον κανόνα;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">9</span> Ασφάλεια</h2>
+  <p class="goal">Στόχος: να έχεις αποδείξει ότι ένας άλλος χρήστης δεν μπορεί να σου κάνει ζημιά, και ότι κανένα μυστικό δεν είναι στην app.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Όλες οι κλήσεις στο TMDB περνούν από την Edge Function.</span></label></li>
+    <li><label><input type="checkbox"><span>Το TMDB token δεν υπάρχει στο <code>.env</code>, στις μεταβλητές του EAS ή στο repo. Υπάρχει μόνο στα secrets του Supabase.</span></label></li>
+    <li><label><input type="checkbox"><span>Με τον δεύτερο λογαριασμό: δοκίμασε να αλλάξεις και να σβήσεις ξένη κριτική. Η βάση αρνείται.</span></label></li>
+    <li><label><input type="checkbox"><span>Με τον δεύτερο λογαριασμό: δοκίμασε να ανεβάσεις αρχείο στον φάκελο avatar του πρώτου. Το Storage αρνείται.</span></label></li>
+    <li><label><input type="checkbox"><span>Όλα τα SQL της εβδομάδας (πίνακες, policies, functions, triggers) είναι στο <code>supabase/schema.sql</code>.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Για να δοκιμάσεις την RLS, προσωρινά «ξεκλείδωσε» το κουμπί διαγραφής για όλες τις κριτικές και δες τι απαντάει η βάση. Μετά γύρνα το πίσω. Ψάξε στο ιστορικό του git αν το token είχε μπει ποτέ σε commit.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν το token υπήρξε κάποτε μέσα στην app ή σε commit, το να το σβήσεις δεν αρκεί. Θεώρησέ το διαρρεύσαν: φτιάξε νέο στο TMDB και βάλε μόνο το νέο στα secrets. Μην το επικολλάς ποτέ σε αρχείο του repo, σε chat ή σε issue.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">10</span> Bonus: αναφορά κριτικής</h2>
+  <p class="goal">Στόχος: κουμπί «⚑ Αναφορά» σε ξένες κριτικές που γράφει στον πίνακα <code>reports</code>.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ο πίνακας <code>reports</code> έχει <code>review_id</code>, <code>reporter_id</code>, <code>reason</code> και RLS.</span></label></li>
+    <li><label><input type="checkbox"><span>Ο χρήστης μπορεί να γράψει αναφορά, αλλά δεν μπορεί να διαβάσει τις αναφορές των άλλων.</span></label></li>
+    <li><label><input type="checkbox"><span>Το κουμπί δεν εμφανίζεται στη δική σου κριτική.</span></label></li>
+    <li><label><input type="checkbox"><span>Ο χρήστης διαλέγει λόγο και βλέπει επιβεβαίωση με toast.</span></label></li>
+    <li><label><input type="checkbox"><span>Το SQL μπαίνει κι αυτό στο <code>supabase/schema.sql</code>.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Πρέπει ο ίδιος χρήστης να μπορεί να αναφέρει την ίδια κριτική δέκα φορές; Πώς το εμποδίζεις μέσα στη βάση και όχι μόνο στην app;</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Δοκίμασες κάθε λειτουργία με δύο λογαριασμούς, όχι μόνο με τον δικό σου.</span></label></li>
+    <li><label><input type="checkbox"><span>Κανένα κανάλι realtime δεν μένει ανοιχτό όταν φεύγεις από την οθόνη.</span></label></li>
+    <li><label><input type="checkbox"><span>Ξαναέβγαλες τους τύπους της βάσης και ο TypeScript δεν έχει σφάλματα.</span></label></li>
+    <li><label><input type="checkbox"><span>Κανένα μυστικό στον κώδικα, στο <code>.env</code> ή στο git.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες το Σ/Κ στο <code>PROGRAM.md</code> και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+
+<button class="reset" id="reset" type="button">Μηδένισε την πρόοδο του οδηγού</button>
+</main>
+<script>
+(() => {
+  const KEY = "rn-learning/week17/weekend/guide";
+  const boxes = [...document.querySelectorAll(".tasks input")];
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+  boxes.forEach((b, i) => { b.checked = !!saved[i]; });
+
+  const paint = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    const pct = Math.round((done / boxes.length) * 100);
+    document.getElementById("fill").style.width = pct + "%";
+    document.getElementById("pct").textContent = pct + "%";
+    document.querySelectorAll(".step").forEach((s) => {
+      const own = [...s.querySelectorAll(".tasks input")];
+      s.classList.toggle("done", own.length > 0 && own.every((b) => b.checked));
+    });
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(boxes.map((b) => b.checked))); } catch {} };
+
+  boxes.forEach((b) => b.addEventListener("change", () => { save(); paint(); }));
+  document.getElementById("reset").addEventListener("click", () => {
+    if (!confirm("Να ξετσεκαριστούν όλα τα βήματα;")) return;
+    boxes.forEach((b) => { b.checked = false; });
+    save(); paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
