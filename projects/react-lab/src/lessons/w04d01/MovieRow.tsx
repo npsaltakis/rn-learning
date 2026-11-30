@@ -3,9 +3,10 @@ import type { MovieProps } from "./WatchList";
 type MovieRowProps = {
     movie: MovieProps;
     switchedWatched: (movie: MovieProps) => void;
+    deleteMovie: (movie: MovieProps) => void;
 };
 
-const MovieRow = ({ movie, switchedWatched }: MovieRowProps) => {
+const MovieRow = ({ movie, switchedWatched, deleteMovie }: MovieRowProps) => {
     return (
         <div
             style={{
@@ -23,6 +24,9 @@ const MovieRow = ({ movie, switchedWatched }: MovieRowProps) => {
             </span>
             <button onClick={() => switchedWatched(movie)}>
                 {movie.watched ? "✅" : "⬜"}
+            </button>
+            <button onClick={() => deleteMovie(movie)}>
+                🗑
             </button>
         </div>
     );

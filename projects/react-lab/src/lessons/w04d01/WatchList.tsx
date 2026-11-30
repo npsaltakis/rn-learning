@@ -56,6 +56,12 @@ const WatchList = () => {
         ));
     }
 
+    const deleteMovie = (movie: MovieProps) => {
+        setMovies((prev) => prev.filter((m) =>
+            m.id !== movie.id
+        ));
+    }
+
     const ShowAll = () => {
         setHighlight(false);
     }
@@ -77,7 +83,7 @@ const WatchList = () => {
                             : "none"
                     }}
                 >
-                    <MovieRow movie={movie} switchedWatched={switchedWatched} />
+                    <MovieRow movie={movie} switchedWatched={switchedWatched} deleteMovie={deleteMovie}/>
                 </div>
             ))}
 
