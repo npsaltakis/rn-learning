@@ -11,6 +11,12 @@
   };
   const save = (id, data) => store.set("quiz:" + id, JSON.stringify(data));
 
+  // Ιστορικό: πόσες φορές έκανες το κουίζ και τα σκορ των τελευταίων HISTORY προσπαθειών.
+  // Παλιά δεδομένα (μόνο best/last) μετράνε ως μία προσπάθεια με το τελευταίο σκορ.
+  const HISTORY = 10;
+  const attemptsOf = (d) => (Number.isInteger(d?.count) ? d.count : d ? 1 : 0);
+  const historyOf = (d) => (Array.isArray(d?.history) ? d.history.filter(Number.isInteger) : Number.isInteger(d?.last) ? [d.last] : []);
+
   const REVIEW = "rn-learning/review";
   const loadReview = () => {
     try { return new Set(JSON.parse(store.get(REVIEW)) || []); } catch { return new Set(); }
@@ -21,10 +27,17 @@
     // Dashboard: δείξε το καλύτερο σκορ κάθε εβδομάδας
     document.querySelectorAll("[data-quiz-score]").forEach((el) => {
       const d = load(el.dataset.quizScore);
-      if (d) {
-        el.textContent = `★ ${d.best}/${d.total}`;
-        el.title = `Καλύτερο σκορ ${d.best}/${d.total}`;
-        if (d.best === d.total) el.classList.add("perfect");
+      // Μόνο έγκυροι αριθμοί (τα δεδομένα μπορεί να ήρθαν από άλλη συσκευή)
+      const best = Number(d?.best);
+      const total = Number(d?.total);
+      if (Number.isInteger(best) && Number.isInteger(total) && total > 0) {
+        const n = attemptsOf(d);
+        const hist = historyOf(d);
+        el.textContent = `★ ${best}/${total}` + (n > 1 ? ` · ${n}×` : "");
+        el.title = `Καλύτερο σκορ ${best}/${total}` +
+          (n > 1 ? ` · ${n} προσπάθειες` : "") +
+          (hist.length > 1 ? ` (${hist.join(" → ")})` : "");
+        if (best === total) el.classList.add("perfect");
       }
     });
 
@@ -80,8 +93,10 @@
           `<p>${left ? `Έμειναν ${left} για επανάληψη.` : "Τέλεια! Δεν έμεινε καμία ερώτηση για επανάληψη. 🎉"}</p>`;
       } else {
         const prev = load(id);
-        const best = Math.max(right, prev?.best ?? 0);
-        save(id, { best, last: right, total: qs.length });
+        const best = Math.max(right, Number(prev?.best) || 0);
+        const count = attemptsOf(prev) + 1;
+        const history = [...historyOf(prev), right].slice(-HISTORY);
+        save(id, { best, last: right, total: qs.length, count, history });
         const ratio = right / qs.length;
         const msg =
           ratio === 1 ? "Τέλεια! Τα θυμάσαι όλα. 🎉" :
@@ -90,6 +105,8 @@
           "Ξαναπέρνα τα μαθήματα της εβδομάδας και ξαναδοκίμασε.";
         html = `<div class="score">${right} / ${qs.length}</div><p>${msg}</p>` +
           (prev ? `<p class="muted">Καλύτερο σκορ: ${best}/${qs.length}</p>` : "") +
+          (count > 1 ? `<p class="muted">Προσπάθειες: ${count}` +
+            (history.length > 1 ? ` · ${count > history.length ? "… → " : ""}${history.join(" → ")}` : "") + `</p>` : "") +
           (right < qs.length ? `<p class="muted">Όσες έχασες μπήκαν στην <a href="${document.documentElement.dataset.root ?? ""}review/index.html">🔁 Επανάληψη λαθών</a>.</p>` : "");
       }
       result.innerHTML = html + `<button type="button" class="btn retry">↻ Ξανά από την αρχή</button>`;
