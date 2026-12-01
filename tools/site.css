@@ -185,3 +185,6 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
 .readbar.is-done .readbar-pct { color: #1a7f37; }
 .readbar + .top { top: 4px; }
 @media (prefers-reduced-motion: reduce) { .readbar-now { transition: none; } }
+
+/* Copyright κάτω από κάθε μάθημα */
+.copyright { text-align: center; font-size: 0.85rem; color: var(--muted); margin: 8px auto 32px; padding: 0 16px; }

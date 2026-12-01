@@ -54,6 +54,7 @@ const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
 <header class="top">${nav}</header>
 <main>${body}<div class="lesson-done">${box}</div></main>
 <footer class="bottom">${nav}</footer>
+<p class="copyright">© 2026 - 2027 Webtechsolutions.gr</p>
 </body>
 </html>
 `;
