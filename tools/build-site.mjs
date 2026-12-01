@@ -381,6 +381,7 @@ const glossary = `<!doctype html>
   ${catHtml.join("\n")}
   <p id="empty" class="muted" hidden>Δεν βρέθηκε τίποτα. Ρώτα με και το προσθέτουμε!</p>
 </main>
+<p class="copyright">© 2026 - 2027 Webtechsolutions.gr</p>
 <script>
 const norm = (s) => s.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
 const q = document.getElementById("q");
