@@ -327,7 +327,7 @@ ${hero}
 ${stats}
 ${timeline}
 ${weeksHtml}
-<footer class="dash-foot muted">Τσέκαρε τα κουτάκια μέσω ddev (<code>https://rn-learning.ddev.site</code>). Χωρίς ddev: άλλαξε το <code>[ ]</code> σε <code>[x]</code> στο <code>PROGRAM.md</code> και τρέξε <code>npm run site</code>.</footer>
+<footer class="dash-foot muted">© 2026 - 2027 Webtechsolutions.gr</footer>
 </body>
 </html>
 `;
