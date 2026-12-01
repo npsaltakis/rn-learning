@@ -1,6 +1,11 @@
-// Checkboxes «ολοκληρώθηκε»: γράφουν στο PROGRAM.md μέσω του api/toggle.php (ddev).
+// Checkboxes «ολοκληρώθηκε»: γράφουν την πρόοδο μέσω του api/toggle.php.
+// Στο VPS το API θέλει κλειδί (header X-RN-Key). Τοπικά (WAMP / ddev) όχι.
 const root = document.documentElement.dataset.root ?? "";
 const DDEV_URL = "https://rn-learning.ddev.site";
+const KEY_NAME = "rn-learning/api-key";
+
+const readKey = () => { try { return localStorage.getItem(KEY_NAME) || ""; } catch { return ""; } };
+const saveKey = (v) => { try { v ? localStorage.setItem(KEY_NAME, v) : localStorage.removeItem(KEY_NAME); } catch {} };
 
 document.addEventListener("change", async (e) => {
   const box = e.target.closest("input[data-lesson]");
@@ -14,11 +19,21 @@ document.addEventListener("change", async (e) => {
 
   box.disabled = true;
   try {
-    const res = await fetch(`${root}api/toggle.php`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: box.dataset.lesson, done: box.checked }),
-    });
+    const send = () =>
+      fetch(`${root}api/toggle.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-RN-Key": readKey() },
+        body: JSON.stringify({ path: box.dataset.lesson, done: box.checked }),
+      });
+    let res = await send();
+    // Στο VPS το API θέλει κλειδί: το ζητάμε μία φορά και το θυμόμαστε σε αυτόν τον browser.
+    if (res.status === 401) {
+      const key = prompt("Κλειδί προόδου (το ζητάμε μόνο μία φορά σε αυτόν τον browser):");
+      if (!key) throw new Error("Χρειάζεται κλειδί για να αποθηκευτεί η πρόοδος.");
+      saveKey(key.trim());
+      res = await send();
+      if (res.status === 401) saveKey("");
+    }
     const data = await res.json();
     if (!data.ok) throw new Error(data.error);
     location.reload();

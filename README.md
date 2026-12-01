@@ -75,6 +75,13 @@ With **WAMP / XAMPP**: clone into your web root (e.g. `C:\wamp64\www\rn-learning
 npm run site
 ```
 
+**On a public server (VPS)** the endpoint is locked with a key. When `RN_PROGRESS_FILE` is set, `api/toggle.php` only accepts requests that send the right key, and refuses everything (HTTP 503) until a key exists. The server keeps only a hash of the key, in a file named `.rn-api-key` next to the progress file. That file lives outside the release folders, so it survives every deploy. To set or change the key, run this once on the VPS, in the folder of the progress file:
+```bash
+read -rs -p "New key: " K; echo; php -r 'echo password_hash($argv[1], PASSWORD_DEFAULT);' "$K" > .rn-api-key; unset K
+chmod 640 .rn-api-key   # readable by the PHP user, not world-readable
+```
+The first time you tick a box, the page asks for the key and remembers it in that browser. Locally (WAMP / DDEV) no key is needed. To require one locally too, point `RN_API_KEY_FILE` at a key file. Never commit the key or the `.rn-api-key` file.
+
 ---
 
 ## 🛠️ Commands
