@@ -188,3 +188,12 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
 
 /* Copyright κάτω από κάθε μάθημα */
 .copyright { text-align: center; font-size: 0.85rem; color: var(--muted); margin: 8px auto 32px; padding: 0 16px; }
+
+/* «Συνέχισε από εκεί που σταμάτησες» (tools/readbar.js) */
+.readbar-resume {
+  position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 60;
+  font: 600 0.9rem/1.2 system-ui, "Segoe UI", sans-serif; color: #fff;
+  background: var(--accent); border: 0; border-radius: 99px; padding: 10px 16px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; max-width: calc(100% - 32px);
+}
+.readbar-resume:hover { filter: brightness(1.08); }

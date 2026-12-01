@@ -1,38 +1,13 @@
 <!doctype html>
-<html lang="el" data-root="../../">
+<html lang="el" data-root="../../" data-guide="rn-learning/week14/weekend/guide">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI kit για το Movies App · Οδηγός βημάτων</title>
-<link rel="stylesheet" href="../../tools/site.css">
-<script src="../../tools/theme.js"></script>
-<style>
-  .intro { color: var(--muted); }
-  .bar { position: sticky; top: 49px; z-index: 1; background: var(--bg); padding: 10px 0; display: flex; align-items: center; gap: 12px; }
-  .bar .track { flex: 1; height: 8px; border-radius: 99px; background: var(--inline-bg); overflow: hidden; }
-  .bar .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
-  .bar span { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; min-width: 3.5em; text-align: right; }
-  .step { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 4px 18px 14px; margin: 18px 0; }
-  .step.done { opacity: .65; }
-  .step h2 { border: 0; margin: 14px 0 6px; font-size: 1.15rem; display: flex; gap: 10px; align-items: baseline; }
-  .step h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; }
-  .step .goal { margin: 0 0 10px; color: var(--muted); }
-  .tasks { list-style: none; padding: 0; margin: 0; }
-  .tasks li { margin: 6px 0; }
-  .tasks label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.45; }
-  .tasks input { margin-top: 4px; flex: none; width: 16px; height: 16px; accent-color: var(--accent); }
-  .tasks input:checked + span { text-decoration: line-through; color: var(--muted); }
-  details { margin-top: 10px; border-left: 3px solid var(--border); padding: 2px 0 2px 12px; }
-  details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .95rem; }
-  details[open] summary { margin-bottom: 6px; }
-  details.q { border-left-color: #b58900; }
-  details.q summary { color: #b58900; }
-  details.warn { border-left-color: #d1242f; }
-  details.warn summary { color: #d1242f; }
-  details p, details ul { margin: 6px 0; }
-  .final { border-style: dashed; }
-  .reset { margin-top: 24px; background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
-</style>
+<link rel="stylesheet" href="../../tools/site.css?v=6cc909e211">
+<link rel="stylesheet" href="../../tools/guide.css?v=0534e6551e">
+<script src="../../tools/theme.js?v=27add60418"></script>
+<script src="../../tools/guide.js?v=4bc82782c9" defer></script>
 </head>
 <body>
 <header class="top"><a href="index.html">← Εκφώνηση</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><span></span></header>
@@ -188,34 +163,5 @@
 <button class="reset" id="reset" type="button">Μηδένισε την πρόοδο του οδηγού</button>
 </main>
 <p class="copyright">© 2026 - 2027 Webtechsolutions.gr</p>
-<script>
-(() => {
-  const KEY = "rn-learning/week14/weekend/guide";
-  const boxes = [...document.querySelectorAll(".tasks input")];
-  let saved = [];
-  try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
-  boxes.forEach((b, i) => { b.checked = !!saved[i]; });
-
-  const paint = () => {
-    const done = boxes.filter((b) => b.checked).length;
-    const pct = Math.round((done / boxes.length) * 100);
-    document.getElementById("fill").style.width = pct + "%";
-    document.getElementById("pct").textContent = pct + "%";
-    document.querySelectorAll(".step").forEach((s) => {
-      const own = [...s.querySelectorAll(".tasks input")];
-      s.classList.toggle("done", own.length > 0 && own.every((b) => b.checked));
-    });
-  };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(boxes.map((b) => b.checked))); } catch {} };
-
-  boxes.forEach((b) => b.addEventListener("change", () => { save(); paint(); }));
-  document.getElementById("reset").addEventListener("click", () => {
-    if (!confirm("Να ξετσεκαριστούν όλα τα βήματα;")) return;
-    boxes.forEach((b) => { b.checked = false; });
-    save(); paint();
-  });
-  paint();
-})();
-</script>
 </body>
 </html>

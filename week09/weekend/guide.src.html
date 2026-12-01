@@ -1,0 +1,137 @@
+<!-- title: Αγαπημένα στο cloud -->
+<!-- Πηγή του οδηγού. Το guide.html το φτιάχνει το npm run site: άλλαξε ΑΥΤΟ το αρχείο. -->
+<h1>🧭 Αγαπημένα στο cloud, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο κινητό και στο Supabase, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Πριν ξεκινήσεις</h2>
+  <p class="goal">Στόχος: να είναι στη θέση τους όσα έστησες μέσα στην εβδομάδα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>lib/supabase.ts</code> και το <code>.env</code> της Εβδ. 9 · Μ3 δουλεύουν (η «Ατάκα της ημέρας» φορτώνει).</span></label></li>
+    <li><label><input type="checkbox"><span>Ο πίνακας <code>favorites</code> υπάρχει, με RLS και τις τρεις policies της Εβδ. 9 · Μ4.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>stores/auth.ts</code> δίνει τη session και οι protected routes της Εβδ. 9 · Μ5 δουλεύουν.</span></label></li>
+    <li><label><input type="checkbox"><span>Είσαι συνδεδεμένος στην app και έχεις και δεύτερο λογαριασμό για δοκιμές.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Όταν η app προσθέτει μια εγγραφή, πώς ξέρει η βάση σε ποιον χρήστη ανήκει; Κοίτα ξανά τι default έδωσες στη στήλη <code>user_id</code>.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> api/favorites.ts</h2>
+  <p class="goal">Στόχος: τρεις μικρές συναρτήσεις, η μόνη πόρτα του app προς τον πίνακα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ένας τύπος για μια γραμμή του πίνακα.</span></label></li>
+    <li><label><input type="checkbox"><span>Η <code>getFavorites</code> φέρνει όλες τις γραμμές.</span></label></li>
+    <li><label><input type="checkbox"><span>Η <code>addFavorite</code> παίρνει μια ταινία του TMDB και αποθηκεύει μόνο id, τίτλο και αφίσα.</span></label></li>
+    <li><label><input type="checkbox"><span>Η <code>removeFavorite</code> σβήνει με βάση το id της ταινίας.</span></label></li>
+    <li><label><input type="checkbox"><span>Όλες ελέγχουν το σφάλμα της απάντησης και το πετάνε.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 9 · Μ3, ενότητες «Queries» και «Μαζί με TanStack Query». Τα ονόματα των στηλών είναι αυτά που έφτιαξες στη Μ4.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το Supabase δεν πετάει σφάλμα μόνο του. Σου επιστρέφει δεδομένα και σφάλμα δίπλα δίπλα. Αν δεν το πετάξεις εσύ, το TanStack Query νομίζει ότι όλα πήγαν καλά.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί δεν στέλνεις <code>user_id</code> στο insert, και γιατί δεν φιλτράρεις ανά χρήστη στο select; Ποιος κάνει αυτή τη δουλειά για σένα;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> hooks/useFavorites.ts</h2>
+  <p class="goal">Στόχος: οι οθόνες μιλούν με hooks, όχι με το Supabase.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>useFavorites</code> είναι <code>useQuery</code> με key που περιέχει το id του χρήστη, και τρέχει μόνο όταν υπάρχει χρήστης.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>useToggleFavorite</code> είναι <code>useMutation</code> που προσθέτει ή αφαιρεί.</span></label></li>
+    <li><label><input type="checkbox"><span>Στο <code>onSuccess</code> κάνει invalidate τα αγαπημένα, όπως λέει η εκφώνηση.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>useIsFavorite</code> δεν κάνει δικό του fetch. Απαντά από τα δεδομένα του <code>useFavorites</code>.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 9 · Μ5, «Δεδομένα ανά χρήστη», για το key και το <code>enabled</code>. Εβδ. 8 · Μ3 για <code>useMutation</code> και <code>useQueryClient</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary>
+    <ul>
+      <li>Πώς ξέρει η mutation αν πρέπει να προσθέσει ή να αφαιρέσει; Της το λες εσύ όταν την καλείς, ή το βρίσκει μόνη της;</li>
+      <li>Το key έχει και το userId, αλλά το invalidate δίνει μόνο το πρώτο κομμάτι. Πιάνει; Ψάξε πώς ταιριάζουν τα keys «κατά πρόθεμα».</li>
+    </ul>
+  </details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> Αντίο στο παλιό store</h2>
+  <p class="goal">Στόχος: κάρτες, λεπτομέρειες, tab και badge διαβάζουν όλα από το Supabase.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Βρες κάθε σημείο που χρησιμοποιεί το Zustand store αγαπημένων της Εβδ. 8.</span></label></li>
+    <li><label><input type="checkbox"><span>Η καρδιά σε κάρτες και λεπτομέρειες χρησιμοποιεί τα νέα hooks.</span></label></li>
+    <li><label><input type="checkbox"><span>Το tab «Αγαπημένα» δείχνει τίτλο και αφίσα από τις γραμμές της βάσης, χωρίς επιπλέον κλήσεις στο TMDB.</span></label></li>
+    <li><label><input type="checkbox"><span>Το badge του tab μετράει από τα νέα δεδομένα.</span></label></li>
+    <li><label><input type="checkbox"><span>Σβήσε το παλιό store. Κανένα import δεν σπάει.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Αναζήτηση σε όλο το project για το όνομα του store. Μετά το σβήσιμο, το <code>npx tsc --noEmit</code> θα σου δείξει ό,τι ξέχασες.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary>
+    <ul>
+      <li>Στο TMDB η ταινία έχει <code>id</code>. Στη βάση η ταινία είναι <code>movie_id</code>, και το <code>id</code> της γραμμής είναι κάτι εντελώς άλλο. Πρόσεξε ποιο συγκρίνεις.</li>
+      <li>Τα παλιά αγαπημένα του AsyncStorage δεν μεταφέρονται μόνα τους. Είναι εντάξει να ξεκινήσεις από την αρχή.</li>
+    </ul>
+  </details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> Spinner στην καρδιά</h2>
+  <p class="goal">Στόχος: ο χρήστης βλέπει ότι κάτι γίνεται, και δεν πατάει δύο φορές.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Όσο τρέχει η αλλαγή, η καρδιά γίνεται <code>ActivityIndicator</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Όσο περιμένει, δεύτερο πάτημα δεν κάνει τίποτα.</span></label></li>
+    <li><label><input type="checkbox"><span>Σε σφάλμα, ο χρήστης βλέπει μήνυμα.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Το <code>isPending</code> της mutation. Για το μήνυμα, ψάξε το <code>onError</code> και θυμήσου το <code>Alert</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν το <code>useToggleFavorite</code> καλείται μία φορά στην οθόνη της λίστας και όχι σε κάθε κάρτα, θα γυρίζουν όλες οι καρδιές σε spinner μαζί; Πού είναι καλύτερα να το καλείς;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> Καμία διπλή εγγραφή</h2>
+  <p class="goal">Στόχος: η βάση αρνείται την ίδια ταινία δύο φορές για τον ίδιο χρήστη.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Δες στο Table Editor ότι δεν υπάρχουν ήδη διπλές γραμμές. Αν υπάρχουν, σβήσ' τες.</span></label></li>
+    <li><label><input type="checkbox"><span>Τρέξε στο SQL Editor την εντολή της εκφώνησης για το unique constraint.</span></label></li>
+    <li><label><input type="checkbox"><span>Πάτα πολύ γρήγορα την καρδιά μιας ταινίας: δεν εμφανίζεται δεύτερη γραμμή, και η app δεν κρασάρει.</span></label></li>
+  </ul>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν υπάρχουν ήδη διπλές γραμμές, το constraint δεν μπαίνει και το SQL Editor σου βγάζει σφάλμα. Διάβασέ το: σου λέει ποιες τιμές είναι διπλές.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί ο έλεγχος μπαίνει στη βάση και όχι μόνο στην app; Σκέψου δύο κινητά με τον ίδιο λογαριασμό που πατάνε την ίδια καρδιά.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> Δοκιμή με το Supabase ανοιχτό</h2>
+  <p class="goal">Στόχος: να δεις με τα μάτια σου ότι τα δεδομένα ζουν στο cloud.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Πρόσθεσε 3 αγαπημένα και δες τις γραμμές στο Table Editor, με το δικό σου <code>user_id</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Αφαίρεσε ένα από την app: φεύγει από τον πίνακα.</span></label></li>
+    <li><label><input type="checkbox"><span>Σβήσε μια γραμμή από το Table Editor: φεύγει και από την app όταν ξαναφορτώσει.</span></label></li>
+    <li><label><input type="checkbox"><span>Αποσυνδέσου και συνδέσου με τον δεύτερο λογαριασμό: δεν βλέπεις κανένα αγαπημένο του πρώτου.</span></label></li>
+    <li><label><input type="checkbox"><span>Ξανασυνδέσου με τον πρώτο: τα αγαπημένα του είναι εκεί.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 9 · Μ5: στην αποσύνδεση καθαρίζεις την cache του TanStack Query.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν το key δεν είχε το userId και δεν καθάριζες την cache, τι θα έβλεπε για λίγο ο δεύτερος χρήστης;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> Bonus: optimistic update</h2>
+  <p class="goal">Στόχος: η καρδιά αλλάζει αμέσως, και γυρίζει πίσω αν ο server αποτύχει.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Πριν την κλήση, σταματάς τα τρέχοντα fetch των αγαπημένων και κρατάς αντίγραφο των τωρινών δεδομένων.</span></label></li>
+    <li><label><input type="checkbox"><span>Αλλάζεις αμέσως την cache, ώστε η καρδιά να γεμίσει ή να αδειάσει.</span></label></li>
+    <li><label><input type="checkbox"><span>Σε σφάλμα, επαναφέρεις το αντίγραφο.</span></label></li>
+    <li><label><input type="checkbox"><span>Στο τέλος, πετυχημένο ή όχι, ξαναφέρνεις τα δεδομένα από τον server.</span></label></li>
+    <li><label><input type="checkbox"><span>Δοκίμασε την αποτυχία: χάλασε προσωρινά το όνομα του πίνακα στο <code>api/favorites.ts</code>. Η καρδιά γεμίζει και μετά αδειάζει.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε «Optimistic Updates» στην τεκμηρίωση του TanStack Query, την εκδοχή «μέσω της cache». Θα συναντήσεις τα <code>onMutate</code>, <code>cancelQueries</code>, <code>getQueryData</code>, <code>setQueryData</code> και <code>onSettled</code>.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το invalidate πιάνει keys κατά πρόθεμα, αλλά το διάβασμα και το γράψιμο της cache θέλουν το ακριβές key, μαζί με το userId. Αν η καρδιά δεν αλλάζει αμέσως, σύγκρινε τα δύο keys.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Με optimistic update, χρειάζεσαι ακόμα το spinner του βήματος 4; Τι θα δείχνεις αντί γι' αυτό;</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Κανένα import από το παλιό Zustand store αγαπημένων.</span></label></li>
+    <li><label><input type="checkbox"><span>Καρδιές, tab και badge συμφωνούν πάντα μεταξύ τους.</span></label></li>
+    <li><label><input type="checkbox"><span>Δύο λογαριασμοί, ο καθένας βλέπει μόνο τα δικά του.</span></label></li>
+    <li><label><input type="checkbox"><span>Το unique constraint είναι στη θέση του.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>npx tsc --noEmit</code> βγαίνει καθαρό.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>.env</code> δεν φαίνεται στο <code>git status</code>, και το secret / service_role key του Supabase δεν υπάρχει πουθενά στην app.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες το Σ/Κ στο <code>PROGRAM.md</code> και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+

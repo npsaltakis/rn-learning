@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Εβδ. 16 – Σαββατοκύριακο: «Σινεμά κοντά μου» 🍿📍</title>
-<link rel="stylesheet" href="../../tools/site.css">
-<script src="../../tools/theme.js"></script>
-<script src="../../tools/readbar.js"></script>
-<script src="../../tools/progress.js" defer></script>
-<script src="../../tools/copy.js" defer></script>
-<script src="../../tools/quiz.js" defer></script>
+<link rel="stylesheet" href="../../tools/site.css?v=6cc909e211">
+<script src="../../tools/theme.js?v=27add60418"></script>
+<script src="../../tools/readbar.js?v=90ded2f5a1"></script>
+<script src="../../tools/progress.js?v=35c6112cd1" defer></script>
+<script src="../../tools/copy.js?v=7e3c4e115d" defer></script>
+<script src="../../tools/quiz.js?v=6a2c79bb26" defer></script>
 </head>
 <body>
 <header class="top"><a href="../../week16/day05/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week16/quiz/index.html">Επόμενη →</a></header>
@@ -31,7 +31,7 @@
 <ol>
 <li><strong>Tab «Κοντά μου»</strong> με εικονίδιο <code>location</code>.</li>
 <li><strong>Άδεια τοποθεσίας</strong> τη στιγμή που ανοίγει το tab, με καλό μήνυμα αν ο χρήστης αρνηθεί (και κουμπί «Ρυθμίσεις»).</li>
-<li><strong>Δεδομένα:</strong> σινεμά από το Overpass σε ακτίνα 10 χλμ., μέσα σε <code>useQuery</code> με key <code>[&quot;cinemas&quot;, lat.toFixed(2), lng.toFixed(2)]</code>. Στρογγυλεύεις για να μην ξαναφέρνει για κάθε λίγα μέτρα.</li>
+<li><strong>Δεδομένα:</strong> σινεμά από το Overpass σε ακτίνα 10 χλμ. (στη Μ1 ήταν 5 χλμ., εδώ τη μεγαλώνεις), μέσα σε <code>useQuery</code> με key <code>[&quot;cinemas&quot;, lat.toFixed(2), lng.toFixed(2)]</code>. Στρογγυλεύεις για να μην ξαναφέρνει για κάθε λίγα μέτρα.</li>
 <li><strong>Χάρτης</strong> με markers και κουμπί «📍 Η θέση μου».</li>
 <li><strong>Λίστα σε bottom sheet</strong> (εβδ. 14), ταξινομημένη κατά απόσταση. Πάτημα: ο χάρτης πηγαίνει στο σινεμά, και δόνηση <code>selectionAsync</code>.</li>
 <li><strong>Λεπτομέρειες σινεμά</strong> (στο sheet ή σε νέα οθόνη): όνομα, απόσταση, και κουμπιά «Οδηγίες» (χάρτες κινητού), «Ιστοσελίδα» (αν υπάρχει <code>tags.website</code>), «Κοινοποίηση».</li>

@@ -111,6 +111,9 @@ rn-learning/
 │   │   └── index.js        ← my solution
 │   ├── day02/ … day05/
 │   └── weekend/            ← the weekend project
+│       ├── README.md       ← the assignment
+│       ├── guide.src.html  ← step guide, content only (edit this one)
+│       └── guide.html      ← the step guide page (generated)
 ├── week02/ … week20/
 ├── projects/               ← the apps (created along the way)
 │   ├── react-lab/          ← weeks 3–5: React practice (Vite)

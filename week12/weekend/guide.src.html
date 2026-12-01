@@ -1,0 +1,124 @@
+<!-- title: Strict TS στο Movies App -->
+<!-- Πηγή του οδηγού. Το guide.html το φτιάχνει το npm run site: άλλαξε ΑΥΤΟ το αρχείο. -->
+<h1>🧭 Strict TypeScript στο Movies App, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο terminal και στο κινητό, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step" data-step="0">
+  <h2><span class="n">0</span> Ξεκίνημα</h2>
+  <p class="goal">Στόχος: να ξεκινάς από ένα Movies App που δουλεύει, ώστε να ξέρεις ότι ό,τι σπάσει το έσπασες σήμερα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>git status</code> είναι καθαρό. Αν όχι, κλείσε πρώτα ό,τι εκκρεμεί.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>movies-app</code> τρέχει στο κινητό: λίστα, λεπτομέρειες, αγαπημένα, σύνδεση.</span></label></li>
+    <li><label><input type="checkbox"><span>Τρέξε μία φορά το <code>npx tsc --noEmit</code> με τις σημερινές ρυθμίσεις και σημείωσε πόσα σφάλματα βγάζει.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν βγαίνουν ήδη σφάλματα πριν αλλάξεις οτιδήποτε, πώς τα είχες μέχρι τώρα και η app δούλευε; Τι ελέγχει το Expo όταν τρέχει, και τι όχι;</p></details>
+</section>
+
+<section class="step" data-step="1">
+  <h2><span class="n">1</span> Αυστηρότερο tsconfig.json</h2>
+  <p class="goal">Στόχος: να ανοίξεις τέσσερις ρυθμίσεις και να δεις τι σου λέει η TS.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Βρες το <code>compilerOptions</code> στο <code>projects/movies-app/tsconfig.json</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Πρόσθεσε τα <code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>noImplicitReturns</code> και <code>noFallthroughCasesInSwitch</code>, όπως λέει η εκφώνηση.</span></label></li>
+    <li><label><input type="checkbox"><span>Ξανατρέξε το <code>npx tsc --noEmit</code> και μέτρησε τα σφάλματα.</span></label></li>
+    <li><label><input type="checkbox"><span>Ομαδοποίησε τα σφάλματα ανά είδος: ποια είναι «μπορεί να είναι undefined», ποια «δεν επιστρέφει τιμή σε όλες τις περιπτώσεις», ποια κάτι άλλο.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Το <code>tsconfig.json</code> του Expo κάνει <code>extends</code> μια βασική ρύθμιση. Κάποια από αυτά μπορεί να είναι ήδη ενεργά εκεί. Ψάξε στα docs της TS τι κάνει το καθένα.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί το <code>noUncheckedIndexedAccess</code> δεν είναι μέρος του <code>strict</code>; Τι κόστος έχει για όποιον γράφει κώδικα;</p></details>
+</section>
+
+<section class="step" data-step="2">
+  <h2><span class="n">2</span> Διόρθωση, χωρίς να «σωπάσεις» την TS</h2>
+  <p class="goal">Στόχος: μηδέν σφάλματα, με σωστές λύσεις και όχι με <code>as any</code> ή <code>!</code>.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Πήγαινε αρχείο-αρχείο. Μετά από κάθε αρχείο ξανατρέξε τον έλεγχο.</span></label></li>
+    <li><label><input type="checkbox"><span>Για κάθε στοιχείο πίνακα ή λεξικού που «μπορεί να μην υπάρχει», αποφάσισε τι πρέπει να γίνει όταν όντως λείπει.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι παράμετροι από το <code>useLocalSearchParams</code> ελέγχονται πριν γίνουν αριθμός ή χρησιμοποιηθούν.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάθε function με τύπο επιστροφής επιστρέφει τιμή σε κάθε δρόμο.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάθε <code>switch</code> (π.χ. σε reducer) καλύπτει όλες τις περιπτώσεις χωρίς να «πέφτει» στην επόμενη.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Τα εργαλεία είναι όλα στην Εβδ. 12 · Μ1: narrowing, <code>?.</code>, <code>??</code>, δικά σου type guards, το <code>isDefined</code> του bonus, και το exhaustiveness check με <code>never</code>.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Ένα <code>!</code> ή ένα <code>as</code> δεν διορθώνει τίποτα. Λέει στην TS «μη με ελέγχεις εδώ». Αν η τιμή όντως λείψει, η app θα σκάσει στο κινητό, και τώρα θα το έχεις κρύψει.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ανάμεσα στα σφάλματα, βρήκες κάποιο που ήταν πραγματικό bug, κάτι που θα μπορούσε να σκάσει σε χρήστη; Ποιο;</p></details>
+</section>
+
+<section class="step" data-step="3">
+  <h2><span class="n">3</span> Τύποι από τη βάση του Supabase</h2>
+  <p class="goal">Στόχος: ένα αρχείο <code>types/database.ts</code> που φτιάχτηκε από τη βάση σου, όχι με το χέρι.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Κάνε login στο Supabase CLI με την εντολή της εκφώνησης.</span></label></li>
+    <li><label><input type="checkbox"><span>Βρες το project id σου στο URL του Supabase.</span></label></li>
+    <li><label><input type="checkbox"><span>Τρέξε το <code>gen types</code> της εκφώνησης με το δικό σου id.</span></label></li>
+    <li><label><input type="checkbox"><span>Άνοιξε το αρχείο και βρες μέσα τον πίνακα <code>favorites</code> και τα πεδία του.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Το URL του project το έβαλες στο <code>.env</code> στην Εβδ. 9 · Μ3. Το id είναι το πρώτο κομμάτι του domain.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν το αρχείο βγει με περίεργους χαρακτήρες ή η TS δεν το διαβάζει, η ανακατεύθυνση εξόδου του PowerShell μπορεί να το έγραψε σε άλλη κωδικοποίηση. Τρέξε την εντολή από Git Bash, ή άνοιξέ το στο VS Code και αποθήκευσέ το ως UTF-8.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι γίνεται με αυτό το αρχείο όταν αύριο προσθέσεις μια στήλη στη βάση; Ποιος θα το θυμηθεί να το ξαναφτιάξει;</p></details>
+</section>
+
+<section class="step" data-step="4">
+  <h2><span class="n">4</span> Ο client ξέρει τη βάση</h2>
+  <p class="goal">Στόχος: λάθος όνομα πίνακα ή πεδίου να βγάζει σφάλμα πριν τρέξει η app.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Στο <code>lib/supabase.ts</code> δώσε τον τύπο <code>Database</code> στο <code>createClient</code>, όπως δείχνει η εκφώνηση.</span></label></li>
+    <li><label><input type="checkbox"><span>Γράψε επίτηδες λάθος όνομα πίνακα σε ένα <code>from</code> και δες την TS να διαμαρτύρεται. Μετά διόρθωσέ το.</span></label></li>
+    <li><label><input type="checkbox"><span>Βρες τους χειροποίητους τύπους για τα αγαπημένα (και ό,τι άλλο έρχεται από τη βάση) και αντικατέστησέ τους με τύπους από το <code>Database</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>npx tsc --noEmit</code> μένει καθαρό.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Το «σκάψιμο» μέσα σε έναν τύπο με αγκύλες είναι το indexed access της Εβδ. 12 · Μ2. Δες τα <code>Row</code> και <code>Insert</code> στην εκφώνηση.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Στο ίδιο αρχείο, τα <code>process.env</code> από την Εβδ. 9 · Μ3 έχουν <code>!</code>. Αν λείπει το <code>.env</code>, η app θα σκάσει με ένα ακατανόητο μήνυμα. Ψάξε πώς το <code>assert</code> της Εβδ. 12 · Μ1 σού δίνει καθαρό σφάλμα αντί γι' αυτό.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί το <code>Insert</code> έχει πεδία προαιρετικά που στο <code>Row</code> είναι υποχρεωτικά; Ποια πεδία συμπληρώνει μόνη της η βάση;</p></details>
+</section>
+
+<section class="step" data-step="5">
+  <h2><span class="n">5</span> Έλεγχος δεδομένων TMDB με Zod</h2>
+  <p class="goal">Στόχος: η λίστα ταινιών και οι λεπτομέρειες να ελέγχονται στ' αλήθεια, και ο τύπος να βγαίνει από το schema.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Στο <code>api/tmdb.ts</code> φτιάξε ένα schema για μία ταινία, μόνο με τα πεδία που χρησιμοποιεί η app.</span></label></li>
+    <li><label><input type="checkbox"><span>Φτιάξε το schema της απάντησης της λίστας (σελίδα, αποτελέσματα κ.λπ.) και το schema των λεπτομερειών.</span></label></li>
+    <li><label><input type="checkbox"><span>Πέρνα την απάντηση του fetch από το <code>parse</code> πριν την επιστρέψεις.</span></label></li>
+    <li><label><input type="checkbox"><span>Βγάλε τους τύπους με <code>z.infer</code> και σβήσε τους χειροποίητους.</span></label></li>
+    <li><label><input type="checkbox"><span>Η λίστα και οι λεπτομέρειες φαίνονται στο κινητό όπως πριν.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Το Zod το γνώρισες στις φόρμες (Εβδ. 8 · Μ5), όπου υπάρχει και η υπόδειξη για δεδομένα API. Ψάξε στα docs του Zod τα <code>object</code>, <code>array</code>, <code>nullable</code> και <code>optional</code>. Κοίτα το πραγματικό JSON του TMDB για να δεις ποια πεδία έρχονται κάποιες φορές <code>null</code>.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν το schema είναι αυστηρότερο από τα πραγματικά δεδομένα (π.χ. μια ταινία χωρίς poster), το <code>parse</code> πετάει σφάλμα και χάνεις όλη τη λίστα. Δοκίμασε επίτηδες ένα λάθος πεδίο για να δεις πώς φαίνεται το σφάλμα στην οθόνη μέσα από το TanStack Query.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Πότε θα διάλεγες <code>safeParse</code> αντί για <code>parse</code>; Ποιος αναλαμβάνει το σφάλμα σε κάθε περίπτωση;</p></details>
+</section>
+
+<section class="step" data-step="6">
+  <h2><span class="n">6</span> Ένα npm script</h2>
+  <p class="goal">Στόχος: ο έλεγχος τύπων να τρέχει με μια σύντομη εντολή.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Πρόσθεσε το script <code>typecheck</code> στο <code>package.json</code> του movies-app, χωρίς να σβήσεις τα υπάρχοντα scripts.</span></label></li>
+    <li><label><input type="checkbox"><span>Τρέξ' το με <code>npm run</code> και επιβεβαίωσε ότι βγαίνει καθαρό.</span></label></li>
+  </ul>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το <code>scripts</code> υπάρχει ήδη στο <code>package.json</code> του Expo. Πρόσθεσε μια γραμμή μέσα του, μη φτιάξεις δεύτερο <code>scripts</code>. Πρόσεξε και τα κόμματα, το JSON δεν συγχωρεί.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Πότε αξίζει να τρέχεις αυτό το script; Πριν από κάθε commit; Θα μπορούσε να το τρέχει κάποιος άλλος αυτόματα για σένα;</p></details>
+</section>
+
+<section class="step" data-step="7">
+  <h2><span class="n">7</span> Bonus: θέμα με as const satisfies</h2>
+  <p class="goal">Στόχος: τα χρώματα της app να ελέγχονται χωρίς να χάνουν τις ακριβείς τιμές τους.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Βρες το αρχείο με τα χρώματα ή το θέμα της app (π.χ. το <code>constants/colors.ts</code> του bonus της Εβδ. 7 · Μ2).</span></label></li>
+    <li><label><input type="checkbox"><span>Γράψε έναν τύπο που περιγράφει τι πρέπει να έχει ένα θέμα.</span></label></li>
+    <li><label><input type="checkbox"><span>Βάλε <code>as const satisfies</code> με αυτόν τον τύπο.</span></label></li>
+    <li><label><input type="checkbox"><span>Γράψε επίτηδες λάθος όνομα χρώματος σε ένα component και δες το σφάλμα.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ξαναδές την άσκηση 3 της Εβδ. 12 · Μ3. Πέρνα το ποντίκι πάνω από ένα χρώμα πριν και μετά για να δεις τη διαφορά στον τύπο.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι θα έχανες αν έγραφες απλώς τον τύπο με άνω-κάτω τελεία στη μεταβλητή αντί για <code>satisfies</code>;</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>npm run typecheck</code> βγαίνει καθαρό με τις αυστηρές ρυθμίσεις.</span></label></li>
+    <li><label><input type="checkbox"><span>Κανένα <code>as any</code> και κανένα <code>!</code> για να σωπάσει λάθος.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι τύποι της βάσης έρχονται από το <code>types/database.ts</code> και οι τύποι του TMDB από τα Zod schemas.</span></label></li>
+    <li><label><input type="checkbox"><span>Η app δουλεύει στο κινητό όπως πριν: λίστα, λεπτομέρειες, αγαπημένα, σύνδεση.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες το Σ/Κ στο <code>PROGRAM.md</code> και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+

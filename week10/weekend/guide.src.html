@@ -1,0 +1,149 @@
+<!-- title: Το τελικό build -->
+<!-- Πηγή του οδηγού. Το guide.html το φτιάχνει το npm run site: άλλαξε ΑΥΤΟ το αρχείο. -->
+<h1>🧭 Το τελικό build, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο κινητό, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Η λίστα «δεν δουλεύει»</h2>
+  <p class="goal">Στόχος: να ξέρεις ακριβώς τι μένει να φτιαχτεί πριν το τελικό build.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Βρες τη λίστα που έγραψες στην Εβδ. 10 · Μ2, μετά την πρώτη εγκατάσταση του APK.</span></label></li>
+    <li><label><input type="checkbox"><span>Αν δεν την έχεις, εγκατάστησε το τελευταίο preview build και γράψ' τη τώρα.</span></label></li>
+    <li><label><input type="checkbox"><span>Βάλε σειρά: πρώτα ό,τι κρασάρει, μετά ό,τι χαλάει δεδομένα, τελευταία τα αισθητικά.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι από τη λίστα δουλεύει στο Expo Go αλλά όχι στο build; Συχνά πολλά τέτοια έχουν μία κοινή αιτία. Ξαναδιάβασε το ⚠️ για το <code>.env</code> της Εβδ. 10 · Μ2.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> Διόρθωσε τη λίστα</h2>
+  <p class="goal">Στόχος: η λίστα αδειάζει, ή μένουν μόνο γνωστά, γραμμένα προβλήματα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Για κάθε πρόβλημα: αναπαραγωγή, διάβασμα του σφάλματος, απομόνωση, διόρθωση, ξαναδοκιμή.</span></label></li>
+    <li><label><input type="checkbox"><span>Σβήνεις από τη λίστα μόνο ό,τι ξαναδοκίμασες με τα ίδια βήματα.</span></label></li>
+    <li><label><input type="checkbox"><span>Ό,τι δεν προλαβαίνεις, το γράφεις ως «γνωστό πρόβλημα» για το Μέρος 2.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Τα πέντε βήματα και τα DevTools της Εβδ. 10 · Μ4: breakpoint, Components, Console. Ο πίνακας «Συχνά σφάλματα» της ίδιας μέρας λύνει πολλά.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Μη διορθώνεις σφάλματα τύπων με <code>any</code> ή <code>!</code> επειδή βιάζεσαι. Την τελευταία μέρα είναι πιο εύκολο να κρύψεις ένα bug απ' ό,τι να το λύσεις.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> Οι κύριες ροές</h2>
+  <p class="goal">Στόχος: ό,τι κάνει ένας καινούργιος χρήστης, δουλεύει από την αρχή ως το τέλος.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Εγγραφή νέου λογαριασμού, αποσύνδεση, σύνδεση.</span></label></li>
+    <li><label><input type="checkbox"><span>Κλείσε εντελώς την app και άνοιξέ τη: είσαι ακόμα συνδεδεμένος, χωρίς να φανεί η οθόνη σύνδεσης.</span></label></li>
+    <li><label><input type="checkbox"><span>Αγαπημένα: προσθήκη, αφαίρεση, και είναι ακόμα εκεί μετά από αποσύνδεση και νέα σύνδεση.</span></label></li>
+    <li><label><input type="checkbox"><span>Αναζήτηση με αποτελέσματα και χωρίς, λεπτομέρειες, και παρόμοιες που ανοίγουν τις δικές τους λεπτομέρειες.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Δοκίμασες με λογαριασμό που φτιάχτηκε σήμερα, ή μόνο με αυτόν που χρησιμοποιείς εδώ και μέρες; Τι μπορεί να είναι διαφορετικό για κάποιον που δεν έχει ακόμα ούτε ένα αγαπημένο;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> Χωρίς internet, χωρίς άδειες</h2>
+  <p class="goal">Στόχος: η app εξηγεί και συνεχίζει, δεν κρασάρει.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Σε λειτουργία πτήσης, άνοιξε την app: βλέπεις μήνυμα, όχι κρασάρισμα ή λευκή οθόνη.</span></label></li>
+    <li><label><input type="checkbox"><span>Κλείσε τη λειτουργία πτήσης: το «Ξαναδοκίμασε» ή το pull-to-refresh φέρνει δεδομένα.</span></label></li>
+    <li><label><input type="checkbox"><span>Χωρίς internet, πάτα μια καρδιά: η app δεν μένει σε λάθος κατάσταση.</span></label></li>
+    <li><label><input type="checkbox"><span>Αρνήσου την κάμερα: η app εξηγεί και συνεχίζει.</span></label></li>
+    <li><label><input type="checkbox"><span>Αρνήσου τις ειδοποιήσεις: υπενθυμίσεις και διακόπτης δεν σπάνε.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Για να ξαναρωτηθείς για μια άδεια: Ρυθμίσεις κινητού, η εφαρμογή, Άδειες (Εβδ. 9 · Μ1). Στο build η app έχει δικές της ρυθμίσεις, ξεχωριστές από του Expo Go.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ποιες οθόνες δείχνουν κάτι χωρίς internet χάρη στην cache του TanStack Query, και ποιες όχι; Σου αρέσει αυτό που βλέπει ο χρήστης σε κάθε περίπτωση;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> Εμφάνιση</h2>
+  <p class="goal">Στόχος: σωστή σε κάθε οθόνη, σε κάθε κατάσταση.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Δοκίμασες σε μικρό και σε μεγάλο κινητό, αν έχεις πρόσβαση σε δύο.</span></label></li>
+    <li><label><input type="checkbox"><span>Τίποτα κάτω από το notch ή τη μπάρα πλοήγησης, ιδίως σε οθόνες χωρίς κεφαλίδα όπως η σύνδεση.</span></label></li>
+    <li><label><input type="checkbox"><span>Loading και άδειες καταστάσεις σε κάθε λίστα: αρχική, αναζήτηση, αγαπημένα, ηθοποιοί, παρόμοιες.</span></label></li>
+    <li><label><input type="checkbox"><span>Πολύ μεγάλοι τίτλοι ταινιών δεν σπάνε τις κάρτες.</span></label></li>
+    <li><label><input type="checkbox"><span>Εικονίδιο και splash σωστά, και το splash μένει μέχρι να διαβαστεί η session.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Για τους μεγάλους τίτλους, ψάξε το <code>numberOfLines</code> του <code>Text</code>. Για το splash, Εβδ. 10 · Μ1.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Εικονίδιο και splash δεν φαίνονται στο Expo Go (Εβδ. 10 · Μ1). Τα ελέγχεις μόνο σε build.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν ο χρήστης έχει μεγάλη γραμματοσειρά στις ρυθμίσεις του κινητού, χωράνε ακόμα τα κουμπιά και οι κάρτες σου;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> Κώδικας χωρίς σφάλματα</h2>
+  <p class="goal">Στόχος: TypeScript και Expo δεν έχουν τίποτα να πουν.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>npx tsc --noEmit</code> στον φάκελο του <code>movies-app</code> βγαίνει καθαρό.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>npx expo-doctor</code> δεν βρίσκει προβλήματα.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα tests του reducer στο <code>todo-app</code> (Εβδ. 10 · Μ4) περνάνε ακόμα.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Το <code>expo-doctor</code> συχνά παραπονιέται για πακέτα με έκδοση που δεν ταιριάζει στο SDK. Ψάξε ποια επιλογή του <code>npx expo install</code> τις διορθώνει μόνη της.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί αξίζει να τρέξεις αυτούς τους ελέγχους πριν το build και όχι μετά; Πόσο κρατάει ένα build στο cloud, και πόσο ένας έλεγχος στο laptop;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> Μυστικά και logs</h2>
+  <p class="goal">Στόχος: τίποτα προσωπικό στα logs, κανένα κλειδί στον κώδικα ή στο git.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ψάξε σε όλο το project για <code>console.log</code>. Σβήσε όσα τυπώνουν email, session, token ή δεδομένα χρήστη.</span></label></li>
+    <li><label><input type="checkbox"><span>Ψάξε σε όλο το project για κομμάτια των κλειδιών σου (την αρχή του token, το URL του Supabase). Βρίσκονται μόνο στο <code>.env</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Βεβαιώσου ότι το <code>.env</code> δεν έχει γίνει ποτέ commit, ούτε σε παλιό commit.</span></label></li>
+    <li><label><input type="checkbox"><span>Το secret / service_role key του Supabase δεν υπάρχει πουθενά στην app.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Χρησιμοποίησε την αναζήτηση σε όλο τον φάκελο του editor. Για το ιστορικό, ψάξε πώς το <code>git log</code> δείχνει όλα τα commits που άγγιξαν ένα συγκεκριμένο αρχείο.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν ένα κλειδί έχει ανέβει ποτέ στο GitHub, δεν αρκεί να σβήσεις το αρχείο: μένει στο ιστορικό. Φτιάξε νέο κλειδί στο TMDB ή στο Supabase, ακύρωσε το παλιό, και ενημέρωσε το <code>.env</code> και το EAS.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τα κλειδιά με <code>EXPO_PUBLIC_</code> είναι ούτως ή άλλως μέσα στην app. Τότε γιατί έχει σημασία να μην είναι στο GitHub; Και τι προστατεύει πραγματικά τα δεδομένα των χρηστών στο Supabase;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> Έκδοση και μεταβλητές στο EAS</h2>
+  <p class="goal">Στόχος: το build ξέρει ποια έκδοση είναι και έχει όλα τα κλειδιά του.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>version</code> στο <code>app.json</code> είναι 1.0.0.</span></label></li>
+    <li><label><input type="checkbox"><span>Όνομα, package και bundle identifier είναι αυτά που αποφάσισες στην Εβδ. 10 · Μ1.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι τρεις μεταβλητές (TMDB token, Supabase URL, Supabase key) υπάρχουν στο EAS για το profile που θα κάνεις build.</span></label></li>
+    <li><label><input type="checkbox"><span>Η αυτόματη αρίθμηση build της Εβδ. 10 · Μ3 είναι στο <code>eas.json</code>.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 10 · Μ2, ενότητα για το <code>.env</code>: από το terminal ή από το expo.dev, στις «Environment variables». Τα environments preview και production είναι ξεχωριστά.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν το build ανοίγει αλλά δεν φέρνει ταινίες ή δεν συνδέεται, η πρώτη ύποπτη αιτία είναι μεταβλητή που λείπει από το EAS ή που μπήκε σε άλλο environment.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ποια η διαφορά ανάμεσα στο <code>version</code> και στον αριθμό build; Ποιο βλέπει ο χρήστης και ποιο ελέγχει το store;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">8</span> Build και εγκατάσταση</h2>
+  <p class="goal">Στόχος: η Movies App v1.0.0 είναι στο κινητό σου, με το δικό της εικονίδιο.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Τρέξε το build με την εντολή της εκφώνησης.</span></label></li>
+    <li><label><input type="checkbox"><span>Παρακολούθησε την πρόοδο στο expo.dev.</span></label></li>
+    <li><label><input type="checkbox"><span>Εγκατάστησε το APK στο κινητό.</span></label></li>
+    <li><label><input type="checkbox"><span>Ξανακάνε γρήγορα τα βήματα 2 και 3 πάνω στο build, όχι στο Expo Go.</span></label></li>
+    <li><label><input type="checkbox"><span>Δείξ' την σε κάποιον και σημείωσε τι παρατήρησε.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Αν το build αποτύχει, άνοιξε τα logs στο expo.dev και βρες το πρώτο κόκκινο μήνυμα, όχι το τελευταίο. Δες και το «Αν κάτι πάει στραβά» της Εβδ. 10 · Μ2.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι έκανε ο άλλος με την app που δεν σκέφτηκες ποτέ να δοκιμάσεις εσύ;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">9</span> Bonus: προς το Play Store</h2>
+  <p class="goal">Στόχος: ένα πρώτο βήμα προς τη δημόσια κυκλοφορία.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Φτιάξε και production build, όπως λέει η εκφώνηση.</span></label></li>
+    <li><label><input type="checkbox"><span>Έχεις έτοιμα τα κείμενα, τα screenshots, τα γραφικά και την πολιτική απορρήτου της Εβδ. 10 · Μ5.</span></label></li>
+    <li><label><input type="checkbox"><span>Αν έχεις λογαριασμό στο Play Console, ανέβασε την app στο Internal testing.</span></label></li>
+    <li><label><input type="checkbox"><span>Ξεκίνα να μαζεύεις τους 12 δοκιμαστές.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 10 · Μ5 για τα tracks και όσα πρέπει να συμπληρώσεις. Εβδ. 10 · Μ3 για το production build.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το package της app δεν αλλάζει ποτέ μετά το πρώτο ανέβασμα. Έλεγξέ το ξανά πριν πατήσεις αποστολή.</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η λίστα «δεν δουλεύει» είναι άδεια ή έχει μόνο γνωστά, γραμμένα προβλήματα.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα <code>npx tsc --noEmit</code> και <code>npx expo-doctor</code> βγαίνουν καθαρά.</span></label></li>
+    <li><label><input type="checkbox"><span>Κανένα κλειδί στον κώδικα ή στο ιστορικό του git, κανένα προσωπικό δεδομένο στα logs.</span></label></li>
+    <li><label><input type="checkbox"><span>Η app με <code>version</code> 1.0.0 είναι εγκατεστημένη από build, όχι από Expo Go.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες το κουτάκι 🏁 στο <code>PROGRAM.md</code> και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+

@@ -4,6 +4,7 @@
 // Τρέξιμο: npm run site
 import { readFile, writeFile, readdir, copyFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
@@ -58,6 +59,30 @@ const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
 </body>
 </html>
 `;
+
+// Cache busting: κάθε tools/*.css|js παίρνει ?v=<hash του περιεχομένου>.
+// Μετά από deploy οι browsers φέρνουν αμέσως το νέο αρχείο, και οι σελίδες
+// αλλάζουν μόνο όταν αλλάξει όντως κάποιο από αυτά τα αρχεία.
+// Τα CRLF γίνονται LF πριν το hash, για ίδιο αποτέλεσμα σε Windows και Linux.
+const assetHash = new Map();
+const hashOf = async (name) => {
+  if (!assetHash.has(name)) {
+    const file = path.join(root, "tools", name);
+    const text = existsSync(file) ? (await readFile(file, "utf8")).split("\r\n").join("\n") : "";
+    const h = text ? createHash("sha256").update(text).digest("hex").slice(0, 10) : "";
+    assetHash.set(name, h);
+  }
+  return assetHash.get(name);
+};
+const bust = async (html) => {
+  const names = [...new Set([...html.matchAll(/tools\/([\w.-]+\.(?:css|js))"/g)].map((m) => m[1]))];
+  for (const n of names) {
+    const h = await hashOf(n);
+    if (h) html = html.replaceAll(`tools/${n}"`, `tools/${n}?v=${h}"`);
+  }
+  return html;
+};
+const writeHtml = async (file, html) => writeFile(file, await bust(html));
 
 const titleOf = (md) => (md.match(/^#\s+(.+)$/m)?.[1] ?? "Μάθημα").replace(/`/g, "");
 
@@ -181,7 +206,7 @@ for (const [i, day] of days.entries()) {
     const qMd = `${day.quiz}/QUIZ.md`;
     const qDone = doneByMd.get(qMd) ?? false;
     const result = `<div class="quiz-result" hidden></div>` + (doneByMd.has(qMd) ? doneBox(qMd, qDone, qDone ? " Ολοκληρώθηκε ✅" : " Το ολοκλήρωσα") : "");
-    await writeFile(path.join(root, day.dir, "index.html"), page({ title: qz.title.replace(/`/g, ""), body: fixLinks(qz.html), nav, rootRel, box: result }));
+    await writeHtml(path.join(root, day.dir, "index.html"), page({ title: qz.title.replace(/`/g, ""), body: fixLinks(qz.html), nav, rootRel, box: result }));
     quizCount++;
     continue;
   }
@@ -189,8 +214,46 @@ for (const [i, day] of days.entries()) {
   const mdRel = `${day.dir}/README.md`;
   const isDone = doneByMd.get(mdRel) ?? false;
   const box = doneByMd.has(mdRel) ? doneBox(mdRel, isDone, isDone ? " Ολοκληρώθηκε ✅" : " Το ολοκλήρωσα") : "";
-  await writeFile(path.join(root, day.dir, "index.html"), page({ title: titleOf(text), body, nav, rootRel, box }));
+  await writeHtml(path.join(root, day.dir, "index.html"), page({ title: titleOf(text), body, nav, rootRel, box }));
   count++;
+}
+
+// ───────────── Οδηγοί βημάτων: weekXX/weekend/guide.src.html → guide.html ─────────────
+// Η πηγή έχει μόνο το περιεχόμενο. Πρώτη γραμμή: <!-- title: Όνομα project -->.
+// Κοινό CSS στο tools/guide.css, κοινό script στο tools/guide.js.
+let guideCount = 0;
+for (const week of (await readdir(root)).filter((d) => /^week\d\d$/.test(d)).sort()) {
+  const srcFile = path.join(root, week, "weekend", "guide.src.html");
+  if (!existsSync(srcFile)) continue;
+  const src = await readFile(srcFile, "utf8");
+  const name = src.match(/<!--\s*title:\s*(.+?)\s*-->/)?.[1];
+  if (!name) throw new Error(`${week}/weekend/guide.src.html: λείπει το <!-- title: ... -->`);
+  const content = src.replace(/^\s*(<!--[\s\S]*?-->\s*)+/, "");
+  const rootRel = "../../";
+  const html = `<!doctype html>
+<html lang="el" data-root="${rootRel}" data-guide="rn-learning/${week}/weekend/guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${name} · Οδηγός βημάτων</title>
+<link rel="stylesheet" href="${rootRel}tools/site.css">
+<link rel="stylesheet" href="${rootRel}tools/guide.css">
+<script src="${rootRel}tools/theme.js"></script>
+<script src="${rootRel}tools/guide.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="index.html">← Εκφώνηση</a><span class="nav-mid"><a href="${rootRel}index.html">📋 Πρόγραμμα</a> · <a href="${rootRel}glossary.html">📖 Λεξικό</a></span><span></span></header>
+<main>
+${content.trimEnd()}
+
+<button class="reset" id="reset" type="button">Μηδένισε την πρόοδο του οδηγού</button>
+</main>
+<p class="copyright">© 2026 - 2027 Webtechsolutions.gr</p>
+</body>
+</html>
+`;
+  await writeHtml(path.join(root, week, "weekend", "guide.html"), html);
+  guideCount++;
 }
 
 // ───────────── Αρχική: dashboard με την πορεία ─────────────
@@ -283,7 +346,7 @@ const weekCard = (w) => {
       const cls = i.done ? "done" : next && i.href === next.href ? "now" : "";
       const mark = doneBox(i.md, i.done) + (cls === "now" ? " ▶️" : "");
       const label = inline(i.label);
-      return `<li class="${cls}">${mark} ${i.exists ? `<a href="${i.href}">${label}</a>` : `<span class="muted">${label}</span>`}</li>`;
+      return `<li class="${cls}">${mark} ${i.exists ? `<a href="${i.href}">${label}</a> <span class="read-pct" data-read="${i.href}"></span>` : `<span class="muted">${label}</span>`}</li>`;
     })
     .join("");
   const wk = `week${String(w.n).padStart(2, "0")}`;
@@ -318,6 +381,7 @@ const dashboard = `<!doctype html>
 <link rel="stylesheet" href="tools/dashboard.css">
 <script src="tools/progress.js" defer></script>
 <script src="tools/quiz.js" defer></script>
+<script src="tools/readstats.js" defer></script>
 </head>
 <body class="dash">
 <header class="dash-head">
@@ -332,7 +396,7 @@ ${weeksHtml}
 </body>
 </html>
 `;
-await writeFile(path.join(root, "index.html"), dashboard);
+await writeHtml(path.join(root, "index.html"), dashboard);
 
 // ───────────── Λεξικό: glossary.html από το GLOSSARY.md, με αναζήτηση ─────────────
 const glossaryMd = await readFile(path.join(root, "GLOSSARY.md"), "utf8");
@@ -409,8 +473,9 @@ document.addEventListener("keydown", (e) => {
 </body>
 </html>
 `;
-await writeFile(path.join(root, "glossary.html"), glossary);
+await writeHtml(path.join(root, "glossary.html"), glossary);
 
 console.log(`📖 Λεξικό: ${termCount} όροι`);
 console.log(`📝 Κουίζ: ${quizCount}`);
+console.log(`🧭 Οδηγοί: ${guideCount}`);
 console.log(`✅ ${count} μαθήματα + dashboard (πρόοδος ${done}/${total}, επόμενο: ${next?.label ?? "—"})`);

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Εβδ. 8 – Σαββατοκύριακο: Movies App 🎬 (το μεγάλο project)</title>
-<link rel="stylesheet" href="../../tools/site.css">
-<script src="../../tools/theme.js"></script>
-<script src="../../tools/readbar.js"></script>
-<script src="../../tools/progress.js" defer></script>
-<script src="../../tools/copy.js" defer></script>
-<script src="../../tools/quiz.js" defer></script>
+<link rel="stylesheet" href="../../tools/site.css?v=6cc909e211">
+<script src="../../tools/theme.js?v=27add60418"></script>
+<script src="../../tools/readbar.js?v=90ded2f5a1"></script>
+<script src="../../tools/progress.js?v=35c6112cd1" defer></script>
+<script src="../../tools/copy.js?v=7e3c4e115d" defer></script>
+<script src="../../tools/quiz.js?v=6a2c79bb26" defer></script>
 </head>
 <body>
 <header class="top"><a href="../../week08/day05/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week08/quiz/index.html">Επόμενη →</a></header>
@@ -70,7 +70,8 @@
 │   ├── search.tsx      ← «Αναζήτηση» με debounce
 │   └── favorites.tsx   ← «Αγαπημένα» (Zustand + persist)
 └── movie/[id].tsx      ← λεπτομέρειες: backdrop, αφίσα, βαθμός, διάρκεια, περιγραφή, ηθοποιοί, παρόμοιες
-</code></pre><h2>5. Λίστα ελέγχου</h2>
+</code></pre><p>Για την αναζήτηση χρειάζεσαι το <code>useDebounce</code> από το bonus της Εβδ. 8 · Μ2. Αν δεν το έφτιαξες τότε, φτιάξ&#39; το τώρα, πριν από το <code>search.tsx</code>.</p>
+<h2>5. Λίστα ελέγχου</h2>
 <ul>
 <li><input disabled="" type="checkbox"> Τύποι για τις απαντήσεις του TMDB (<code>types/tmdb.ts</code>)</li>
 <li><input disabled="" type="checkbox"> Ένα hook ανά query (<code>useTrending</code>, <code>usePopular</code>, <code>useSearch</code>, <code>useMovie</code>)</li>

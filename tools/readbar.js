@@ -1,11 +1,18 @@
 // Μπάρα προόδου διαβάσματος στην κορυφή κάθε μαθήματος.
 // Η έντονη γραμμή δείχνει πού βρίσκεσαι τώρα. Η αχνή δείχνει μέχρι πού έχεις φτάσει
 // σε αυτό το μάθημα (μένει στο localStorage του browser, ανά σελίδα).
+// Κρατά και το σημείο όπου σταμάτησες: αν ξανανοίξεις ένα μισοδιαβασμένο μάθημα,
+// εμφανίζεται κουμπί «Συνέχισε από εκεί που σταμάτησες».
+// Το κλειδί το διαβάζει και το dashboard (tools/readstats.js): κράτα τα δύο ίδια.
 (() => {
   const key = "rn-learning/read" + location.pathname.replace(/index\.html$/, "");
+  const posKey = key + "|pos";
 
-  let best = 0;
-  try { best = Number(localStorage.getItem(key)) || 0; } catch {}
+  const load = (k) => { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } };
+  const store = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
+
+  let best = load(key);
+  const lastPos = load(posKey); // 0–100, πού ήσουν την τελευταία φορά
 
   const bar = document.createElement("div");
   bar.className = "readbar";
@@ -18,14 +25,32 @@
   const nowEl = bar.querySelector(".readbar-now");
   const pctEl = bar.querySelector(".readbar-pct");
 
+  const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
   const percent = () => {
-    const doc = document.documentElement;
-    const max = doc.scrollHeight - innerHeight;
+    const max = maxScroll();
     if (max <= 0) return 100; // χωράει ολόκληρο στην οθόνη
     return Math.min(100, Math.max(0, Math.round((scrollY / max) * 100)));
   };
 
-  let saved = best;
+  // Κουμπί «Συνέχισε», μόνο αν το μάθημα είναι μισοδιαβασμένο και ανοίγει από την αρχή
+  let resume = null;
+  const hideResume = () => { resume?.remove(); resume = null; };
+  const offerResume = () => {
+    if (location.hash || lastPos < 3 || lastPos > 97 || percent() > 2) return;
+    resume = document.createElement("button");
+    resume.type = "button";
+    resume.className = "readbar-resume";
+    resume.textContent = `↓ Συνέχισε από εκεί που σταμάτησες (${lastPos}%)`;
+    resume.addEventListener("click", () => {
+      scrollTo({ top: (maxScroll() * lastPos) / 100, behavior: "smooth" });
+      hideResume();
+    });
+    document.body.append(resume);
+    setTimeout(hideResume, 15000);
+  };
+
+  let savedBest = best;
+  let savedPos = lastPos;
   const paint = () => {
     const now = percent();
     if (now > best) best = now;
@@ -34,10 +59,11 @@
     pctEl.textContent = best >= 100 ? "✓ Διαβάστηκε" : `${now}% · έως ${best}%`;
     bar.classList.toggle("is-done", best >= 100);
     bar.setAttribute("aria-valuenow", String(now));
-    if (best !== saved) {
-      saved = best;
-      try { localStorage.setItem(key, String(best)); } catch {}
-    }
+    if (best !== savedBest) { savedBest = best; store(key, best); }
+    // Η θέση γράφεται μόνο όταν ο χρήστης έχει ξεκινήσει να κατεβαίνει,
+    // ώστε ένα απλό άνοιγμα της σελίδας να μη σβήνει το προηγούμενο σημείο.
+    if (now !== savedPos && (now > 2 || !resume)) { savedPos = now; store(posKey, now); }
+    if (resume && now > 10) hideResume();
   };
 
   let queued = false;
@@ -49,6 +75,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     document.body.prepend(bar);
+    offerResume();
     paint();
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);

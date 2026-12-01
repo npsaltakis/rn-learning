@@ -1,0 +1,137 @@
+<!-- title: Show Finder TS -->
+<!-- Πηγή του οδηγού. Το guide.html το φτιάχνει το npm run site: άλλαξε ΑΥΤΟ το αρχείο. -->
+<h1>🧭 Show Finder σε TypeScript, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο terminal, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Ξεκίνημα</h2>
+  <p class="goal">Στόχος: να έχεις μπροστά σου το Show Finder της Εβδ. 1 και άδεια τα πέντε αρχεία.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Άνοιξε τη λύση σου από το Σ/Κ της Εβδ. 1. Από εκεί θα μεταφέρεις τη λογική.</span></label></li>
+    <li><label><input type="checkbox"><span>Φτιάξε τα <code>types.ts</code>, <code>api.ts</code>, <code>stats.ts</code>, <code>format.ts</code> και <code>index.ts</code> στο <code>week02/weekend/</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Ξεκαθάρισε για κάθε αρχείο ποια ευθύνη έχει, πριν γράψεις τίποτα.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί να σπάσεις ένα αρχείο που δουλεύει σε πέντε; Τι κερδίζεις αν αύριο αλλάξει μόνο η μορφή της εμφάνισης ή μόνο το API;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> Οι τύποι: types.ts</h2>
+  <p class="goal">Στόχος: να περιγράψεις με τύπους τι έρχεται από το TVmaze και τι θέλεις εσύ να κρατήσεις.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Τύπος <code>Show</code> μόνο με τα πεδία που χρειάζεσαι: όνομα, ημερομηνία πρεμιέρας, βαθμολογία, είδη.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα πεδία που μπορεί να λείπουν από το API δέχονται και <code>null</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Τύπος <code>SearchResult</code> για ένα αποτέλεσμα αναζήτησης (score και show).</span></label></li>
+    <li><label><input type="checkbox"><span>Τύπος <code>ShowSummary</code> για το «καθαρό» αντικείμενο, χωρίς <code>null</code> πουθενά.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάνε <code>export</code> και τους τρεις τύπους.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Άνοιξε στον browser ένα URL αναζήτησης του TVmaze και κοίτα το JSON. Δες ποια πεδία είναι κάποιες φορές <code>null</code>. Δεν χρειάζεται να περιγράψεις όλα τα πεδία, μόνο όσα χρησιμοποιείς.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί δύο τύποι για την ίδια σειρά (<code>Show</code> και <code>ShowSummary</code>); Τι είναι το ένα και τι το άλλο: αυτό που σου δίνουν ή αυτό που θέλεις;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> Το API: api.ts</h2>
+  <p class="goal">Στόχος: μια async συνάρτηση που φέρνει αποτελέσματα και επιστρέφει σωστό τύπο.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η <code>searchShows</code> παίρνει τη λέξη αναζήτησης ως string.</span></label></li>
+    <li><label><input type="checkbox"><span>Ο τύπος επιστροφής είναι Promise με πίνακα από <code>SearchResult</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Ελέγχει το <code>response.ok</code> πριν διαβάσει το JSON.</span></label></li>
+    <li><label><input type="checkbox"><span>Έχει <code>try/catch</code>. Σε σφάλμα γράφει μήνυμα και επιστρέφει κάτι λογικό (π.χ. άδειο πίνακα).</span></label></li>
+    <li><label><input type="checkbox"><span>Η λέξη αναζήτησης κωδικοποιείται σωστά στο URL (κενά, ελληνικά).</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε το <code>encodeURIComponent</code>. Για τον τύπο επιστροφής, ψάξε πώς γράφεται ένα Promise ως generic (Εβδ. 2 · Μ4).</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Ο TypeScript δεν ελέγχει τι πραγματικά επιστρέφει το API. Όταν λες ότι το JSON είναι «πίνακας από SearchResult», τον εμπιστεύεσαι. Γι' αυτό οι τύποι πρέπει να ταιριάζουν στο πραγματικό JSON.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> Από ωμά σε καθαρά: index.ts</h2>
+  <p class="goal">Στόχος: να γίνουν τα αποτελέσματα του API μια τακτοποιημένη λίστα από <code>ShowSummary</code>.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Κάνε import τη <code>searchShows</code> και κάλεσέ τη.</span></label></li>
+    <li><label><input type="checkbox"><span>Με <code>map</code> μετέτρεψε κάθε αποτέλεσμα σε <code>ShowSummary</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Χωρίς ημερομηνία βάλε μια προεπιλογή για τη χρονιά (π.χ. «—»). Χωρίς βαθμολογία βάλε 0.</span></label></li>
+    <li><label><input type="checkbox"><span>Κράτα μόνο όσες έχουν βαθμολογία μεγαλύτερη από 0.</span></label></li>
+    <li><label><input type="checkbox"><span>Ταξινόμησε από την καλύτερη προς τη χειρότερη.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Για τις προεπιλογές ψάξε τον τελεστή <code>??</code> και το optional chaining <code>?.</code>. Για τη χρονιά, σκέψου πώς παίρνεις τους 4 πρώτους χαρακτήρες ενός string.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ποια σειρά είναι καλύτερη: πρώτα φίλτρο και μετά ταξινόμηση, ή το αντίστροφο; Και τι κάνει ο comparator του <code>sort</code> όταν επιστρέφει αρνητικό ή θετικό;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> Στατιστικά: stats.ts</h2>
+  <p class="goal">Στόχος: δύο μικρές καθαρές συναρτήσεις με σωστούς τύπους.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η <code>average</code> επιστρέφει τον μέσο όρο βαθμολογίας.</span></label></li>
+    <li><label><input type="checkbox"><span>Η <code>average</code> δεν βγάζει <code>NaN</code> όταν ο πίνακας είναι άδειος.</span></label></li>
+    <li><label><input type="checkbox"><span>Η <code>best</code> επιστρέφει την καλύτερη σειρά ή <code>undefined</code> αν δεν υπάρχει καμία.</span></label></li>
+    <li><label><input type="checkbox"><span>Ο τύπος επιστροφής της <code>best</code> το λέει ρητά.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι συναρτήσεις κάνουν named export.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Για τον μέσο όρο ψάξε το <code>reduce</code>. Τι γίνεται όταν διαιρείς με 0 στη JavaScript;</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί αυτές οι συναρτήσεις δεν κάνουν <code>console.log</code> αλλά επιστρέφουν τιμή; Ποιο αρχείο πρέπει να γράφει στην οθόνη;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> Μορφοποίηση: format.ts</h2>
+  <p class="goal">Στόχος: μία συνάρτηση που φτιάχνει μια όμορφη γραμμή για μια σειρά.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η <code>formatLine</code> παίρνει μια σειρά και τη θέση της στη λίστα.</span></label></li>
+    <li><label><input type="checkbox"><span>Επιστρέφει string, για παράδειγμα «1. Όνομα (χρονιά) ★ βαθμός · είδη».</span></label></li>
+    <li><label><input type="checkbox"><span>Γίνεται <strong>default</strong> export.</span></label></li>
+    <li><label><input type="checkbox"><span>Χωρίς είδη, η γραμμή δεν δείχνει άδειο κομμάτι.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε τα template strings, το <code>join</code> για τα είδη, και το <code>toFixed</code> αν θες σταθερά δεκαδικά.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ποια η διαφορά στο import ανάμεσα σε default και named export; Γιατί εδώ ταιριάζει το default;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> Όλα μαζί στο index.ts</h2>
+  <p class="goal">Στόχος: <code>node week02/weekend/index.ts "star trek"</code> και βλέπεις αποτελέσματα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η λέξη αναζήτησης έρχεται από το terminal, με προεπιλογή όταν λείπει.</span></label></li>
+    <li><label><input type="checkbox"><span>Γράφει έναν τίτλο με τη λέξη και το πλήθος αποτελεσμάτων.</span></label></li>
+    <li><label><input type="checkbox"><span>Γράφει μια γραμμή για κάθε σειρά με τη <code>formatLine</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Γράφει μέσο όρο και καλύτερη σειρά από το <code>stats.ts</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Χωρίς αποτελέσματα, γράφει ένα φιλικό μήνυμα και δεν σκάει.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε τι περιέχει το <code>process.argv</code> και σε ποια θέση βρίσκεται το πρώτο δικό σου όρισμα.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν το <code>best</code> επιστρέψει <code>undefined</code> και διαβάσεις το όνομά του χωρίς έλεγχο, ο TypeScript θα διαμαρτυρηθεί. Μην το «σωπάσεις» με <code>!</code>. Χειρίσου την περίπτωση.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> Μηδέν σφάλματα τύπων</h2>
+  <p class="goal">Στόχος: ο TypeScript να μην έχει τίποτα να πει.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Τρέξε <code>npx tsc --noEmit</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Διόρθωσε κάθε σφάλμα με σωστό τύπο, όχι με <code>any</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Ξανατρέξ' το μέχρι να βγει καθαρό.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Πάρε ένα σφάλμα που σου έβγαλε και ρώτα τον εαυτό σου: θα το είχες πιάσει στη JavaScript της Εβδ. 1 ή θα το έβλεπες μόνο όταν έσκαγε;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">8</span> Bonus: φίλτρο είδους</h2>
+  <p class="goal">Στόχος: με <code>--genre=Drama</code> να βγαίνουν μόνο δράματα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Βρες στα ορίσματα του terminal αυτό που ξεκινά με <code>--genre=</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Πάρε την τιμή μετά το <code>=</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Φίλτραρε τις σειρές που έχουν αυτό το είδος.</span></label></li>
+    <li><label><input type="checkbox"><span>Χωρίς <code>--genre</code>, όλα δουλεύουν όπως πριν.</span></label></li>
+    <li><label><input type="checkbox"><span>Η λέξη αναζήτησης δεν μπερδεύεται με το <code>--genre</code>, όποια σειρά κι αν έχουν.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε τα <code>find</code>, <code>startsWith</code>, <code>split</code> και <code>includes</code>. Τι επιστρέφει το <code>find</code> όταν δεν βρίσκει τίποτα;</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ταιριάζει το «drama» με το «Drama»; Θες να ταιριάζει;</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Κάθε αρχείο κάνει ένα πράγμα. Μόνο το <code>index.ts</code> γράφει στην οθόνη.</span></label></li>
+    <li><label><input type="checkbox"><span>Κανένα <code>any</code> και κανένα <code>!</code> για να σωπάσει λάθος.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>npx tsc --noEmit</code> βγαίνει καθαρό.</span></label></li>
+    <li><label><input type="checkbox"><span>Δοκίμασες λέξη με αποτελέσματα, λέξη χωρίς αποτελέσματα και καθόλου λέξη.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες το Σ/Κ στο <code>PROGRAM.md</code> και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+

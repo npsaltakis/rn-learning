@@ -147,3 +147,7 @@ body.dash {
   .hero { flex-direction: column; text-align: center; padding: 20px 16px; }
   .dash-head h1 { font-size: 1.5rem; }
 }
+
+/* Πόσο έχεις διαβάσει κάθε μάθημα (tools/readstats.js) */
+.read-pct { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.read-pct.full { color: var(--green); }

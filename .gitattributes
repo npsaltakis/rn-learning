@@ -1,0 +1,13 @@
+# Ίδια line endings σε Windows (WAMP) και Linux (VPS): LF παντού.
+* text=auto eol=lf
+
+# Αρχεία που δεν είναι κείμενο
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

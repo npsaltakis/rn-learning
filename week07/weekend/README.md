@@ -42,7 +42,7 @@ src/
 ```
 
 ## Βήματα
-1. Αντέγραψε τους τύπους και τον reducer από το `projects/todo-web`. Είναι απλή TypeScript, οπότε δουλεύουν όπως είναι. Μία εξαίρεση: αν χρησιμοποίησες `crypto.randomUUID()`, μπορεί να μην υπάρχει στο κινητό. Άλλαξέ το σε `Date.now().toString()` ή χρησιμοποίησε το `randomUUID` από το πακέτο `expo-crypto` (`npx expo install expo-crypto`).
+1. Αντέγραψε τους τύπους και τον reducer από το `projects/todo-web`. (Αν το Todo της εβδ. 4 κρατά ακόμα τα todos σε `useState`, φτιάξε πρώτα εκεί το `todosReducer.ts`: είναι η άσκηση της Εβδ. 5 · Μ4.) Είναι απλή TypeScript, οπότε δουλεύουν όπως είναι. Μία εξαίρεση: αν χρησιμοποίησες `crypto.randomUUID()`, μπορεί να μην υπάρχει στο κινητό. Άλλαξέ το σε `Date.now().toString()` ή χρησιμοποίησε το `randomUUID` από το πακέτο `expo-crypto` (`npx expo install expo-crypto`).
 2. Φτιάξε το `TodosContext` (reducer + context, όπως στην εβδ. 5) και τύλιξε την app στο `app/_layout.tsx`.
 3. Τα 3 tabs δείχνουν την ίδια `TodoList` με διαφορετικό φίλτρο, και badge με το πλήθος.
 4. Κουμπί «＋» στην κεφαλίδα ανοίγει το modal `add.tsx` (με `TextInput`, και `router.back()` μετά την προσθήκη).
