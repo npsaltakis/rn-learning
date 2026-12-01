@@ -81,6 +81,7 @@ cd "$R"
 npm ci
 RN_PROGRESS_FILE=/var/www/rn-learning/shared/progress.json npm run site
 cd /var/www/rn-learning
+bash "$R/tools/backup.sh" pre-deploy
 ln -sfn "$R" current
 sudo systemctl reload php8.3-fpm
 ```
@@ -88,6 +89,7 @@ sudo systemctl reload php8.3-fpm
 - Οι σελίδες HTML **δεν είναι στο git**: χωρίς το `npm run site` το release δεν έχει καμία σελίδα. Γι' αυτό το build είναι υποχρεωτικό βήμα, πριν από το `ln -sfn`.
 - Το `npm run site` **πρέπει** να τρέξει με το `RN_PROGRESS_FILE`. Αλλιώς το dashboard θα δείξει όλα τα μαθήματα ξετσεκαρισμένα (το `PROGRAM.md` στο git δεν έχει πρόοδο).
 - Το `rm -rf "$R/.git"` σβήνει το ιστορικό του git από το release, ώστε να μη σερβίρεται από τον web server.
+- Το `backup.sh pre-deploy` κρατά αντίγραφο της προόδου ακριβώς πριν αλλάξει το release (δες «Backup και επαναφορά»).
 - Το `ln -sfn` αλλάζει το ενεργό release με μία κίνηση, οπότε το site δεν μένει μισοανεβασμένο.
 - Το reload του PHP-FPM χρειάζεται μόνο αν έχεις ενεργό opcache, για να φορτωθεί το νέο `toggle.php`.
 - Ο χρήστης της PHP πρέπει να μπορεί να γράψει στον φάκελο του release, γιατί κάθε τσεκάρισμα ξαναφτιάχνει τις σελίδες με `node tools/build-site.mjs`.
@@ -115,6 +117,60 @@ cd /var/www/rn-learning/releases && ls -1d */ | sort | head -n -3 | xargs -r rm 
   location = /sw.js { add_header Cache-Control "no-cache"; }
   ```
   Μετά: `sudo nginx -t && sudo systemctl reload nginx`. Επαναφορά: σβήνεις τη γραμμή και ξανακάνεις reload.
+
+## Backup και επαναφορά
+
+Η πρόοδός σου ζει **μόνο** στο `shared/` του VPS: `progress.json` (μαθήματα), `state.json` (διάβασμα, σειρά ημερών, κουίζ, οδηγοί, επανάληψη) και `.rn-api-key`. Το `tools/backup.sh` τα βάζει σε ένα `.tar.gz` με ημερομηνία, σε φάκελο **έξω** από το `shared/` (`/var/backups/rn-learning`), ώστε να γλιτώσουν ακόμα κι αν σβηστεί ο ίδιος ο φάκελος. Κρατά 30 μέρες, αλλά ποτέ λιγότερα από τα 7 πιο πρόσφατα.
+
+### Μία φορά: καθημερινό backup με cron
+
+Πρώτα ένα χειροκίνητο, για να δεις ότι δουλεύει:
+```bash
+sudo bash /var/www/rn-learning/current/tools/backup.sh manual
+sudo bash /var/www/rn-learning/current/tools/backup.sh list
+```
+
+Μετά το cron (κάθε μέρα στις 03:15):
+```bash
+sudo crontab -e
+```
+και πρόσθεσε τη γραμμή:
+```
+15 3 * * * bash /var/www/rn-learning/current/tools/backup.sh >> /var/log/rn-learning-backup.log 2>&1
+```
+Το cron τρέχει το script του ενεργού release (`current`), άρα παίρνει αυτόματα κάθε νέα έκδοσή του.
+
+Αν οι διαδρομές σου είναι άλλες, όρισέ τες στην αρχή της γραμμής, π.χ. `RN_SHARED=/srv/rn/shared RN_BACKUP_DIR=/srv/backups/rn bash …`. Οι ρυθμίσεις (`RN_SHARED`, `RN_BACKUP_DIR`, `RN_BACKUP_DAYS`, `RN_BACKUP_MIN`) είναι στην αρχή του `tools/backup.sh`.
+
+### Επαναφορά
+
+1. Δες τα backup και διάλεξε ένα:
+   ```bash
+   sudo bash /var/www/rn-learning/current/tools/backup.sh list
+   ```
+2. Άνοιξέ το σε προσωρινό φάκελο και έλεγξε τι έχει:
+   ```bash
+   mkdir -p /tmp/rn-restore && sudo tar -xzf /var/backups/rn-learning/<αρχείο>.tar.gz -C /tmp/rn-restore && ls -la /tmp/rn-restore
+   ```
+3. Κράτα πρώτα αντίγραφο της τωρινής κατάστασης, για να μπορείς να γυρίσεις πίσω:
+   ```bash
+   sudo bash /var/www/rn-learning/current/tools/backup.sh manual
+   ```
+4. Βάλε πίσω τα αρχεία, με τα σωστά δικαιώματα:
+   ```bash
+   sudo cp /tmp/rn-restore/progress.json /tmp/rn-restore/state.json /var/www/rn-learning/shared/
+   sudo chown www-data:www-data /var/www/rn-learning/shared/progress.json /var/www/rn-learning/shared/state.json
+   ```
+   Το `.rn-api-key` χρειάζεται επαναφορά μόνο αν χάθηκε κι αυτό (με `chown root:www-data` και `chmod 640`, όπως στο βήμα 1).
+5. Ξαναφτιάξε τις σελίδες ώστε το dashboard να δείξει την πρόοδο του backup, και σβήσε τον προσωρινό φάκελο:
+   ```bash
+   cd /var/www/rn-learning/current && sudo -u www-data env RN_PROGRESS_FILE=/var/www/rn-learning/shared/progress.json npm run site
+   rm -rf /tmp/rn-restore
+   ```
+
+Στους browsers δεν χρειάζεται τίποτα: με τον επόμενο συγχρονισμό παίρνουν την κατάσταση του server. Εξαίρεση: όπου ένας browser έχει **νεότερη** τιμή από το backup (π.χ. διάβασες μετά τη στιγμή του backup), κρατά τη δική του και τη στέλνει στον server την επόμενη φορά που θα αλλάξει. Οι μέρες της «Σειράς ημερών» ενώνονται πάντα, οπότε δεν χάνεται καμία.
+
+> ⚠️ Τα backup περιέχουν το hash του κλειδιού και την πρόοδό σου. Ο φάκελος είναι `700` και τα αρχεία `600` (μόνο ο root). Μην τα αντιγράφεις σε δημόσιο μέρος.
 
 ## 3. Έλεγχος μετά το release
 

@@ -126,7 +126,7 @@ chmod 640 .rn-api-key   # readable by the PHP user, not world-readable
 ```
 The first time you tick a box, the page asks for the key and remembers it in that browser. Locally (WAMP / DDEV) no key is needed. To require one locally too, point `RN_API_KEY_FILE` at a key file. Never commit the key or the `.rn-api-key` file.
 
-Full deploy steps (releases, key, checks, rollback): **[DEPLOY.md](DEPLOY.md)**.
+Full deploy steps (releases, key, checks, rollback, **daily backups of your progress** with `tools/backup.sh`): **[DEPLOY.md](DEPLOY.md)**.
 
 ---
 

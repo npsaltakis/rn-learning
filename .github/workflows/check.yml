@@ -83,3 +83,6 @@ jobs:
 
       - name: Συντακτικό του sw.js
         run: node --check sw.js
+
+      - name: Συντακτικό του tools/backup.sh
+        run: bash -n tools/backup.sh
