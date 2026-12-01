@@ -19,3 +19,8 @@ progress.local.json
 /week*/*/index.html
 /week*/weekend/guide.html
 /tools/hljs.css
+/review/
+/search-index.json
+/sw.js
+# Συγχρονισμός ανάμεσα σε συσκευές, τοπικά (στο VPS: state.json δίπλα στην πρόοδο)
+state.local.json

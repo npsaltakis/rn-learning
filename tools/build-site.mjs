@@ -38,6 +38,16 @@ const fixLinks = (html) =>
 const doneBox = (md, done, text = "") =>
   `<label class="done-box${done ? " is-done" : ""}" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="${md}"${done ? " checked" : ""}>${text}</label>`;
 
+// Κοινά σε κάθε σελίδα: PWA (manifest, εικονίδια, service worker), αποθήκευση και συγχρονισμός.
+// Το store.js φορτώνει πρώτο (χωρίς defer), γιατί το χρησιμοποιούν τα υπόλοιπα scripts.
+const common = (rootRel) => `<link rel="manifest" href="${rootRel}manifest.webmanifest">
+<meta name="theme-color" content="#0b6bcb">
+<link rel="icon" href="${rootRel}tools/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${rootRel}tools/icons/icon-192.png">
+<script src="${rootRel}tools/store.js"></script>
+<script src="${rootRel}tools/sync.js" defer></script>
+<script src="${rootRel}tools/pwa.js" defer></script>`;
+
 const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
 <html lang="el" data-root="${rootRel}">
 <head>
@@ -45,6 +55,7 @@ const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <link rel="stylesheet" href="${rootRel}tools/site.css">
+${common(rootRel)}
 <script src="${rootRel}tools/theme.js"></script>
 <script src="${rootRel}tools/readbar.js"></script>
 <script src="${rootRel}tools/progress.js" defer></script>
@@ -82,7 +93,11 @@ const bust = async (html) => {
   }
   return html;
 };
-const writeHtml = async (file, html) => writeFile(file, await bust(html));
+const generatedPages = []; // για τη λίστα του service worker (offline)
+const writeHtml = async (file, html) => {
+  generatedPages.push(path.relative(root, file).split(path.sep).join("/"));
+  return writeFile(file, await bust(html));
+};
 
 const titleOf = (md) => (md.match(/^#\s+(.+)$/m)?.[1] ?? "Μάθημα").replace(/`/g, "");
 
@@ -165,6 +180,7 @@ const parseQuiz = (text, file) => {
   }
   return qs;
 };
+const reviewItems = []; // όλες οι ερωτήσεις όλων των κουίζ, για τη σελίδα review/
 const quizBody = async (text, week, file) => {
   const qs = parseQuiz(text, file);
   const title = text.match(/^#\s+(.+)$/m)?.[1] ?? "Κουίζ";
@@ -179,7 +195,13 @@ const quizBody = async (text, week, file) => {
     const opts = order
       .map((o) => `<button type="button" class="opt"${o.ok ? ' data-ok="1"' : ""}>${marked.parseInline(o.text)}</button>`)
       .join("");
-    items.push(`<li class="q"><div class="q-title"><span class="q-tag">${tf ? "Σ/Λ" : "Πολλαπλής"}</span> ${marked.parseInline(q.title)}</div>${body ? await marked.parse(body) : ""}<div class="opts${tf ? " tf" : ""}">${opts}</div><div class="expl" hidden>${await marked.parse(q.expl.join("\n").trim() || "")}</div></li>`);
+    // Σταθερό id ανά ερώτηση (εβδομάδα + τίτλος + σώμα), για την «Επανάληψη λαθών».
+    // Το σώμα μετράει, γιατί υπάρχουν ερωτήσεις με ίδιο τίτλο (π.χ. «Τι τυπώνει;») και άλλο κώδικα.
+    const qid = `${week}-${createHash("sha256").update(`${q.title}\n${body}`).digest("hex").slice(0, 10)}`;
+    const inner = `${body ? await marked.parse(body) : ""}<div class="opts${tf ? " tf" : ""}">${opts}</div><div class="expl" hidden>${await marked.parse(q.expl.join("\n").trim() || "")}</div>`;
+    const tag = `<span class="q-tag">${tf ? "Σ/Λ" : "Πολλαπλής"}</span>`;
+    items.push(`<li class="q" data-qid="${qid}"><div class="q-title">${tag} ${marked.parseInline(q.title)}</div>${inner}</li>`);
+    reviewItems.push(`<li class="q" data-qid="${qid}"><div class="q-title"><span class="q-tag">Εβδ. ${Number(week.slice(4))}</span> ${marked.parseInline(q.title)}</div>${inner}</li>`);
   }
   return {
     title,
@@ -240,6 +262,7 @@ for (const week of (await readdir(root)).filter((d) => /^week\d\d$/.test(d)).sor
 <title>${name} · Οδηγός βημάτων</title>
 <link rel="stylesheet" href="${rootRel}tools/site.css">
 <link rel="stylesheet" href="${rootRel}tools/guide.css">
+${common(rootRel)}
 <script src="${rootRel}tools/theme.js"></script>
 <script src="${rootRel}tools/guide.js" defer></script>
 </head>
@@ -256,6 +279,57 @@ ${content.trimEnd()}
 `;
   await writeHtml(path.join(root, week, "weekend", "guide.html"), html);
   guideCount++;
+}
+
+// ───────────── Επανάληψη λαθών: review/index.html ─────────────
+// Όλες οι ερωτήσεις όλων των κουίζ. Το quiz.js δείχνει μόνο όσες έχεις απαντήσει λάθος
+// (λίστα στο localStorage, κλειδί rn-learning/review) και τις βγάζει όταν τις απαντήσεις σωστά.
+{
+  const ids = reviewItems.map((li) => li.match(/data-qid="([^"]+)"/)[1]);
+  const dup = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (dup) throw new Error(`Δύο ερωτήσεις κουίζ με ίδιο id (${dup}): ίδιος τίτλος και ίδιο σώμα στην ίδια εβδομάδα`);
+  const rootRel = "../";
+  const nav = `<a href="${rootRel}index.html">← Πρόγραμμα</a><span class="nav-mid"><a href="${rootRel}glossary.html">📖 Λεξικό</a></span><span></span>`;
+  const body = `<h1>🔁 Επανάληψη λαθών</h1>
+<p class="muted" id="review-info">Εδώ μαζεύονται οι ερωτήσεις των κουίζ που απάντησες λάθος. Όταν απαντήσεις μία σωστά, φεύγει από τη λίστα.</p>
+<div class="quiz-result" hidden></div>
+<ol class="quiz" data-quiz="${project}/review" data-review>${reviewItems.join("\n")}</ol>`;
+  await mkdir(path.join(root, "review"), { recursive: true });
+  await writeHtml(path.join(root, "review", "index.html"), page({ title: "Επανάληψη λαθών", body, nav, rootRel, box: "" }));
+}
+
+// ───────────── Αναζήτηση: search-index.json ─────────────
+// Απλό κείμενο από κάθε μάθημα, Σ/Κ και οδηγό. Το tools/search.js το φορτώνει στο dashboard
+// μόνο όταν πατήσεις στο κουτί αναζήτησης.
+{
+  const plain = (md) =>
+    md
+      .replace(/^```.*$/gm, " ")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;|&amp;|&lt;|&gt;|&quot;|&#39;/g, " ")
+      .replace(/[#*_`>|]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  const labelByMd = new Map(weeks.flatMap((w) => w.items.map((i) => [i.md, { label: i.label.replace(/`/g, ""), week: w.n }])));
+  const docs = [];
+  for (const day of days) {
+    if (day.quiz) continue;
+    const md = `${day.dir}/README.md`;
+    const text = await readFile(day.md, "utf8");
+    const info = labelByMd.get(md);
+    docs.push({ u: `${day.dir}/index.html`, t: info?.label ?? titleOf(text), w: info?.week ?? Number(day.dir.slice(4, 6)), x: plain(text) });
+  }
+  for (const week of (await readdir(root)).filter((d) => /^week\d\d$/.test(d)).sort()) {
+    const srcFile = path.join(root, week, "weekend", "guide.src.html");
+    if (!existsSync(srcFile)) continue;
+    const src = await readFile(srcFile, "utf8");
+    const name = src.match(/<!--\s*title:\s*(.+?)\s*-->/)?.[1] ?? "Οδηγός";
+    docs.push({ u: `${week}/weekend/guide.html`, t: `🧭 Οδηγός: ${name}`, w: Number(week.slice(4)), x: plain(src.replace(/<!--[\s\S]*?-->/g, " ")) });
+  }
+  await writeFile(path.join(root, "search-index.json"), JSON.stringify(docs));
+  console.log(`🔎 Αναζήτηση: ${docs.length} σελίδες`);
 }
 
 // ───────────── Αρχική: dashboard με την πορεία ─────────────
@@ -379,18 +453,25 @@ const dashboard = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>React Native · Η πορεία μου</title>
 <link rel="stylesheet" href="tools/site.css">
+${common("")}
 <script src="tools/theme.js"></script>
 <link rel="stylesheet" href="tools/dashboard.css">
 <script src="tools/progress.js" defer></script>
 <script src="tools/quiz.js" defer></script>
 <script src="tools/readstats.js" defer></script>
+<script src="tools/search.js" defer></script>
 </head>
 <body class="dash">
 <header class="dash-head">
   <h1>📱 React Native · Η πορεία μου</h1>
-  <p class="muted">1 ώρα τη μέρα · ${weeks.length} εβδομάδες · ενημερώθηκε ${fmtDate(new Date())} · <a href="glossary.html">📖 Λεξικό όρων</a></p>
+  <p class="muted">1 ώρα τη μέρα · ${weeks.length} εβδομάδες · ενημερώθηκε ${fmtDate(new Date())} · <a href="glossary.html">📖 Λεξικό όρων</a> · <a href="review/index.html" data-review-link>🔁 Επανάληψη λαθών <span data-review-count></span></a></p>
 </header>
 ${hero}
+<section class="search" role="search">
+  <input id="site-search" type="search" placeholder="🔎 Αναζήτηση σε όλα τα μαθήματα… (π.χ. useMemo, flexbox, RLS)" autocomplete="off" aria-label="Αναζήτηση σε όλα τα μαθήματα">
+  <p id="search-status" class="muted" aria-live="polite"></p>
+  <ol id="search-results"></ol>
+</section>
 ${stats}
 ${timeline}
 ${weeksHtml}
@@ -434,6 +515,7 @@ const glossary = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Λεξικό όρων · React Native</title>
 <link rel="stylesheet" href="tools/site.css">
+${common("")}
 <script src="tools/theme.js"></script>
 <link rel="stylesheet" href="tools/glossary.css">
 </head>
@@ -476,6 +558,33 @@ document.addEventListener("keydown", (e) => {
 </html>
 `;
 await writeHtml(path.join(root, "glossary.html"), glossary);
+
+// ───────────── Service worker: sw.js από το tools/sw.template.js ─────────────
+// Η έκδοση εξαρτάται από τα αρχεία (CSS/JS/εικονίδια) και τη λίστα σελίδων,
+// ΟΧΙ από το περιεχόμενο των σελίδων: ένα τσεκάρισμα δεν ξανακατεβάζει όλο το site στο κινητό.
+{
+  const pages = [...new Set([...generatedPages, "search-index.json"])].sort();
+  const assets = [
+    ...[...assetHash.entries()].filter(([, h]) => h).map(([n, h]) => `tools/${n}?v=${h}`),
+    "tools/hljs.css",
+    "manifest.webmanifest",
+    "tools/icons/icon.svg",
+    "tools/icons/icon-192.png",
+    "tools/icons/icon-512.png",
+    "tools/icons/icon-maskable-512.png",
+  ].sort();
+  const template = (await readFile(path.join(root, "tools", "sw.template.js"), "utf8")).split("\r\n").join("\n");
+  const version = createHash("sha256").update(template + JSON.stringify(assets) + JSON.stringify(pages)).digest("hex").slice(0, 12);
+  const fill = (src, line, value) => {
+    if (!src.includes(line)) throw new Error(`tools/sw.template.js: λείπει η γραμμή «${line}»`);
+    return src.replace(line, line.replace(/__\w+__|"__\w+__"/, value));
+  };
+  let sw = fill(template, 'const VERSION = "__VERSION__";', JSON.stringify(version));
+  sw = fill(sw, "const PAGES = __PAGES__;", JSON.stringify(pages));
+  sw = fill(sw, "const ASSETS = __ASSETS__;", JSON.stringify(assets));
+  await writeFile(path.join(root, "sw.js"), sw);
+  console.log(`📱 Offline: ${pages.length} σελίδες, ${assets.length} αρχεία (έκδοση ${version})`);
+}
 
 console.log(`📖 Λεξικό: ${termCount} όροι`);
 console.log(`📝 Κουίζ: ${quizCount}`);

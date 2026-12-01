@@ -3,7 +3,7 @@
 // Το κλειδί πρέπει να είναι ίδιο με του readbar.js: "rn-learning/read" + διαδρομή του μαθήματος.
 (() => {
   const base = location.pathname.replace(/index\.html$/, "");
-  const read = (key) => { try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; } };
+  const read = (key) => { try { return Number(window.rnStore ? window.rnStore.get(key) : localStorage.getItem(key)) || 0; } catch { return 0; } };
 
   document.querySelectorAll("[data-read]").forEach((el) => {
     const lesson = el.dataset.read.replace(/index\.html$/, "");

@@ -1,6 +1,6 @@
 # Έλεγχος σε κάθε push / pull request: ότι οι ασκήσεις TypeScript περνούν,
 # ότι το site χτίζεται ολόκληρο (οι σελίδες δεν είναι στο git, τις φτιάχνει το build),
-# ότι δεν μπήκε πρόοδος στο PROGRAM.md, και ότι το api/toggle.php δεν έχει συντακτικό λάθος.
+# ότι δεν μπήκε πρόοδος στο PROGRAM.md, και ότι τα api/*.php και το sw.js δεν έχουν συντακτικό λάθος.
 name: Έλεγχος
 
 on:
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          for f in index.html glossary.html tools/hljs.css; do
+          for f in index.html glossary.html tools/hljs.css review/index.html search-index.json sw.js; do
             [ -s "$f" ] || { echo "::error::Λείπει το $f"; fail=1; }
           done
           # Κάθε μάθημα / Σ/Κ (README.md) και κάθε κουίζ (QUIZ.md) πρέπει να έχει σελίδα.
@@ -77,5 +77,9 @@ jobs:
             exit 1
           fi
 
-      - name: Συντακτικό του api/toggle.php
-        run: php -l api/toggle.php
+      - name: Συντακτικό των api/*.php
+        shell: bash
+        run: for f in api/*.php; do php -l "$f"; done
+
+      - name: Συντακτικό του sw.js
+        run: node --check sw.js

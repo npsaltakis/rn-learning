@@ -46,13 +46,32 @@ Every week has 5 lessons plus a weekend project (120 in total). Each lesson is *
 - **You are here:** the next lesson, with a Continue button
 - Overall progress, weeks completed, **estimated finish date**
 - **The journey:** the 10 phases of the course and the progress of each
-- All 20 weeks, with ✅ / ▶️ / ⬜ for every day
+- All 20 weeks, with ✅ / ▶️ / ⬜ for every day, and 📖 how much of each lesson you have read
+- 🔎 **Search** across every lesson, weekend project and step guide (`index.html?q=useMemo` opens with a search)
+- 🔁 **Review your mistakes:** every quiz question you answer wrong goes to `review/`, and leaves it when you get it right
+
+### On every page
+- **Reading bar** at the top, and «↓ Continue where you left off» when you reopen a half-read lesson
+- **Sync across devices:** reading progress, position, step-guide ticks, quiz scores and the review list follow you between phone and computer (`api/state.php`, same key as the checkboxes)
+- **Install it on your phone and read offline:** the site is a PWA. Open it in the phone's browser and choose «Add to Home screen». Every lesson is saved for offline reading (needs https, so on the VPS)
 
 Every lesson is also an **HTML page** with syntax highlighting and Previous / Next buttons.
 
 **The HTML pages are not in git.** `npm run site` generates them from the Markdown sources (the VPS does this on every deploy). After a fresh clone or `git pull`, run `npm install` and `npm run site` before opening them locally.
 
 🌙 / ☀️ The button in the bottom-right corner switches between dark and light mode and remembers your choice.
+
+---
+
+## 📸 Screenshots
+
+| Dashboard | Search across all lessons |
+|---|---|
+| ![Dashboard with progress ring, Continue button and search](docs/screenshots/dashboard.png) | ![Search results for useMemo with highlighted snippets](docs/screenshots/search.png) |
+| **Lesson (dark mode)** | **Step guide for a weekend project** |
+| ![A lesson in dark mode with code blocks and the reading bar](docs/screenshots/lesson-dark.png) | ![Step guide with checkboxes, hints and progress bar](docs/screenshots/guide.png) |
+| **Weekly quiz** | **On the phone** |
+| ![Weekly quiz with right and wrong answers explained](docs/screenshots/quiz-dark.png) | <img src="docs/screenshots/mobile-dashboard.png" alt="Dashboard on a phone" width="195"> <img src="docs/screenshots/mobile-lesson.png" alt="A lesson on a phone in dark mode" width="195"> |
 
 ---
 
@@ -145,7 +164,13 @@ rn-learning/
 │   ├── todo-app/           ← weeks 7–8: Todo app for mobile
 │   ├── movies-app/         ← weeks 8–19: the big app 🎬
 │   └── <your-app>/         ← week 20: your own app from scratch
-├── api/toggle.php          ← saves checkbox ticks to the progress JSON and rebuilds the site
+├── api/
+│   ├── toggle.php          ← saves checkbox ticks to the progress JSON and rebuilds the site
+│   ├── state.php           ← sync between devices (reading, guides, quiz scores, review)
+│   └── _guard.php          ← shared protection: JSON only, same site, key on the VPS
+├── manifest.webmanifest    ← PWA: install on the phone
+├── review/, search-index.json, sw.js  ← review page, search index, service worker (generated, not in git)
+├── docs/screenshots/       ← the screenshots in this README
 └── tools/                  ← site generator (Markdown → HTML), styles, dark mode
 ```
 

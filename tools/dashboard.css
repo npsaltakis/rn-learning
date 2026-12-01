@@ -151,3 +151,19 @@ body.dash {
 /* Πόσο έχεις διαβάσει κάθε μάθημα (tools/readstats.js) */
 .read-pct { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .read-pct.full { color: var(--green); }
+
+/* Αναζήτηση σε όλα τα μαθήματα (tools/search.js) */
+.search { margin: 16px 0 28px; }
+.search input {
+  width: 100%; font: inherit; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+}
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+#search-status { margin: 6px 2px; font-size: 0.85rem; min-height: 1.2em; }
+#search-results { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+#search-results li { padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+#search-results a { font-weight: 600; }
+.search-week { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-right: 4px; }
+.search-snippet { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+.search-snippet mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--text); border-radius: 3px; padding: 0 2px; }
+[data-review-link].has-review { font-weight: 600; }

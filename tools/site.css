@@ -197,3 +197,17 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
   box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; max-width: calc(100% - 32px);
 }
 .readbar-resume:hover { filter: brightness(1.08); }
+
+/* Συγχρονισμός: κουμπί για το κλειδί, μόνο όταν το ζητά ο server (tools/sync.js) */
+.sync-offer { text-align: center; margin: -16px auto 32px; }
+.sync-offer button {
+  font: 600 0.85rem/1 system-ui, "Segoe UI", sans-serif; cursor: pointer;
+  padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--card); color: var(--accent);
+}
+
+/* Κινητό: η πλοήγηση μένει σε μία γραμμή */
+.top a, .bottom a { white-space: nowrap; }
+@media (max-width: 480px) {
+  .top, .bottom { font-size: 0.8rem; gap: 6px; padding: 10px 12px; align-items: center; }
+}

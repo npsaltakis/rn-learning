@@ -30,6 +30,11 @@
 
 Ό,τι βρίσκεται στο `shared/` δεν ανήκει σε κάποιο release και δεν σβήνεται με νέο deploy.
 
+Στο `shared/` μπαίνει αυτόματα και το `state.json`: ο συγχρονισμός ανάμεσα σε συσκευές (πόσο έχεις διαβάσει, πού σταμάτησες, τσεκ οδηγών, σκορ κουίζ, επανάληψη λαθών), από το `api/state.php`. Ο χρήστης της PHP πρέπει να μπορεί να **γράφει** στον φάκελο `shared/`:
+```bash
+chown root:www-data /var/www/rn-learning/shared && chmod 775 /var/www/rn-learning/shared
+```
+
 ---
 
 ## 1. Μία φορά: το κλειδί του API
@@ -96,6 +101,20 @@ cd /var/www/rn-learning/releases && ls -1d */ | sort | head -n -3 | xargs -r rm 
 Πριν το τρέξεις, δες με `ls -1 releases` τι θα σβηστεί. Μην σβήσεις αυτό που δείχνει το `current`.
 
 ---
+
+### nginx: PWA (μία φορά)
+
+Για να εγκαθίσταται το site στο κινητό και να διαβάζεται offline:
+- **https** (οι service workers δεν δουλεύουν σε απλό http, εκτός από localhost).
+- Το `manifest.webmanifest` να σερβίρεται ως `application/manifest+json`. Στα νεότερα nginx υπάρχει ήδη στο `mime.types`. Έλεγξε με:
+  ```bash
+  curl -sI https://rn-learning.example.gr/manifest.webmanifest | grep -i content-type
+  ```
+- Το `sw.js` να μην κρατιέται σε cache, ώστε τα κινητά να βλέπουν αμέσως τη νέα έκδοση. Στο `server { … }` του site:
+  ```nginx
+  location = /sw.js { add_header Cache-Control "no-cache"; }
+  ```
+  Μετά: `sudo nginx -t && sudo systemctl reload nginx`. Επαναφορά: σβήνεις τη γραμμή και ξανακάνεις reload.
 
 ## 3. Έλεγχος μετά το release
 

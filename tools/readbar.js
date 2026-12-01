@@ -8,8 +8,10 @@
   const key = "rn-learning/read" + location.pathname.replace(/index\.html$/, "");
   const posKey = key + "|pos";
 
-  const load = (k) => { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } };
-  const store = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
+  // Μέσω του rnStore (tools/store.js), ώστε οι αλλαγές να συγχρονίζονται ανάμεσα σε συσκευές
+  const S = window.rnStore;
+  const load = (k) => { try { return Number(S ? S.get(k) : localStorage.getItem(k)) || 0; } catch { return 0; } };
+  const store = (k, v) => { try { S ? S.set(k, v) : localStorage.setItem(k, String(v)); } catch {} };
 
   let best = load(key);
   const lastPos = load(posKey); // 0–100, πού ήσουν την τελευταία φορά
@@ -36,7 +38,7 @@
   let resume = null;
   const hideResume = () => { resume?.remove(); resume = null; };
   const offerResume = () => {
-    if (location.hash || lastPos < 3 || lastPos > 97 || percent() > 2) return;
+    if (location.hash || lastPos < 10 || lastPos > 97 || percent() > 2) return;
     resume = document.createElement("button");
     resume.type = "button";
     resume.className = "readbar-resume";
