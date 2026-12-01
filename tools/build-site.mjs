@@ -379,9 +379,10 @@ const hero = next
     <h2>${inline(next.label)}</h2>
     <p class="muted">${inline(weeks.find((w) => w.n === next.week).title)}</p>
     ${next.exists ? `<a class="btn" href="${next.href}">▶ Συνέχισε το μάθημα</a>` : `<span class="btn disabled">Το μάθημα γράφεται…</span>`}
+    <div class="streak" id="streak" hidden></div>
   </div>
 </section>`
-  : `<section class="hero">${ring}<div class="hero-text"><h2>🎉 Τελείωσες όλο το πρόγραμμα!</h2></div></section>`;
+  : `<section class="hero">${ring}<div class="hero-text"><h2>🎉 Τελείωσες όλο το πρόγραμμα!</h2><div class="streak" id="streak" hidden></div></div></section>`;
 
 const stats = `<section class="stats">
   <div class="stat"><b>${done}</b><span>μαθήματα έγιναν</span></div>
@@ -460,6 +461,7 @@ ${common("")}
 <script src="tools/quiz.js" defer></script>
 <script src="tools/readstats.js" defer></script>
 <script src="tools/search.js" defer></script>
+<script src="tools/streak.js" defer></script>
 </head>
 <body class="dash">
 <header class="dash-head">

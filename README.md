@@ -49,6 +49,8 @@ Every week has 5 lessons plus a weekend project (120 in total). Each lesson is *
 - All 20 weeks, with ✅ / ▶️ / ⬜ for every day, and 📖 how much of each lesson you have read
 - 🔎 **Search** across every lesson, weekend project and step guide (`index.html?q=useMemo` opens with a search)
 - 🔁 **Review your mistakes:** every quiz question you answer wrong goes to `review/`, and leaves it when you get it right
+- 🔥 **Streak:** how many days in a row you studied (reading at least 10% of a lesson, a quiz, a step-guide tick or «Το ολοκλήρωσα»), your best streak and the last 14 days
+- 📝 **Quiz history:** best score, number of attempts and the scores of the last 10 (`★ 8/10 · 3×`)
 
 ### On every page
 - **Reading bar** at the top, and «↓ Continue where you left off» when you reopen a half-read lesson

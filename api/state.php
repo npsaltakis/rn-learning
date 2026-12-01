@@ -38,6 +38,23 @@ foreach ($changes as $key => $entry) {
     if (!(is_string($v) && strlen($v) <= MAX_VALUE_LEN) && $v !== null) continue;
     if (!is_int($t) && !is_float($t)) continue;
     $t = (int) min($t, $now + 60_000); // όχι χρονοσφραγίδες από το μέλλον
+
+    // Μέρες μελέτης: ΕΝΩΣΗ με όσες υπάρχουν ήδη (όχι «κερδίζει η πιο πρόσφατη»),
+    // ώστε μια μέρα από μία συσκευή να μη σβήνεται από άλλη.
+    if ($key === 'rn-learning/days') {
+        $valid = fn($list) => is_array($list) ? array_filter($list, fn($d) => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) : [];
+        $old = $valid(json_decode((string) ($current[$key]['v'] ?? '[]'), true));
+        $new = $valid(json_decode((string) ($v ?? '[]'), true));
+        $union = array_values(array_unique(array_merge($old, $new)));
+        sort($union);
+        $union = array_slice($union, -800);
+        if (count($union) !== count($old) || !isset($current[$key])) {
+            $current[$key] = ['v' => json_encode($union), 't' => max($t, (int) ($current[$key]['t'] ?? 0))];
+            $accepted++;
+        }
+        continue;
+    }
+
     if (isset($current[$key]['t']) && $current[$key]['t'] >= $t) continue;
     if (!isset($current[$key]) && count($current) >= MAX_KEYS) continue;
     $current[$key] = ['v' => $v, 't' => $t];

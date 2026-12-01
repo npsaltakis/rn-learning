@@ -167,3 +167,16 @@ body.dash {
 .search-snippet { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
 .search-snippet mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--text); border-radius: 3px; padding: 0 2px; }
 [data-review-link].has-review { font-weight: 600; }
+
+/* Σειρά ημερών (tools/streak.js) */
+.streak { margin-top: 14px; }
+.streak-main { font-weight: 700; font-size: 1rem; }
+.streak-main .hint { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+.streak-sub { font-size: 0.8rem; color: var(--muted); margin: 2px 0 6px; }
+.streak-days { display: flex; gap: 4px; flex-wrap: wrap; }
+.streak-days span {
+  width: 14px; height: 14px; border-radius: 4px;
+  background: var(--inline-bg); border: 1px solid var(--border);
+}
+.streak-days span.on { background: #f97316; border-color: #f97316; }
+.streak-days span.today { outline: 2px solid var(--accent); outline-offset: 1px; }

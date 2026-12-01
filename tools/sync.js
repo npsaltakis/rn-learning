@@ -65,6 +65,8 @@
       let changedHere = false;
       for (const [k, e] of Object.entries(data.state || {})) {
         if (!e || typeof e.t !== "number") continue;
+        // Οι μέρες μελέτης ενώνονται πάντα (ο server κάνει ένωση, η χρονοσφραγίδα δεν αρκεί)
+        if (k === "rn-learning/days") { if (S.applyRemote(k, e.v, e.t)) changedHere = true; continue; }
         if ((m[k] || 0) >= e.t) continue;
         if (S.applyRemote(k, e.v, e.t)) changedHere = true;
       }

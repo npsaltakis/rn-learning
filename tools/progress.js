@@ -36,6 +36,7 @@ document.addEventListener("change", async (e) => {
     }
     const data = await res.json();
     if (!data.ok) throw new Error(data.error);
+    window.rnStore?.markDay(); // μετράει στη «Σειρά ημερών»
     location.reload();
   } catch (err) {
     box.checked = !box.checked;
