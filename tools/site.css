@@ -9,6 +9,11 @@
   --border: #d8dee4;
   --code-bg: #0d1117;
   --inline-bg: #eef1f4;
+  --ok-text: #1a7f37;      /* πράσινο κείμενο, ≥4.5:1 στο φόντο */
+  --ok-bg: #1a7f37;        /* πράσινο φόντο για λευκά γράμματα (5:1) */
+  --ok-bg-hover: #116329;
+  --warn-text: #9a6700;
+  --danger-text: #cf222e;
 }
 :root[data-theme="dark"] {
     --bg: #0f1115;
@@ -19,6 +24,9 @@
     --border: #2d333b;
     --code-bg: #0d1117;
     --inline-bg: #262c36;
+    --ok-text: #3fb950;
+    --warn-text: #d29922;
+    --danger-text: #ff7b72;
   }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -30,6 +38,9 @@
     --border: #2d333b;
     --code-bg: #0d1117;
     --inline-bg: #262c36;
+    --ok-text: #3fb950;
+    --warn-text: #d29922;
+    --danger-text: #ff7b72;
   }
 }
 
@@ -100,12 +111,12 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
   body { font-size: 16px; }
 }
 /* Checkbox «ολοκληρώθηκε» */
-.done-box { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.done-box { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; min-width: 24px; min-height: 24px; }
 .done-box input { transform: scale(1.2); accent-color: #2da44e; cursor: pointer; margin: 0; }
 .done-box input:disabled { cursor: wait; opacity: 0.5; }
 .lesson-done { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
 .lesson-done .done-box { font-weight: 600; font-size: 1.05rem; padding: 10px 16px; border: 2px solid var(--border); border-radius: 10px; }
-.lesson-done .done-box.is-done { border-color: #2da44e; color: #2da44e; }
+.lesson-done .done-box.is-done { border-color: #2da44e; color: var(--ok-text); }
 
 /* Κουμπί dark / light */
 .theme-toggle {
@@ -113,6 +124,7 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
   width: 44px; height: 44px; border-radius: 50%;
   border: 1px solid var(--border); background: var(--card);
   font-size: 20px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  color: var(--text);
 }
 .theme-toggle:hover { transform: scale(1.08); }
 
@@ -123,12 +135,12 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
   position: absolute; top: 8px; right: 8px;
   font: 600 12px/1 system-ui, sans-serif;
   padding: 6px 10px; border-radius: 6px; cursor: pointer;
-  color: #e6edf3; background: rgba(255,255,255,.08);
+  color: #e6edf3; background: #1f242c; /* πάντα πάνω στο σκούρο φόντο του κώδικα */
   border: 1px solid rgba(255,255,255,.18);
-  opacity: .75; transition: opacity .15s, background .15s;
+  transition: background .15s;
 }
 .code-wrap:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
-.copy-btn:hover { background: rgba(255,255,255,.16); }
+.copy-btn:hover { background: #2d333b; }
 .copy-btn.copied { color: #7ee787; border-color: #7ee787; }
 
 /* Κουίζ εβδομάδας */
@@ -160,11 +172,11 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
 .expl p:last-child { margin-bottom: 0; }
 .quiz-result { text-align: center; padding: 18px; border: 2px solid var(--accent); border-radius: 12px; }
 .quiz-result .score { font-size: 2.2rem; font-weight: 700; }
-.quiz-result .retry { margin-top: 8px; cursor: pointer; border: 0; font: 600 1rem/1 system-ui, sans-serif; padding: 12px 20px; border-radius: 10px; background: #2da44e; color: #fff; }
+.quiz-result .retry { margin-top: 8px; cursor: pointer; border: 0; font: 600 1rem/1 system-ui, sans-serif; padding: 12px 20px; border-radius: 10px; background: var(--ok-bg); color: #fff; }
 .quiz-result:not([hidden]) { margin-bottom: 16px; }
 .quiz-li a { font-weight: 600; }
 .quiz-score { color: var(--muted); font-size: .85em; margin-left: 4px; }
-.quiz-score.perfect { color: #2da44e; }
+.quiz-score.perfect { color: var(--ok-text); }
 
 /* Μπάρα προόδου διαβάσματος (tools/readbar.js) */
 .readbar {
@@ -182,7 +194,7 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
   box-shadow: 0 2px 8px rgba(0,0,0,.15);
   font-variant-numeric: tabular-nums; pointer-events: none;
 }
-.readbar.is-done .readbar-pct { color: #1a7f37; }
+.readbar.is-done .readbar-pct { color: var(--ok-text); }
 .readbar + .top { top: 4px; }
 @media (prefers-reduced-motion: reduce) { .readbar-now { transition: none; } }
 
@@ -207,7 +219,7 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
 }
 
 /* Κινητό: η πλοήγηση μένει σε μία γραμμή */
-.top a, .bottom a { white-space: nowrap; }
+.top a, .bottom a { white-space: nowrap; display: inline-flex; align-items: center; min-height: 24px; }
 @media (max-width: 480px) {
   .top, .bottom { font-size: 0.8rem; gap: 6px; padding: 10px 12px; align-items: center; }
 }

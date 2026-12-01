@@ -525,7 +525,7 @@ ${common("")}
 <header class="top"><a href="index.html">← Πρόγραμμα</a><span>📖 Λεξικό</span><span></span></header>
 <main class="glossary">
   <h1>📖 Λεξικό όρων</h1>
-  <input id="q" type="search" placeholder="Αναζήτηση… (π.χ. map, state, ?? , RLS)" autofocus autocomplete="off">
+  <input id="q" type="search" placeholder="Αναζήτηση… (π.χ. map, state, ?? , RLS)" aria-label="Αναζήτηση στο λεξικό" autofocus autocomplete="off">
   <nav class="chips">${cats.map((c) => `<a href="#${slug(c.name)}">${c.name}</a>`).join("")}</nav>
   <p id="count" class="muted">${termCount} όροι</p>
   ${catHtml.join("\n")}
