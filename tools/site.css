@@ -165,3 +165,23 @@ li > input[type="checkbox"] { transform: scale(1.2); margin-right: 8px; accent-c
 .quiz-li a { font-weight: 600; }
 .quiz-score { color: var(--muted); font-size: .85em; margin-left: 4px; }
 .quiz-score.perfect { color: #2da44e; }
+
+/* Μπάρα προόδου διαβάσματος (tools/readbar.js) */
+.readbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 60;
+  background: var(--inline-bg);
+}
+.readbar-best, .readbar-now { position: absolute; top: 0; left: 0; height: 100%; width: 0; }
+.readbar-best { background: var(--accent); opacity: .3; }
+.readbar-now { background: var(--accent); transition: width .1s linear; }
+.readbar.is-done .readbar-best, .readbar.is-done .readbar-now { background: #1a7f37; }
+.readbar-pct {
+  position: fixed; left: 16px; bottom: 16px;
+  font-size: .8rem; line-height: 1; color: var(--muted);
+  background: var(--card); padding: 8px 10px; border-radius: 99px; border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.readbar.is-done .readbar-pct { color: #1a7f37; }
+.readbar + .top { top: 4px; }
+@media (prefers-reduced-motion: reduce) { .readbar-now { transition: none; } }
