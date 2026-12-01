@@ -34,7 +34,7 @@ Every week has 5 lessons plus a weekend project (120 in total). Each lesson is *
 
 | I want to… | Open |
 |---|---|
-| see where I am | **https://rn-learning.ddev.site** (or double-click `index.html`) |
+| see where I am | the site on the VPS, or locally **https://rn-learning.ddev.site** after `npm run site` |
 | mark a day as done | click the checkbox on the dashboard or at the end of a lesson (needs a server, see below) |
 | test myself on a week | the «📝 Κουίζ εβδομάδας» link under each week on the dashboard (best score is remembered) |
 | look up a term (e.g. `??`, `useEffect`, RLS) | **`glossary.html`**: searchable glossary (111 terms). New terms go in [`GLOSSARY.md`](GLOSSARY.md) |
@@ -46,7 +46,9 @@ Every week has 5 lessons plus a weekend project (120 in total). Each lesson is *
 - **The journey:** the 10 phases of the course and the progress of each
 - All 20 weeks, with ✅ / ▶️ / ⬜ for every day
 
-Every lesson is also an **HTML page** with syntax highlighting and Previous / Next buttons. No internet or `npm install` needed to read them.
+Every lesson is also an **HTML page** with syntax highlighting and Previous / Next buttons.
+
+**The HTML pages are not in git.** `npm run site` generates them from the Markdown sources (the VPS does this on every deploy). After a fresh clone or `git pull`, run `npm install` and `npm run site` before opening them locally.
 
 🌙 / ☀️ The button in the bottom-right corner switches between dark and light mode and remembers your choice.
 
@@ -60,6 +62,24 @@ cd rn-learning
 npm install
 ```
 
+### 🏗️ Generate the HTML pages
+
+The HTML pages (dashboard, lessons, quizzes, step guides, glossary) are **not in git**. They are generated from the Markdown sources. Without this step the folder has no pages to open.
+
+```bash
+npm install      # once, and whenever package.json changes
+npm run site     # generates every page
+```
+
+Run `npm run site` again:
+- after `git clone` or `git pull`
+- after editing a lesson (`README.md`), `PROGRAM.md`, `GLOSSARY.md`, a quiz (`QUIZ.md`) or a step guide (`guide.src.html`)
+- after changing anything in `tools/`
+
+It prints a summary when it is done, e.g. `✅ 120 μαθήματα + dashboard`. The pages it writes (`index.html`, `glossary.html`, `weekXX/*/index.html`, `weekXX/weekend/guide.html`, `tools/hljs.css`) are listed in `.gitignore`, so they never get committed.
+
+On the **VPS** this runs automatically on every deploy, with your progress file: see [DEPLOY.md](DEPLOY.md).
+
 **Ticking days from the page** needs a small PHP server, because `api/toggle.php` saves the tick and rebuilds all pages.
 
 **Progress is never stored in git.** `PROGRAM.md` keeps every box as `[ ]`. Ticks go to a JSON file instead: on the VPS the file set by `RN_PROGRESS_FILE` (outside the code), locally `progress.local.json` in the repo root (git-ignored).
@@ -72,7 +92,7 @@ Then open **https://rn-learning.ddev.site**.
 
 With **WAMP / XAMPP**: clone into your web root (e.g. `C:\wamp64\www\rn-learning`), run `npm install`, and open **http://localhost/rn-learning/**. Node.js must be installed (the endpoint also looks in `C:\Program Files\nodejs\`).
 
-**Without a server** (double-click `index.html`): pages open fine, but the checkboxes don't save.
+**Without a server** (double-click `index.html` after `npm run site`): pages open fine, but the checkboxes don't save.
 
 **On a public server (VPS)** the endpoint is locked with a key. When `RN_PROGRESS_FILE` is set, `api/toggle.php` only accepts requests that send the right key, and refuses everything (HTTP 503) until a key exists. The server keeps only a hash of the key, in a file named `.rn-api-key` next to the progress file. That file lives outside the release folders, so it survives every deploy. To set or change the key, run this once on the VPS, in the folder of the progress file:
 ```bash
@@ -92,7 +112,7 @@ Full deploy steps (releases, key, checks, rollback): **[DEPLOY.md](DEPLOY.md)**.
 | `node week01/day01/index.js` | runs a JavaScript exercise |
 | `node week02/day01/index.ts` | runs a TypeScript exercise (Node 24 runs `.ts` directly) |
 | `npm run check` | type-checks all TypeScript exercises (`tsc --noEmit`) |
-| `npm run site` | rebuilds the HTML pages and the dashboard |
+| `npm run site` | generates the HTML pages and the dashboard (not in git) |
 
 ---
 
@@ -102,17 +122,17 @@ Full deploy steps (releases, key, checks, rollback): **[DEPLOY.md](DEPLOY.md)**.
 rn-learning/
 ├── PROGRAM.md              ← the curriculum (all boxes stay [ ]: progress lives outside git)
 ├── GLOSSARY.md             ← the glossary (→ glossary.html)
-├── index.html              ← dashboard (generated)
+├── index.html              ← dashboard (generated, not in git)
 ├── week01/
 │   ├── day01/
 │   │   ├── README.md       ← theory + exercise
-│   │   ├── index.html      ← the same lesson for the browser (generated)
+│   │   ├── index.html      ← the same lesson for the browser (generated, not in git)
 │   │   └── index.js        ← my solution
 │   ├── day02/ … day05/
 │   └── weekend/            ← the weekend project
 │       ├── README.md       ← the assignment
 │       ├── guide.src.html  ← step guide, content only (edit this one)
-│       └── guide.html      ← the step guide page (generated)
+│       └── guide.html      ← the step guide page (generated, not in git)
 ├── week02/ … week20/
 ├── projects/               ← the apps (created along the way)
 │   ├── react-lab/          ← weeks 3–5: React practice (Vite)
@@ -128,6 +148,7 @@ rn-learning/
 ## 🔁 Daily routine
 ```bash
 git pull                         # before you start
+npm run site                     # regenerate the HTML pages (only if you open them locally)
 # … read the lesson, write the exercise …
 git add .
 git commit -m "Week 1 – Day 2"

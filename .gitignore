@@ -11,3 +11,11 @@ Thumbs.db
 
 # Η πρόοδος δεν μπαίνει στο git (τοπικά checkboxes)
 progress.local.json
+
+# Σελίδες που φτιάχνει το npm run site (tools/build-site.mjs). Δεν μπαίνουν στο git:
+# το VPS τις φτιάχνει σε κάθε deploy, τοπικά τρέξε npm run site.
+/index.html
+/glossary.html
+/week*/*/index.html
+/week*/weekend/guide.html
+/tools/hljs.css
