@@ -23,7 +23,7 @@ const App = () => {
       <button onClick={() => handleAdd("demooooooooooooo")}>Add todo</button>
       {todos.map((todo) => (
         <div key={todo.id}>
-          {todo.text}
+          {todo.id} = {todo.text}
         </div>
       ))}
     </div>
