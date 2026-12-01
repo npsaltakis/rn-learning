@@ -102,4 +102,4 @@ app.json + plugins  ──prebuild──▶  android/ + ios/  ──build──�
 7. **Bonus:** με `eas build:list` δες όλα τα builds σου, και ρίξε μια ματιά στο expo.dev → Builds.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 19 – Μέρα 1"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 19 – Μέρα 1"`, `git push`.

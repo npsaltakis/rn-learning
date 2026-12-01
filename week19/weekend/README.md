@@ -57,4 +57,4 @@ git push --tags
 ```
 
 ## Κλείσιμο
-Τσέκαρε το Σ/Κ στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 19 – Movies App v1.1.0"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και κάνε `git add .`, `git commit -m "Εβδ. 19 – Movies App v1.1.0"`, `git push`.

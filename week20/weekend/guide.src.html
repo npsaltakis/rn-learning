@@ -1,0 +1,117 @@
+<!-- title: Κυκλοφορία και portfolio -->
+<!-- Πηγή του οδηγού. Το guide.html το φτιάχνει το npm run site: άλλαξε ΑΥΤΟ το αρχείο. -->
+<h1>🧭 Κυκλοφορία και portfolio, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις έτοιμο στο GitHub ή στο κινητό, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Ξεκίνημα</h2>
+  <p class="goal">Στόχος: να έχεις μαζεμένο το υλικό πριν αρχίσεις να γράφεις.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Και οι δύο apps (<code>movies-app</code> και η δική σου της Εβδ. 20) τρέχουν στο κινητό σου.</span></label></li>
+    <li><label><input type="checkbox"><span>Βρες την εγγραφή οθόνης της Εβδ. 15 και τα screenshots του Maestro, αν τα έβγαλες (Εβδ. 18 · Μ5).</span></label></li>
+    <li><label><input type="checkbox"><span>Έχεις δίπλα σου το σχέδιο της Εβδ. 20 · Μ1 (MoSCoW, οθόνες, δεδομένα).</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ποιος θα διαβάσει αυτά τα README; Ένας φίλος, ένας recruiter, εσύ σε έναν χρόνο; Τι θέλει να δει ο καθένας στα πρώτα δέκα δευτερόλεπτα;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> README του Movies App</h2>
+  <p class="goal">Στόχος: το <code>projects/movies-app/README.md</code> εξηγεί την app σε μια ματιά.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Τίτλος και μία πρόταση για το τι κάνει.</span></label></li>
+    <li><label><input type="checkbox"><span>Ενότητα «Λειτουργίες» με ό,τι βλέπει ο χρήστης, όχι με ονόματα βιβλιοθηκών.</span></label></li>
+    <li><label><input type="checkbox"><span>Ενότητα «Τεχνολογίες» σε μία γραμμή.</span></label></li>
+    <li><label><input type="checkbox"><span>Ενότητα «Τι έμαθα»: 2–3 προτάσεις για το πιο δύσκολο πρόβλημα και πώς το έλυσες.</span></label></li>
+    <li><label><input type="checkbox"><span>Σύνδεσμοι στο <code>CHANGELOG.md</code> και στο <code>TESTING.md</code>, αν τα έφτιαξες.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Για το «Τι έμαθα», ξεφύλλισε τα commits σου. Ψάξε στο git log το commit που σου πήρε τις περισσότερες προσπάθειες. Εκεί είναι η ιστορία σου.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν γράψεις οδηγίες εγκατάστασης, γράψε ποιες μεταβλητές χρειάζονται, όχι τις τιμές τους. Κανένα URL με κλειδί, token ή κωδικός δοκιμαστικού λογαριασμού μέσα στο README.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> README της δικής σου app</h2>
+  <p class="goal">Στόχος: το <code>projects/&lt;η-app-σου&gt;/README.md</code> στέκεται μόνο του.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η πρόταση «Η ___ βοηθάει ___ να ___» από τη Μ1 γίνεται η πρώτη γραμμή.</span></label></li>
+    <li><label><input type="checkbox"><span>Λειτουργίες: τα «Must» που δουλεύουν.</span></label></li>
+    <li><label><input type="checkbox"><span>Μια μικρή ενότητα «Επόμενα» με τα «Should» και «Could».</span></label></li>
+    <li><label><input type="checkbox"><span>«Τεχνολογίες» και «Τι έμαθα», όπως στο Movies App.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι έκανες διαφορετικά στη δεύτερη app επειδή είχες ήδη φτιάξει την πρώτη; Αυτό είναι καλό υλικό για το «Τι έμαθα».</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> Screenshots και βίντεο</h2>
+  <p class="goal">Στόχος: 3–4 εικόνες δίπλα δίπλα και ένα σύντομο βίντεο ή GIF σε κάθε README.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Διάλεξε τις 3–4 οθόνες που δείχνουν καλύτερα την app.</span></label></li>
+    <li><label><input type="checkbox"><span>Βάλε τις εικόνες σε φάκελο μέσα στο project και σύνδεσέ τες στο README με σχετικά paths.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι εικόνες εμφανίζονται δίπλα δίπλα στο GitHub, με λογικό μέγεθος.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα σύντομο βίντεο ή GIF από την εγγραφή οθόνης, μικρό σε μέγεθος αρχείου.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε πώς βάζεις εικόνες σε GitHub Markdown με συγκεκριμένο πλάτος (το Markdown δέχεται και απλή HTML). Για το GIF, ψάξε ένα εργαλείο μετατροπής βίντεο σε GIF και κόψε τη διάρκεια.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Κοίτα κάθε εικόνα πριν την ανεβάσεις: email, ειδοποιήσεις, ώρα, ονόματα φίλων σε κριτικές ή κάτι προσωπικό στο βάθος. Χρησιμοποίησε τον λογαριασμό tests για τα screenshots.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> Κυκλοφορία (αν θες)</h2>
+  <p class="goal">Στόχος: να αποφασίσεις πώς φτάνει η app σε άλλους ανθρώπους, και να το κάνεις με ασφάλεια.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Διάλεξε δρόμο: Play Console ή απλό APK σε φίλους.</span></label></li>
+    <li><label><input type="checkbox"><span>Play Console: Internal, μετά Closed testing με 12 δοκιμαστές για 14 μέρες, μετά Production (Εβδ. 10).</span></label></li>
+    <li><label><input type="checkbox"><span>Η καταχώριση έχει περιγραφή, screenshots, πολιτική απορρήτου και δήλωση για τα δεδομένα που μαζεύεις.</span></label></li>
+    <li><label><input type="checkbox"><span>APK: το έφτιαξες με το preview profile και το δοκίμασες σε κινητό που δεν είναι το δικό σου.</span></label></li>
+    <li><label><input type="checkbox"><span>Κλειδιά υπογραφής, service account keys και κωδικοί λογαριασμών μένουν εκτός git. Δεν τα επικολλάς ποτέ σε README, chat ή issue.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Το EAS κρατάει το keystore για σένα (Εβδ. 10 · Μ2). Ψάξε στο Play Console τις ενότητες «App content» και «Data safety» για το τι ζητάει το store. Θυμήσου ότι το Movies App έχει περιεχόμενο από χρήστες, άρα θέλει και τρόπο αναφοράς (Εβδ. 17).</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Πριν κάνεις public το repo, ψάξε στο ιστορικό του git για token ή κλειδιά. Αν κάποιο υπήρξε ποτέ σε commit, θεώρησέ το διαρρεύσαν: ανανέωσέ το στην υπηρεσία που το έδωσε, μην αρκεστείς στο να σβήσεις το αρχείο.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> Αναδρομή: retro.md</h2>
+  <p class="goal">Στόχος: ειλικρινείς απαντήσεις στις τέσσερις ερωτήσεις, γραμμένες για τον εαυτό σου.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Φτιάξε το <code>week20/weekend/retro.md</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Τι ήταν το πιο δύσκολο σε αυτούς τους 5 μήνες.</span></label></li>
+    <li><label><input type="checkbox"><span>Τι σου άρεσε περισσότερο.</span></label></li>
+    <li><label><input type="checkbox"><span>Τι θα έκανες διαφορετικά αν ξεκινούσες ξανά.</span></label></li>
+    <li><label><input type="checkbox"><span>Τι θέλεις να μάθεις μετά.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Άνοιξε το <code>PROGRAM.md</code> και ξεφύλλισε τις εβδομάδες. Ποια εβδομάδα σου πήρε τον περισσότερο χρόνο; Ποια ήθελες να κρατήσει περισσότερο;</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν ένας φίλος ξεκινούσε αύριο το ίδιο πρόγραμμα, ποια μία συμβουλή θα του έδινες;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> Τι έμαθες σε 20 εβδομάδες</h2>
+  <p class="goal">Στόχος: να ξέρεις ποια θέματα κατέχεις και ποια θες να ξαναδείς.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Διάβασε τη λίστα του Μέρους 1 και του Μέρους 2 στην εκφώνηση.</span></label></li>
+    <li><label><input type="checkbox"><span>Σημείωσε στο <code>retro.md</code> τρία θέματα που νιώθεις σίγουρος.</span></label></li>
+    <li><label><input type="checkbox"><span>Σημείωσε τρία θέματα που θες να ξαναδείς, με την εβδομάδα που τα δίδαξε.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Μπορείς να εξηγήσεις με δικά σου λόγια, χωρίς να κοιτάξεις, γιατί υπάρχει η RLS ή τι κάνει το <code>queryKey</code>; Αν όχι, αυτά πάνε στη δεύτερη λίστα.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> Επόμενα βήματα</h2>
+  <p class="goal">Στόχος: να φύγεις με ένα συγκεκριμένο επόμενο βήμα, όχι με μια γενική ιδέα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Διάλεξε ένα από τα «Επόμενα βήματα» της εκφώνησης.</span></label></li>
+    <li><label><input type="checkbox"><span>Γράψε στο <code>retro.md</code> ποιο είναι το πρώτο μικρό κομμάτι του και πότε θα το κάνεις.</span></label></li>
+    <li><label><input type="checkbox"><span>Αν διάλεξες AI ή πληρωμές: σημείωσε ότι τα κλειδιά τους μένουν σε Edge Function, όπως το TMDB (Εβδ. 17 · Μ5).</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι είναι πιο χρήσιμο για σένα τώρα: να βαθύνεις σε μία από τις δύο apps σου, ή να ξεκινήσεις κάτι καινούριο;</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Και τα δύο README φαίνονται σωστά στο GitHub, με εικόνες και βίντεο ή GIF.</span></label></li>
+    <li><label><input type="checkbox"><span>Κανένα μυστικό ή προσωπικό στοιχείο σε README, screenshots ή ιστορικό του git.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>retro.md</code> έχει απαντήσεις και στις τέσσερις ερωτήσεις, και ένα συγκεκριμένο επόμενο βήμα.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες το τελευταίο «Το ολοκλήρωσα» 🏁 στη σελίδα του Σ/Κ και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+

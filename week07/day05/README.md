@@ -187,4 +187,4 @@ const yearNumber = year ? Number(year) : undefined;
 7. **Bonus:** κουμπί «Κοινοποίηση» με το ενσωματωμένο `Share` του `react-native`: `Share.share({ message: "Δες το Rocky!" })`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 7 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 7 – Μέρα 5"`, `git push`.

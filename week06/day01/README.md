@@ -190,5 +190,5 @@ export default function Index() {
 6. **Bonus:** άνοιξε το `app.json` και άλλαξε το `"name"` σε κάτι δικό σου.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 1: πρώτη app!"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 1: πρώτη app!"`, `git push`.
 Στη δουλειά, μετά το `git pull`: `cd projects/rn-lab` και `npm install` μία φορά.

@@ -1,0 +1,138 @@
+<!-- title: Σινεμά κοντά μου -->
+<!-- Πηγή του οδηγού. Το guide.html το φτιάχνει το npm run site: άλλαξε ΑΥΤΟ το αρχείο. -->
+<h1>🧭 Σινεμά κοντά μου, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο κινητό, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Ξεκίνημα</h2>
+  <p class="goal">Στόχος: να έχεις έτοιμες τις βιβλιοθήκες και μπροστά σου ό,τι έφτιαξες στο <code>rn-lab</code> την Εβδ. 16 · Μ1.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Βεβαιώσου ότι το <code>movies-app</code> έχει τα <code>expo-location</code>, <code>react-native-maps</code> και <code>expo-haptics</code>, εγκατεστημένα με <code>npx expo install</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Άνοιξε την οθόνη χάρτη της Μ1 στο <code>rn-lab</code>. Από εκεί θα μεταφέρεις τη λογική.</span></label></li>
+    <li><label><input type="checkbox"><span>Σχεδίασε στο χαρτί ποια αρχεία θα φτιάξεις: οθόνη tab, συνάρτηση που φέρνει σινεμά, συνάρτηση απόστασης, components για λίστα και λεπτομέρειες.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Στο <code>rn-lab</code> όλα ήταν μάλλον σε ένα αρχείο. Τι θα ξαναχρησιμοποιούσες αλλού στο Movies App, και άρα αξίζει να βγει σε δικό του αρχείο;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> Το tab «Κοντά μου»</h2>
+  <p class="goal">Στόχος: νέο tab με εικονίδιο <code>location</code> που ανοίγει μια κενή οθόνη.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Πρόσθεσε το αρχείο της οθόνης στον φάκελο των tabs.</span></label></li>
+    <li><label><input type="checkbox"><span>Δήλωσέ το στο layout των tabs με τίτλο «Κοντά μου» και εικονίδιο <code>location</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Η σειρά των tabs έχει νόημα για τον χρήστη.</span></label></li>
+    <li><label><input type="checkbox"><span>Το εικονίδιο έχει σωστό <code>accessibilityLabel</code> (Εβδ. 14 · Μ5).</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Δες πώς δήλωσες τα υπόλοιπα tabs στο layout τους και κάνε το ίδιο. Τα εικονίδια έρχονται από τη βιβλιοθήκη που χρησιμοποιείς ήδη (Εβδ. 14 · Μ2).</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> Άδεια τοποθεσίας</h2>
+  <p class="goal">Στόχος: να ζητάς άδεια όταν ανοίγει το tab και να φέρεσαι ευγενικά αν ο χρήστης αρνηθεί.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η άδεια ζητείται τη στιγμή που ανοίγει το tab, όχι στην εκκίνηση της app.</span></label></li>
+    <li><label><input type="checkbox"><span>Όσο περιμένεις άδεια και θέση, φαίνεται κατάσταση φόρτωσης.</span></label></li>
+    <li><label><input type="checkbox"><span>Αν ο χρήστης αρνηθεί: φιλικό μήνυμα που εξηγεί γιατί τη χρειάζεσαι, και κουμπί «Ρυθμίσεις».</span></label></li>
+    <li><label><input type="checkbox"><span>Αν δώσει άδεια από τις ρυθμίσεις και γυρίσει, η οθόνη το καταλαβαίνει.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε <code>requestForegroundPermissionsAsync</code> και <code>Linking.openSettings</code> (Εβδ. 16 · Μ1). Για να ξαναελέγχεις όταν ο χρήστης επιστρέφει στην app, ψάξε το <code>AppState</code> ή το <code>useFocusEffect</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί η άδεια ζητείται μόλις ανοίξει το tab και όχι στην πρώτη οθόνη της app; Πώς νιώθεις εσύ όταν μια app σού ζητάει τοποθεσία πριν καν τη δεις;</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν ο χρήστης έχει αρνηθεί οριστικά, το σύστημα δεν ξαναδείχνει το παράθυρο άδειας. Η μόνη λύση είναι οι ρυθμίσεις, γι' αυτό το κουμπί δεν είναι διακόσμηση.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> Τα σινεμά από το Overpass</h2>
+  <p class="goal">Στόχος: λίστα σινεμά σε ακτίνα 10 χλμ., μέσα σε <code>useQuery</code>, χωρίς περιττά νέα αιτήματα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Μια συνάρτηση φέρνει από το Overpass τα σινεμά γύρω από μια θέση, σε ακτίνα 10 χλμ.</span></label></li>
+    <li><label><input type="checkbox"><span>Μετατρέπει την απάντηση σε δικό σου τύπο: id, όνομα, συντεταγμένες, προαιρετική ιστοσελίδα.</span></label></li>
+    <li><label><input type="checkbox"><span>Καλείται μέσα σε <code>useQuery</code> με το key της εκφώνησης, που έχει στρογγυλεμένες συντεταγμένες.</span></label></li>
+    <li><label><input type="checkbox"><span>Το query δεν τρέχει όσο δεν έχεις ακόμα θέση.</span></label></li>
+    <li><label><input type="checkbox"><span>Σινεμά χωρίς όνομα έχουν μια λογική προεπιλογή ή φεύγουν από τη λίστα.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Η Εβδ. 16 · Μ1 έχει το ερώτημα για 5 χλμ.: βρες πού ορίζεται η ακτίνα. Για να περιμένει το query τη θέση, ψάξε την επιλογή <code>enabled</code> του TanStack Query.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί στρογγυλεύεις τις συντεταγμένες στο key; Πόσα μέτρα περίπου είναι το δεύτερο δεκαδικό ψηφίο, και τι θα γινόταν αν έβαζες ολόκληρες τις τιμές;</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το Overpass είναι δωρεάν δημόσια υπηρεσία και μερικές φορές αργεί ή απορρίπτει αιτήματα. Χειρίσου την κατάσταση σφάλματος του query με μήνυμα και κουμπί «Δοκίμασε ξανά».</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> Ο χάρτης</h2>
+  <p class="goal">Στόχος: χάρτης γύρω από τη θέση σου, ένα marker για κάθε σινεμά, και κουμπί «📍 Η θέση μου».</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ο χάρτης ξεκινά κεντραρισμένος στη θέση σου και τη δείχνει.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα <code>Marker</code> για κάθε σινεμά, με το όνομά του.</span></label></li>
+    <li><label><input type="checkbox"><span>Το κουμπί «📍 Η θέση μου» φέρνει τον χάρτη πίσω στη θέση σου με ομαλή κίνηση.</span></label></li>
+    <li><label><input type="checkbox"><span>Το κουμπί είναι <code>IconButton</code> από το UI kit σου, με label για τον αναγνώστη οθόνης.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε <code>showsUserLocation</code>, το ref του <code>MapView</code> και το <code>animateToRegion</code> (Εβδ. 16 · Μ1).</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι σημαίνουν τα <code>latitudeDelta</code> και <code>longitudeDelta</code>; Πόσο «ζουμ» θες για να φαίνονται σινεμά σε ακτίνα 10 χλμ.;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> Η λίστα σε bottom sheet</h2>
+  <p class="goal">Στόχος: λίστα ταξινομημένη κατά απόσταση, που φέρνει τον χάρτη στο σινεμά όταν την πατάς.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ένα bottom sheet πάνω από τον χάρτη, όπως στην Εβδ. 14 · Μ3, με δύο ύψη.</span></label></li>
+    <li><label><input type="checkbox"><span>Για κάθε σινεμά υπολογίζεις την απόσταση από τη θέση σου.</span></label></li>
+    <li><label><input type="checkbox"><span>Η λίστα είναι ταξινομημένη από το πιο κοντινό.</span></label></li>
+    <li><label><input type="checkbox"><span>Η απόσταση φαίνεται με ελληνική μορφή, π.χ. «1,2 χλμ.».</span></label></li>
+    <li><label><input type="checkbox"><span>Πάτημα σε γραμμή: ο χάρτης πηγαίνει στο σινεμά και γίνεται δόνηση <code>selectionAsync</code>.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Η συνάρτηση απόστασης είναι στην Εβδ. 16 · Μ1. Για τη μορφή του αριθμού ψάξε <code>toLocaleString</code> ή <code>Intl.NumberFormat</code> με locale <code>el-GR</code>. Μέσα στο sheet ψάξε τη λίστα που προσφέρει η ίδια η <code>@gorhom/bottom-sheet</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Πού υπολογίζεις την απόσταση και την ταξινόμηση: μέσα στη συνάρτηση που φέρνει τα δεδομένα, ή στο component; Τι γίνεται με το καθένα όταν μετακινηθείς λίγα μέτρα χωρίς να αλλάξει το key;</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το <code>sort</code> αλλάζει τον πίνακα που του δίνεις. Αν ταξινομήσεις απευθείας τα δεδομένα του query, αλλάζεις το cache. Δούλεψε σε αντίγραφο.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> Λεπτομέρειες σινεμά</h2>
+  <p class="goal">Στόχος: όνομα, απόσταση και τρία κουμπιά: «Οδηγίες», «Ιστοσελίδα», «Κοινοποίηση».</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Αποφάσισε: λεπτομέρειες μέσα στο sheet ή σε νέα οθόνη. Και τα δύο είναι σωστά.</span></label></li>
+    <li><label><input type="checkbox"><span>Φαίνονται όνομα και απόσταση.</span></label></li>
+    <li><label><input type="checkbox"><span>«Οδηγίες» ανοίγει τους χάρτες του κινητού στο σινεμά.</span></label></li>
+    <li><label><input type="checkbox"><span>«Ιστοσελίδα» φαίνεται μόνο αν το σινεμά έχει <code>tags.website</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>«Κοινοποίηση» στέλνει όνομα και link χάρτη μέσω του <code>Share</code>.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Όλα είναι στην Εβδ. 16 · Μ2: <code>Linking.openURL</code> για χάρτες, <code>expo-web-browser</code> για την ιστοσελίδα, <code>Share</code> για κοινοποίηση. Για οδηγίες ψάξε τις παραμέτρους του Google Maps URL για «directions».</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Στο iPhone θέλει ο χρήστης να ανοίξουν οι Apple Maps ή οι Google Maps; Ψάξε το <code>Platform.OS</code> και το <code>canOpenURL</code>.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> Χωρίς internet</h2>
+  <p class="goal">Στόχος: η τελευταία λίστα σινεμά να φαίνεται και offline, με την μπάρα «Χωρίς σύνδεση».</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Άνοιξε το tab μία φορά με internet, ώστε να γεμίσει το cache.</span></label></li>
+    <li><label><input type="checkbox"><span>Κλείσε τελείως την app, βάλε το κινητό σε λειτουργία πτήσης και άνοιξέ την ξανά.</span></label></li>
+    <li><label><input type="checkbox"><span>Η λίστα φαίνεται από το persist της Εβδ. 16 · Μ4, και το <code>OfflineBanner</code> είναι ορατό.</span></label></li>
+    <li><label><input type="checkbox"><span>Δεν βγαίνει οθόνη σφάλματος επειδή απέτυχε η ανανέωση.</span></label></li>
+  </ul>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Αν η θέση σου άλλαξε λίγο και το key βγει διαφορετικό, το cache δεν θα βρεθεί. Και η τοποθεσία μπορεί να αργεί χωρίς δίκτυο. Ψάξε το <code>getLastKnownPositionAsync</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Ο χάρτης φαίνεται offline; Τα tiles του χάρτη δεν είναι μέρος του δικού σου cache. Τι βλέπει ο χρήστης, και φτάνει αυτό;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">8</span> Bonus: φίλτρο απόστασης</h2>
+  <p class="goal">Στόχος: chips «2 / 5 / 10 χλμ.» που περιορίζουν λίστα και markers.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Τρία <code>Chip</code> από το UI kit σου, το ένα επιλεγμένο.</span></label></li>
+    <li><label><input type="checkbox"><span>Η επιλογή φιλτράρει και τη λίστα και τα markers.</span></label></li>
+    <li><label><input type="checkbox"><span>Η αλλαγή φίλτρου δεν κάνει νέο αίτημα στο Overpass.</span></label></li>
+    <li><label><input type="checkbox"><span>Αν δεν μένει κανένα σινεμά, φαίνεται μήνυμα που προτείνει μεγαλύτερη ακτίνα.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί το φίλτρο δεν μπαίνει στο key του query; Τι έχεις ήδη στη μνήμη που σου αρκεί; Είναι το φιλτραρισμένο αποτέλεσμα state ή κάτι που υπολογίζεται;</p></details>
+  <details><summary>💡 Hint</summary><p>Το <code>accessibilityState</code> με <code>selected</code> λέει στον αναγνώστη οθόνης ποιο chip είναι ενεργό.</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Δοκίμασες και άρνηση και αποδοχή άδειας τοποθεσίας.</span></label></li>
+    <li><label><input type="checkbox"><span>Η λίστα είναι σωστά ταξινομημένη και το πάτημα κινεί τον χάρτη με δόνηση.</span></label></li>
+    <li><label><input type="checkbox"><span>«Οδηγίες», «Ιστοσελίδα» και «Κοινοποίηση» ανοίγουν αυτό που πρέπει.</span></label></li>
+    <li><label><input type="checkbox"><span>Σε λειτουργία πτήσης φαίνονται η τελευταία λίστα και η μπάρα «Χωρίς σύνδεση».</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+

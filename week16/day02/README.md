@@ -148,4 +148,4 @@ Linking.openURL(`https://www.youtube.com/watch?v=${video.key}`);
 6. **Bonus:** με `expo-calendar`, κουμπί «📅 Πρόσθεσε στο ημερολόγιο» για ταινίες που δεν έχουν βγει ακόμα (`release_date` στο μέλλον).
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 16 – Μέρα 2"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 16 – Μέρα 2"`, `git push`.

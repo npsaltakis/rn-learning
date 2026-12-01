@@ -109,4 +109,4 @@ link: cinelist://movie/1366, χωρίς σύνδεση
 7. **Bonus:** διάβασε τον οδηγό του Expo για universal links και γράψε στο `week16/day03/notes.md` τι θα χρειαζόσουν για το `https://cinelist.app`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 16 – Μέρα 3"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 16 – Μέρα 3"`, `git push`.

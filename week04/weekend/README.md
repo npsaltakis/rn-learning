@@ -47,4 +47,4 @@ src/
 Θυμήσου: τα δεδομένα κατεβαίνουν με props, τα events ανεβαίνουν με `on...` functions.
 
 ## Κλείσιμο
-Τσέκαρε το Σ/Κ στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 4 – Todo app"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και κάνε `git add .`, `git commit -m "Εβδ. 4 – Todo app"`, `git push`.

@@ -44,6 +44,6 @@ JavaScript · TypeScript · React · hooks · React Native · Expo · Expo Route
 Ξέρεις πλέον να φτιάχνεις και να βγάζεις μια app. Στο Μέρος 2 πας **σε βάθος**: JavaScript και TypeScript όπως τα ξέρουν οι senior, React performance, animations, χάρτες, realtime backend, tests, push notifications, ενημερώσεις «στον αέρα», και στο τέλος μια **δεύτερη app από το μηδέν**, δική σου.
 
 ## Κλείσιμο
-Τσέκαρε το κουτάκι στο `PROGRAM.md` 🏁 και κάνε `git add .`, `git commit -m "🎉 Τέλος Μέρους 1: Movies App v1.0.0"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» 🏁 στη σελίδα και κάνε `git add .`, `git commit -m "🎉 Τέλος Μέρους 1: Movies App v1.0.0"`, `git push`.
 
 **Συγχαρητήρια! Είσαι React Native developer.** 🚀 Τη Δευτέρα ξεκινάει το Μέρος 2.

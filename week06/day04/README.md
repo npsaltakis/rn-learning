@@ -272,4 +272,4 @@ const styles = StyleSheet.create({
 6. **Bonus:** όταν η ταινία είναι αγαπημένη (state), η κάρτα να παίρνει χρυσό περίγραμμα με `style={[styles.card, fav && styles.fav]}`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 4"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 4"`, `git push`.

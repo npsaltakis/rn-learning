@@ -221,4 +221,4 @@ import { useToggle } from "../hooks/useToggle";
 5. **Bonus:** κάνε το `useLocalStorage` generic (`<T,>`) ώστε να δουλεύει και με πίνακες, με `JSON.stringify` / `JSON.parse`. Χρησιμοποίησέ το στο Todo app.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 5 – Μέρα 2"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 5 – Μέρα 2"`, `git push`.

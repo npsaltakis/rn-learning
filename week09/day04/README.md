@@ -219,4 +219,4 @@ await supabase.from("favorites").insert({ movie_id: 1366, title: "Rocky", poster
 8. **Bonus:** στο Supabase, **Authentication → Users**: δες τον χρήστη σου. Φτιάξε και δεύτερο λογαριασμό.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 9 – Μέρα 4"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 9 – Μέρα 4"`, `git push`.

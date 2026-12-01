@@ -127,4 +127,4 @@ import { LinearTransition } from "react-native-reanimated";
 6. **Bonus:** δοκίμασε το `sharedTransitionTag` στην αφίσα (λίστα → λεπτομέρειες) και δες αν δουλεύει στην έκδοσή σου.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 15 – Μέρα 3"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 15 – Μέρα 3"`, `git push`.

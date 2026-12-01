@@ -177,4 +177,4 @@ return <MovieDetailsView movie={data} onFavorite={toggle} />;
 6. **Bonus:** φτιάξε ένα `Accordion` (ανοίγει/κλείνει ενότητες) ως compound component, με επιλογή «μόνο μία ανοιχτή τη φορά».
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 13 – Μέρα 3"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 13 – Μέρα 3"`, `git push`.

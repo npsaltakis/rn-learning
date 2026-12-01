@@ -1,0 +1,133 @@
+<!-- title: Οθόνη Προφίλ -->
+<!-- Πηγή του οδηγού. Το guide.html το φτιάχνει το npm run site: άλλαξε ΑΥΤΟ το αρχείο. -->
+<h1>🧭 Οθόνη «Προφίλ», οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο κινητό (Expo Go), και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Στήσιμο</h2>
+  <p class="goal">Στόχος: μια κενή οθόνη προφίλ που φαίνεται στο κινητό.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Φτιάξε το <code>app/profile.tsx</code> στο <code>rn-lab</code> με έναν τίτλο.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάνε προσωρινά το <code>app/index.tsx</code> να δείχνει την οθόνη προφίλ, όπως λέει η εκφώνηση.</span></label></li>
+    <li><label><input type="checkbox"><span>Τρέξε το Expo και δες τον τίτλο στο Expo Go.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι σημαίνει ένα re-export; Τι θα άλλαζε αν αντέγραφες όλο το περιεχόμενο του <code>profile.tsx</code> στο <code>index.tsx</code>;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> Τα δεδομένα σε ένα σημείο</h2>
+  <p class="goal">Στόχος: όλα τα στοιχεία του προφίλ σε ένα αντικείμενο στην αρχή του αρχείου.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ένας τύπος για το προφίλ: όνομα, bio, πόλη, εικόνες, στατιστικά, αγαπημένες ταινίες.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα αντικείμενο με τα στοιχεία σου, πάνω από το component.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι αγαπημένες ταινίες είναι πίνακας με id, τίτλο και URL αφίσας.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί ζητά η εκφώνηση τα δεδομένα σε ένα σημείο; Τι θα αλλάξει όταν αργότερα έρθουν από API;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> Σκελετός με ScrollView</h2>
+  <p class="goal">Στόχος: η οθόνη κυλάει όταν το περιεχόμενο δεν χωρά.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Τύλιξε όλη την οθόνη σε <code>ScrollView</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Χώρισε την οθόνη σε περιοχές με προσωρινά χρώματα φόντου: header, στατιστικά, κουμπιά, πλέγμα.</span></label></li>
+    <li><label><input type="checkbox"><span>Όλα τα styles είναι σε <code>StyleSheet</code> και όχι inline (Εβδ. 6 · Μ4).</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε τη διαφορά ανάμεσα στο <code>style</code> και στο <code>contentContainerStyle</code> του <code>ScrollView</code>. Ποιο από τα δύο θέλει το padding;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> ProfileHeader: εξώφυλλο και avatar</h2>
+  <p class="goal">Στόχος: εξώφυλλο πάνω και στρογγυλό avatar που «πατάει» στην κάτω άκρη του.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Component <code>ProfileHeader</code> που παίρνει τα στοιχεία με props.</span></label></li>
+    <li><label><input type="checkbox"><span>Εξώφυλλο <code>Image</code> σε όλο το πλάτος, με σταθερό ύψος.</span></label></li>
+    <li><label><input type="checkbox"><span>Avatar στρογγυλό, με περίγραμμα στο χρώμα του φόντου.</span></label></li>
+    <li><label><input type="checkbox"><span>Το avatar κάθεται μισό πάνω στο εξώφυλλο.</span></label></li>
+    <li><label><input type="checkbox"><span>Από κάτω φαίνονται όνομα, bio και πόλη με διαφορετικά μεγέθη γραμμάτων.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Οι εικόνες από URL δεν έχουν μέγεθος από μόνες τους (Εβδ. 6 · Μ2). Για τον κύκλο σκέψου τι σχέση πρέπει να έχει το <code>borderRadius</code> με το πλάτος. Για τη θέση, η εκφώνηση προτείνει δύο δρόμους: <code>position: absolute</code> ή αρνητικό margin.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Με <code>position: absolute</code> το avatar «βγαίνει» από τη ροή. Τι παθαίνει τότε το κείμενο από κάτω; Ποιος από τους δύο δρόμους είναι πιο απλός εδώ;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> StatBox: τα τρία στατιστικά</h2>
+  <p class="goal">Στόχος: τρία ίσα κουτάκια σε μια σειρά, με αριθμό και ετικέτα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Component <code>StatBox</code> με props αριθμό και ετικέτα.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα container σε σειρά (row) με τρία <code>StatBox</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα τρία κουτιά έχουν ίσο πλάτος, όποιο κι αν είναι το κείμενο.</span></label></li>
+    <li><label><input type="checkbox"><span>Ο αριθμός και η ετικέτα είναι κεντραρισμένα.</span></label></li>
+    <li><label><input type="checkbox"><span>Μεγάλοι αριθμοί φαίνονται σύντομα (π.χ. 1.2K).</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Θυμήσου το <code>flexDirection</code> και το <code>flex</code> (Εβδ. 6 · Μ4–Μ5). Για απόσταση ανάμεσα στα κουτιά ψάξε το <code>gap</code>. Η σύντμηση είναι μια μικρή συνάρτηση έξω από το component.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν η ετικέτα «Followers» δεν χωράει, τι προτιμάς: να μικρύνει, να κοπεί ή να πάει σε δεύτερη γραμμή; Ψάξε το <code>numberOfLines</code>.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> Κουμπιά και «Ακολούθησε»</h2>
+  <p class="goal">Στόχος: δύο κουμπιά δίπλα δίπλα. Το πρώτο αλλάζει κατάσταση και αυξάνει τους followers.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ξαναχρησιμοποίησε το <code>AppButton</code> της Εβδ. 6 · Μ3.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα state για το αν ακολουθείς.</span></label></li>
+    <li><label><input type="checkbox"><span>Το κουμπί γράφει «Ακολούθησε» ή «Ακολουθείς ✓» και αλλάζει εμφάνιση.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι followers δείχνουν +1 όσο ακολουθείς και επιστρέφουν όταν σταματήσεις.</span></label></li>
+    <li><label><input type="checkbox"><span>Το «Μήνυμα» κάνει κάτι απλό, π.χ. ένα <code>Alert</code>.</span></label></li>
+  </ul>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Χρειάζεσαι δεύτερο state για τον αριθμό των followers; Ή βγαίνει από τον αρχικό αριθμό και το αν ακολουθείς; (Θυμήσου το Todo App της Εβδ. 4.)</p></details>
+  <details><summary>💡 Hint</summary><p>Αν το <code>AppButton</code> δεν δέχεται ακόμα παραλλαγή εμφάνισης (π.χ. γεμάτο ή περίγραμμα), πρόσθεσέ του ένα προαιρετικό prop.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> PosterGrid: πλέγμα αφισών</h2>
+  <p class="goal">Στόχος: αφίσες σε πλέγμα 3 στηλών που αναδιπλώνεται.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Component <code>PosterGrid</code> που παίρνει τον πίνακα ταινιών.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένας τίτλος ενότητας «Αγαπημένες ταινίες».</span></label></li>
+    <li><label><input type="checkbox"><span>Οι αφίσες πάνε σε σειρές των 3 και αναδιπλώνονται.</span></label></li>
+    <li><label><input type="checkbox"><span>Όλες οι αφίσες έχουν την ίδια αναλογία πλάτους και ύψους.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάθε αφίσα έχει <code>key</code> και στρογγυλεμένες γωνίες.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε το <code>flexWrap</code>, το πλάτος σε ποσοστό και το <code>aspectRatio</code>. Αν δεν έχεις αφίσες, το picsum δίνει εικόνες σε όποιο μέγεθος ζητήσεις.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Τρία κουτιά του 33% συν το <code>gap</code> ξεπερνούν το 100%, οπότε η τρίτη αφίσα πέφτει κάτω. Σκέψου πώς το διορθώνεις.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> Γυάλισμα</h2>
+  <p class="goal">Στόχος: να μοιάζει με πραγματική εφαρμογή.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Βγάλε τα προσωρινά χρώματα φόντου του βήματος 2.</span></label></li>
+    <li><label><input type="checkbox"><span>Σταθερά κενά παντού (π.χ. πολλαπλάσια του 8).</span></label></li>
+    <li><label><input type="checkbox"><span>Η οθόνη δεν κρύβεται κάτω από το notch ή το status bar.</span></label></li>
+    <li><label><input type="checkbox"><span>Δοκίμασες και σε οριζόντια θέση ή σε μικρότερη οθόνη.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε το <code>SafeAreaView</code> ή τα safe area insets του Expo.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">8</span> Bonus: pull-to-refresh</h2>
+  <p class="goal">Στόχος: τραβάς προς τα κάτω, βλέπεις τον δείκτη φόρτωσης και μετά «φρεσκάρει».</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ένα state για το αν γίνεται ανανέωση.</span></label></li>
+    <li><label><input type="checkbox"><span>Δώσε στο <code>ScrollView</code> ένα <code>RefreshControl</code> μέσω του prop <code>refreshControl</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Προσομοίωσε φόρτωση με μια μικρή καθυστέρηση και μετά σταμάτα τον δείκτη.</span></label></li>
+    <li><label><input type="checkbox"><span>Μετά την ανανέωση αλλάζει κάτι ορατό (π.χ. νέο τυχαίο εξώφυλλο).</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Ψάξε το <code>setTimeout</code>. Για νέα εικόνα από το ίδιο URL, σκέψου πώς κάνεις το URL «διαφορετικό» ώστε να μην έρθει από την cache.</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Τα δεδομένα είναι σε ένα αντικείμενο και όχι σκορπισμένα στο JSX.</span></label></li>
+    <li><label><input type="checkbox"><span>Τέσσερα components με τύπους για τα props: <code>ProfileHeader</code>, <code>StatBox</code>, <code>AppButton</code>, <code>PosterGrid</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Όλα τα styles σε <code>StyleSheet</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Το «Ακολούθησε» και οι followers δουλεύουν μαζί, χωρίς δεύτερο state.</span></label></li>
+    <li><label><input type="checkbox"><span>Επανέφερες το <code>app/index.tsx</code> ή σημείωσες ότι είναι προσωρινό.</span></label></li>
+    <li><label><input type="checkbox"><span>Έβγαλες screenshot από το κινητό 📸.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+

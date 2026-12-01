@@ -97,4 +97,4 @@ eas submit -p android --latest
 6. **Bonus:** αν θες να προχωρήσεις, κάνε τον λογαριασμό και ανέβασε την app στο **Internal testing**.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 10 – Υλικά Play Store"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 10 – Υλικά Play Store"`, `git push`.

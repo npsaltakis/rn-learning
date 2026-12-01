@@ -145,4 +145,4 @@ const persister = createAsyncStoragePersister({ storage: AsyncStorage });
 7. **Bonus:** δείξε «Τελευταία ενημέρωση: πριν από 2 ώρες» στην αρχική, με το `dataUpdatedAt` του query.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 16 – Μέρα 4"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 16 – Μέρα 4"`, `git push`.

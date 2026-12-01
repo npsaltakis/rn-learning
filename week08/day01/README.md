@@ -207,4 +207,4 @@ console.log(pairs);
 6. **Bonus:** φτιάξε ένα generic hook `usePersistentState<T>(key, initial)` που επιστρέφει `[value, setValue, loaded]`, το αντίστοιχο του `useLocalStorage` της εβδ. 5. Χρησιμοποίησέ το για μια ρύθμιση «Σκούρο θέμα» στο Προφίλ του `rn-lab`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 8 – Μέρα 1"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 8 – Μέρα 1"`, `git push`.

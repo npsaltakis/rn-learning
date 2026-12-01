@@ -147,4 +147,4 @@ import { Keyboard, TouchableWithoutFeedback } from "react-native";
 8. **Bonus:** στην αναζήτηση, `returnKeyType="search"` και `keyboardDismissMode="on-drag"` στη λίστα αποτελεσμάτων.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 4"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 4"`, `git push`.

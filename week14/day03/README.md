@@ -173,4 +173,4 @@ const addFavorite = useMutation({
 6. **Bonus:** δοκίμασε το `presentation: "formSheet"` του Expo Router για την οθόνη «Νέα ταινία» και σύγκρινε με το bottom sheet.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 3"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 3"`, `git push`.

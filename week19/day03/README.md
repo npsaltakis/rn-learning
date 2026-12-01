@@ -130,4 +130,4 @@ Updates.createdAt;
 7. **Bonus:** στείλε ένα update με επίτηδες bug και κάνε rollback.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 19 – Μέρα 3"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 19 – Μέρα 3"`, `git push`.

@@ -130,4 +130,4 @@ eas build -p android --profile preview
 3. **Bonus:** στείλε το link σε έναν φίλο με Android να τη δοκιμάσει.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 10 – Πρώτο APK!"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 10 – Πρώτο APK!"`, `git push`.

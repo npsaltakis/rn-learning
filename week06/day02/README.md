@@ -243,4 +243,4 @@ export default function Index() {
 6. **Bonus:** αν η 3η κάρτα δεν χωράει στην οθόνη, δεν μπορείς να κάνεις scroll. Τύλιξε τις κάρτες σε `<ScrollView>` (import από `react-native`) και δες τη διαφορά.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 2"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 2"`, `git push`.

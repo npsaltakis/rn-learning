@@ -1,0 +1,166 @@
+<!-- title: Movies App -->
+<!-- Πηγή του οδηγού. Το guide.html το φτιάχνει το npm run site: άλλαξε ΑΥΤΟ το αρχείο. -->
+<h1>🧭 Movies App, οδηγός βημάτων</h1>
+<p class="intro">Ο οδηγός δεν έχει κώδικα. Σου λέει τι να σκεφτείς και τι να ψάξεις. Τσέκαρε κάθε υποβήμα όταν το βλέπεις να δουλεύει στο κινητό, και άνοιξε τα hints μόνο αν κολλήσεις. Η πρόοδος μένει σε αυτόν τον browser. Δεν χρειάζεται να τα τελειώσεις όλα σήμερα: την Εβδ. 9 συνεχίζεις από εδώ.</p>
+
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+
+<section class="step">
+  <h2><span class="n">0</span> Κλειδί TMDB και νέο project</h2>
+  <p class="goal">Στόχος: μια κενή app που τρέχει, με το token του TMDB σε ασφαλές σημείο.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Λογαριασμός στο TMDB και αντιγραμμένο το API Read Access Token.</span></label></li>
+    <li><label><input type="checkbox"><span>Φτιάξε το <code>projects/movies-app</code> και εγκατάστησε τα πακέτα με τις εντολές της εκφώνησης.</span></label></li>
+    <li><label><input type="checkbox"><span>Φτιάξε το <code>.env</code> με το token.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>git status</code> δεν δείχνει το <code>.env</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>npx expo start</code> ανοίγει την κενή app στο κινητό.</span></label></li>
+  </ul>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Μια αλλαγή στο <code>.env</code> δεν φαίνεται με απλό reload. Σταμάτα τον server και ξεκίνα τον ξανά. Αν πάλι δεν τη βλέπεις, ψάξε την επιλογή του <code>npx expo start</code> που καθαρίζει την cache.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί το token δεν γράφεται απευθείας στον κώδικα; Και γιατί, παρότι είναι στο <code>.env</code>, κάποιος θα μπορούσε να το βρει μέσα στην app;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">1</span> Τύποι και api/tmdb.ts</h2>
+  <p class="goal">Στόχος: μία πόρτα προς το TMDB, με τύπους για ό,τι επιστρέφει.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Στο <code>types/tmdb.ts</code>: τύπος για ταινία σε λίστα (id, τίτλος, αφίσα, backdrop, βαθμός, ημερομηνία).</span></label></li>
+    <li><label><input type="checkbox"><span>Τύπος για μια σελίδα αποτελεσμάτων (αριθμός σελίδας, αποτελέσματα, σύνολο σελίδων).</span></label></li>
+    <li><label><input type="checkbox"><span>Τύπος για λεπτομέρειες (με διάρκεια, είδη, περιγραφή) και για τους ηθοποιούς.</span></label></li>
+    <li><label><input type="checkbox"><span>Ό,τι μπορεί να λείπει, όπως η αφίσα, δέχεται και <code>null</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Στο <code>api/tmdb.ts</code>: μία γενική συνάρτηση για όλες τις κλήσεις, με το token στο header και σφάλμα όταν η απάντηση δεν είναι ok.</span></label></li>
+    <li><label><input type="checkbox"><span>Μία μικρή συνάρτηση ανά endpoint της εκφώνησης, με σωστό τύπο επιστροφής.</span></label></li>
+    <li><label><input type="checkbox"><span>Μια βοηθητική που δίνει το πλήρες URL εικόνας, ή <code>null</code> όταν δεν υπάρχει.</span></label></li>
+    <li><label><input type="checkbox"><span>Μια δοκιμαστική κλήση τυπώνει ελληνικούς τίτλους στο terminal.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Η εκφώνηση σου δίνει τη βάση του <code>api/tmdb.ts</code>. Πριν τη χρησιμοποιήσεις, κατάλαβέ τη γραμμή γραμμή: τι είναι το generic, γιατί υπάρχει ο έλεγχος για το ερωτηματικό στο path. Για τους τύπους, κάνε ό,τι στο Show Finder TS της Εβδ. 2: κοίτα το πραγματικό JSON (η τεκμηρίωση του TMDB έχει «Try it») και γράψε μόνο τα πεδία που χρησιμοποιείς.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary>
+    <ul>
+      <li>Η αναζήτηση θέλει κωδικοποιημένη λέξη (<code>encodeURIComponent</code>), αλλιώς κενά και ελληνικά σπάνε το URL.</li>
+      <li>Με τα ελληνικά, κάποιες ταινίες έχουν κενή περιγραφή. Σκέψου από τώρα τι θα δείχνεις τότε.</li>
+    </ul>
+  </details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Οι λεπτομέρειες είναι «ταινία λίστας και λίγα πεδία ακόμα». Πώς το λες στο TypeScript χωρίς να γράψεις τα κοινά πεδία δύο φορές;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span> Providers, πλοήγηση, θέμα</h2>
+  <p class="goal">Στόχος: ο σκελετός της app με τα tabs και τις λεπτομέρειες, σε σκούρο θέμα.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Στο <code>app/_layout.tsx</code>, το <code>QueryClientProvider</code> τυλίγει το <code>Stack</code>. Το <code>QueryClient</code> φτιάχνεται μία φορά, έξω από το component.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>app/(tabs)/_layout.tsx</code> έχει «Αρχική», «Αναζήτηση», «Αγαπημένα» με εικονίδια.</span></label></li>
+    <li><label><input type="checkbox"><span>Το <code>movie/[id]</code> ανοίγει πάνω από τα tabs, χωρίς τη μπάρα.</span></label></li>
+    <li><label><input type="checkbox"><span>Σκούρο φόντο σε οθόνες, κεφαλίδες και μπάρα, σωστή status bar, τίποτα κάτω από το notch.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 8 · Μ2 για τον Provider, Εβδ. 7 · Μ4 για tabs και οθόνες έξω από το group, Εβδ. 7 · Μ2 για SafeArea και status bar. Μπορείς να πάρεις έτοιμα τα χρώματα και τα layouts από το <code>rn-lab</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Τι θα γινόταν αν το <code>QueryClient</code> φτιαχνόταν μέσα στο component; Πόσες φορές θα ξαναφτιαχνόταν, και τι θα πάθαινε η cache;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span> Ένα hook ανά query</h2>
+  <p class="goal">Στόχος: οι οθόνες δεν ξέρουν τίποτα για URL και fetch. Καλούν μόνο hooks.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span><code>useTrending</code> και <code>useMovie</code> με <code>useQuery</code> και καθαρά <code>queryKey</code>.</span></label></li>
+    <li><label><input type="checkbox"><span><code>usePopular</code> με <code>useInfiniteQuery</code>.</span></label></li>
+    <li><label><input type="checkbox"><span><code>useSearch</code> που δεν κάνει κλήση για λιγότερα από 2 γράμματα.</span></label></li>
+    <li><label><input type="checkbox"><span>Ηθοποιοί και παρόμοιες, με δικό τους key η καθεμία.</span></label></li>
+    <li><label><input type="checkbox"><span>Οι λεπτομέρειες έχουν <code>staleTime</code>, αφού αλλάζουν σπάνια.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 8 · Μ2 και Μ3: <code>queryKey</code>, <code>enabled</code>, <code>staleTime</code>, <code>useInfiniteQuery</code>. Για την επόμενη σελίδα, κοίτα ποια πεδία της απάντησης του TMDB λένε σε ποια σελίδα είσαι και πόσες υπάρχουν.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Το TVmaze της Μ3 ξεκινούσε από σελίδα 0 και τελείωνε με άδειο πίνακα. Το TMDB ξεκινά από 1 και σου λέει πόσες σελίδες έχει. Μην αντιγράψεις αυτούσια τη λογική της επόμενης σελίδας.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Αν το key της αναζήτησης δεν περιέχει τη λέξη που ψάχνεις, τι θα δεις όταν αλλάξεις αναζήτηση;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">4</span> Αρχική: Trending και Popular</h2>
+  <p class="goal">Στόχος: οριζόντια λίστα στην κορυφή, κάθετη από κάτω που φορτώνει κι άλλες.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ένα <code>MovieCard</code> με αφίσα από <code>expo-image</code>, τίτλο, βαθμό και σκιά.</span></label></li>
+    <li><label><input type="checkbox"><span>Χωρίς αφίσα, η κάρτα δείχνει placeholder και όχι κενό.</span></label></li>
+    <li><label><input type="checkbox"><span>Trending σε οριζόντια <code>FlatList</code> στην κορυφή.</span></label></li>
+    <li><label><input type="checkbox"><span>Popular σε κάθετη λίστα που φέρνει την επόμενη σελίδα όταν φτάνεις στο τέλος, με spinner από κάτω.</span></label></li>
+    <li><label><input type="checkbox"><span>Πατώντας μια κάρτα ανοίγουν οι λεπτομέρειές της.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 7 · Μ1: <code>horizontal</code>, <code>ListHeaderComponent</code>, <code>onEndReached</code>, <code>ListFooterComponent</code>. Η οριζόντια λίστα μπορεί να ζει μέσα στο header της κάθετης. Για σκιές σε iOS και Android, Εβδ. 7 · Μ2.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Μη βάλεις την κάθετη λίστα μέσα σε <code>ScrollView</code> (Εβδ. 7 · Μ1). Χάνεις το «ζωγραφίζω μόνο όσα φαίνονται» και το άπειρο scroll μπερδεύεται.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Το <code>onEndReached</code> μπορεί να κληθεί πολλές φορές στη σειρά. Τι πρέπει να ελέγξεις πριν ζητήσεις την επόμενη σελίδα;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span> Αναζήτηση με debounce</h2>
+  <p class="goal">Στόχος: γράφεις, σταματάς, και τότε μόνο γίνεται η κλήση.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span><code>TextInput</code> στην κορυφή και αποτελέσματα σε <code>FlatList</code> με τις ίδιες κάρτες.</span></label></li>
+    <li><label><input type="checkbox"><span>Ένα hook <code>useDebounce</code> δίνει τη λέξη μόνο αφού σταματήσεις να γράφεις για λίγο.</span></label></li>
+    <li><label><input type="checkbox"><span>Τρεις καταστάσεις: «Γράψε τουλάχιστον 2 γράμματα», «Κανένα αποτέλεσμα», αποτελέσματα.</span></label></li>
+    <li><label><input type="checkbox"><span>Το πληκτρολόγιο δεν «τρώει» το πρώτο πάτημα σε αποτέλεσμα, και κλείνει όταν κάνεις scroll.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Είναι το bonus της Εβδ. 8 · Μ2: <code>useEffect</code> με timer και cleanup. Για το πληκτρολόγιο, ψάξε τα <code>keyboardShouldPersistTaps</code> και <code>keyboardDismissMode</code> του <code>FlatList</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Γιατί καθυστερείς την τιμή που μπαίνει στο key και όχι το ίδιο το <code>TextInput</code>; Τι θα ένιωθε ο χρήστης αν καθυστερούσαν τα γράμματα που πληκτρολογεί;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span> Λεπτομέρειες ταινίας</h2>
+  <p class="goal">Στόχος: μια πλούσια σελίδα με backdrop, στοιχεία, ηθοποιούς και παρόμοιες.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>movie/[id].tsx</code> διαβάζει το id και καλεί το <code>useMovie</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Backdrop στην κορυφή, αφίσα, βαθμός, διάρκεια, είδη και περιγραφή.</span></label></li>
+    <li><label><input type="checkbox"><span>Ο τίτλος της κεφαλίδας είναι ο τίτλος της ταινίας.</span></label></li>
+    <li><label><input type="checkbox"><span>Ηθοποιοί σε οριζόντια λίστα, με φωτογραφία ή placeholder.</span></label></li>
+    <li><label><input type="checkbox"><span>Παρόμοιες σε οριζόντια λίστα. Πατώντας μία, ανοίγουν οι δικές της λεπτομέρειες.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 7 · Μ5 για το route, τον δυναμικό τίτλο και την οριζόντια λίστα «Παρόμοιες». Τη διάρκεια το TMDB τη δίνει σε λεπτά: σκέψου πώς βγάζεις ώρες και λεπτά με διαίρεση και υπόλοιπο.</p></details>
+  <details class="warn"><summary>⚠️ Παγίδα</summary><p>Όταν ανοίγεις παρόμοια ταινία από παρόμοια ταινία, το ίδιο αρχείο ανοίγει ξανά με άλλο id. Αν κάτι μένει «κολλημένο» από την προηγούμενη, έλεγξε ότι όλα τα keys περιέχουν το id.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Οριζόντια <code>FlatList</code> μέσα σε κάθετο <code>ScrollView</code> είναι εντάξει, ενώ κάθετη μέσα σε κάθετο όχι. Γιατί;</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">7</span> Loading, error, empty παντού</h2>
+  <p class="goal">Στόχος: καμία οθόνη δεν μένει ποτέ λευκή ή σιωπηλή.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Spinner όσο φορτώνει, σε κάθε οθόνη και λίστα.</span></label></li>
+    <li><label><input type="checkbox"><span>Σε σφάλμα: μήνυμα και κουμπί «Ξαναδοκίμασε».</span></label></li>
+    <li><label><input type="checkbox"><span>Άδεια λίστα: φιλικό μήνυμα.</span></label></li>
+    <li><label><input type="checkbox"><span>Δοκίμασες με χαλασμένο προσωρινά token στο <code>.env</code>, και με το κινητό σε λειτουργία πτήσης.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Φτιάξε μικρά επαναχρησιμοποιήσιμα components για loading και error, αντί να γράφεις τα ίδια σε κάθε οθόνη. Το κουμπί «Ξαναδοκίμασε» θέλει κάτι που σου επιστρέφει ήδη το <code>useQuery</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Με λάθος token, γιατί το σφάλμα αργεί μερικά δευτερόλεπτα να φανεί; Τι κάνει το TanStack Query στο μεταξύ (Εβδ. 8 · Μ2);</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">8</span> Αγαπημένα με Zustand και persist</h2>
+  <p class="goal">Στόχος: καρδιά παντού, tab με τις αγαπημένες, και μένουν μετά το κλείσιμο.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Ένα store αγαπημένων με <code>persist</code> σε AsyncStorage.</span></label></li>
+    <li><label><input type="checkbox"><span>Καρδιά σε κάρτες και λεπτομέρειες. Αλλάζεις στη μία οθόνη, το βλέπεις στην άλλη.</span></label></li>
+    <li><label><input type="checkbox"><span>Το tab «Αγαπημένα» δείχνει αφίσα και τίτλο, με <code>ListEmptyComponent</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Badge με το πλήθος στο tab.</span></label></li>
+    <li><label><input type="checkbox"><span>Κλείσε εντελώς την app και άνοιξέ τη: τα αγαπημένα είναι εκεί.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 8 · Μ4: store, selectors και <code>persist</code>. Είναι η άσκηση του <code>rn-lab</code>, αλλά με ταινίες από το API.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Στο <code>rn-lab</code> κρατούσες μόνο ids, γιατί οι ταινίες ήταν τοπικές. Εδώ έρχονται από το API. Τι θα χρειαστεί το tab για να δείξει αφίσα και τίτλο: μία κλήση ανά id, ή να κρατάς λίγα στοιχεία της ταινίας στο store; Την Εβδ. 9 τα αγαπημένα θα κρατούν id, τίτλο και αφίσα.</p></details>
+</section>
+
+<section class="step">
+  <h2><span class="n">9</span> Bonus: pull-to-refresh στην αρχική</h2>
+  <p class="goal">Στόχος: τραβάς προς τα κάτω και η αρχική ανανεώνεται.</p>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Η λίστα της αρχικής έχει <code>refreshing</code> και <code>onRefresh</code>.</span></label></li>
+    <li><label><input type="checkbox"><span>Ανανεώνονται και τα Trending και τα Popular.</span></label></li>
+    <li><label><input type="checkbox"><span>Το spinner του refresh σταματά όταν τελειώσουν και τα δύο.</span></label></li>
+  </ul>
+  <details><summary>💡 Hint</summary><p>Εβδ. 7 · Μ1 για το pull-to-refresh, Εβδ. 8 · Μ2 για το <code>refetch</code>. Ψάξε και το <code>isRefetching</code>.</p></details>
+  <details class="q"><summary>❓ Σκέψου</summary><p>Σε μια άπειρη λίστα με 5 φορτωμένες σελίδες, το refetch ξαναφέρνει και τις 5 ή μόνο την πρώτη; Τι θα ήθελες εσύ ως χρήστης;</p></details>
+</section>
+
+<section class="step final">
+  <h2><span class="n">✓</span> Έλεγχος πριν το κλείσιμο</h2>
+  <ul class="tasks">
+    <li><label><input type="checkbox"><span>Το <code>.env</code> δεν φαίνεται στο <code>git status</code> και κανένα token δεν είναι γραμμένο στον κώδικα.</span></label></li>
+    <li><label><input type="checkbox"><span>Καμία οθόνη δεν κάνει fetch μόνη της, μόνο μέσω hooks.</span></label></li>
+    <li><label><input type="checkbox"><span>Κάθε οθόνη έχει loading, error και empty.</span></label></li>
+    <li><label><input type="checkbox"><span>Τα αγαπημένα μένουν μετά από πλήρες κλείσιμο της app.</span></label></li>
+    <li><label><input type="checkbox"><span>Έγραψες κάπου τι έμεινε, για να το συνεχίσεις την Εβδ. 9.</span></label></li>
+    <li><label><input type="checkbox"><span>Τσέκαρες «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και έκανες commit / push.</span></label></li>
+  </ul>
+</section>
+

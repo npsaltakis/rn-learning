@@ -222,4 +222,4 @@ const favoriteMovies = movies.filter((m) => favorites.includes(m.id));
 5. **Bonus:** checkbox «Μόνο αγαπημένα» που φιλτράρει τη λίστα. Θα χρειαστείς ένα ακόμα state στον γονιό.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 4 – Μέρα 2"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 4 – Μέρα 2"`, `git push`.

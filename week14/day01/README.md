@@ -157,4 +157,4 @@ import { ThemeProvider, DarkTheme, DefaultTheme } from "@react-navigation/native
 6. **Bonus:** ψάξε σε όλο το project (`Ctrl+Shift+F`, regex `#[0-9a-fA-F]{3,6}`) για χρώματα έξω από το `theme/` και μετέφερέ τα.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 1"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 1"`, `git push`.

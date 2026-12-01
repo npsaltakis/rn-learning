@@ -219,4 +219,4 @@ addComment.mutate(text, {
 6. **Bonus:** δείξε τους ηθοποιούς της σειράς από το `https://api.tvmaze.com/shows/${id}/cast` σε οριζόντια λίστα, με δεύτερο `useQuery`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 8 – Μέρα 3"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 8 – Μέρα 3"`, `git push`.

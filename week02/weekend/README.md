@@ -35,6 +35,6 @@ node week02/weekend/index.ts "star trek"
 ```
 
 ## Κλείσιμο
-Τσέκαρε το Σ/Κ στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 2 – Show Finder TS"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και κάνε `git add .`, `git commit -m "Εβδ. 2 – Show Finder TS"`, `git push`.
 
 🎉 Τελείωσαν τα θεμέλια. Από τη Δευτέρα: **React**!

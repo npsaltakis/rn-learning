@@ -187,4 +187,4 @@ if (!result.canceled) useProfile.getState().setAvatar(result.assets[0].uri);
 7. **Bonus:** κουμπί «Αφαίρεση φωτογραφίας» που επιστρέφει στο placeholder.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 9 – Μέρα 1"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 9 – Μέρα 1"`, `git push`.

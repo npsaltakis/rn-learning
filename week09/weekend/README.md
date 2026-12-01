@@ -26,6 +26,6 @@
 7. **Bonus, optimistic update:** η καρδιά γεμίζει **αμέσως**, πριν απαντήσει ο server, και αν αποτύχει, επιστρέφει πίσω. Ψάξε «optimistic updates» στην τεκμηρίωση του TanStack Query (`onMutate`, `setQueryData`).
 
 ## Κλείσιμο
-Τσέκαρε το Σ/Κ στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 9 – Αγαπημένα στο Supabase"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και κάνε `git add .`, `git commit -m "Εβδ. 9 – Αγαπημένα στο Supabase"`, `git push`.
 
 🎉 Έχεις πλέον μια **full-stack** εφαρμογή: UI, API, βάση δεδομένων και χρήστες. Την τελευταία εβδομάδα τη βγάζεις στον κόσμο.

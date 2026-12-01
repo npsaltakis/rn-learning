@@ -58,4 +58,4 @@ type NewFavorite = Database["public"]["Tables"]["favorites"]["Insert"];
 Βάλε `as const satisfies` στο αρχείο με τα χρώματα/θέμα της app.
 
 ## Κλείσιμο
-Τσέκαρε το Σ/Κ στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 12 – Strict TS"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και κάνε `git add .`, `git commit -m "Εβδ. 12 – Strict TS"`, `git push`.

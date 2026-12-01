@@ -162,4 +162,4 @@ function Price({ showCurrency }: { showCurrency: boolean }) {
 6. **Bonus:** σύγκρινε το `useOptimistic` με το optimistic update του TanStack Query (`onMutate`). Γράψε σε σχόλιο πότε θα διάλεγες το καθένα.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 13 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 13 – Μέρα 5"`, `git push`.

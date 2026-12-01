@@ -119,4 +119,4 @@ eas submit -p android --latest
 2. Build για iOS, submit, και εγκατάσταση από το TestFlight στο iPhone σου. 🎉
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 10 – Μέρα 3"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 10 – Μέρα 3"`, `git push`.
