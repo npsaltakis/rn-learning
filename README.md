@@ -1,5 +1,7 @@
 # 📱 rn-learning
 
+[![Έλεγχος](https://github.com/npsaltakis/rn-learning/actions/workflows/check.yml/badge.svg)](https://github.com/npsaltakis/rn-learning/actions/workflows/check.yml)
+
 A free, hands-on path from JavaScript to **two published React Native apps**: 20 weeks, 1 hour a day.
 
 - **Part 1 (weeks 1–10): The foundations.** JavaScript → TypeScript → React → React Native → backend → publishing.
@@ -79,6 +81,8 @@ Run `npm run site` again:
 It prints a summary when it is done, e.g. `✅ 120 μαθήματα + dashboard`. The pages it writes (`index.html`, `glossary.html`, `weekXX/*/index.html`, `weekXX/weekend/guide.html`, `tools/hljs.css`) are listed in `.gitignore`, so they never get committed.
 
 On the **VPS** this runs automatically on every deploy, with your progress file: see [DEPLOY.md](DEPLOY.md).
+
+On **GitHub**, every push runs the same build (plus `npm run check`) in [.github/workflows/check.yml](.github/workflows/check.yml). Check for a ✅ next to the commit before you deploy.
 
 **Ticking days from the page** needs a small PHP server, because `api/toggle.php` saves the tick and rebuilds all pages.
 

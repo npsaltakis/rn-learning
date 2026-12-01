@@ -1,0 +1,81 @@
+# Έλεγχος σε κάθε push / pull request: ότι οι ασκήσεις TypeScript περνούν,
+# ότι το site χτίζεται ολόκληρο (οι σελίδες δεν είναι στο git, τις φτιάχνει το build),
+# ότι δεν μπήκε πρόοδος στο PROGRAM.md, και ότι το api/toggle.php δεν έχει συντακτικό λάθος.
+name: Έλεγχος
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build και έλεγχοι
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Ασκήσεις TypeScript (npm run check)
+        run: npm run check
+
+      - name: Build του site (npm run site)
+        run: npm run site
+
+      - name: Βγήκαν όλες οι σελίδες;
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          for f in index.html glossary.html tools/hljs.css; do
+            [ -s "$f" ] || { echo "::error::Λείπει το $f"; fail=1; }
+          done
+          # Κάθε μάθημα / Σ/Κ (README.md) και κάθε κουίζ (QUIZ.md) πρέπει να έχει σελίδα.
+          for md in week*/day*/README.md week*/weekend/README.md; do
+            page="$(dirname "$md")/index.html"
+            [ -s "$page" ] || { echo "::error file=$md::Δεν φτιάχτηκε το $page"; fail=1; }
+          done
+          for q in week*/QUIZ.md; do
+            page="$(dirname "$q")/quiz/index.html"
+            [ -s "$page" ] || { echo "::error file=$q::Δεν φτιάχτηκε το $page"; fail=1; }
+          done
+          for src in week*/weekend/guide.src.html; do
+            page="$(dirname "$src")/guide.html"
+            [ -s "$page" ] || { echo "::error file=$src::Δεν φτιάχτηκε το $page"; fail=1; }
+          done
+          echo "Σελίδες: $(ls week*/*/index.html | wc -l) μαθήματα/κουίζ, $(ls week*/weekend/guide.html | wc -l) οδηγοί"
+          exit $fail
+
+      - name: Καμία πρόοδος στο git
+        shell: bash
+        run: |
+          if grep -nE '^- \[[xX]\]' PROGRAM.md; then
+            echo "::error file=PROGRAM.md::Το PROGRAM.md έχει τσεκαρισμένα κουτάκια. Η πρόοδος μένει έξω από το git."
+            exit 1
+          fi
+          if git ls-files --error-unmatch progress.local.json >/dev/null 2>&1; then
+            echo "::error::Το progress.local.json μπήκε στο git."
+            exit 1
+          fi
+
+      - name: Συντακτικό του api/toggle.php
+        run: php -l api/toggle.php
