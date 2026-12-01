@@ -140,4 +140,4 @@ await supabase.storage.from("avatars").remove([oldPath]);
 7. **Bonus:** επεξεργασία `username` στο Προφίλ, με έλεγχο ότι δεν υπάρχει ήδη (το `unique` της βάσης θα βγάλει σφάλμα, δείξε φιλικό μήνυμα).
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 17 – Μέρα 2"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 17 – Μέρα 2"`, `git push`.

@@ -153,4 +153,4 @@ const passed = useSharedValue(false);
 6. **Bonus:** «Αναίρεση» της τελευταίας κάρτας.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 15 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 15 – Μέρα 5"`, `git push`.

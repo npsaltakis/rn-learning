@@ -112,4 +112,4 @@ maestro test .maestro/login.yaml -e EMAIL=test@example.com -e PASSWORD=…
 7. **Bonus:** πρόσθεσε `takeScreenshot` σε κάθε βασική οθόνη: έχεις αυτόματα screenshots για το Play Store!
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 18 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 18 – Μέρα 5"`, `git push`.

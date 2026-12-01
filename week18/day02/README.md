@@ -138,4 +138,4 @@ export function renderWithProviders(ui: React.ReactElement) {
 6. **Bonus:** φτιάξε το `renderWithProviders` και χρησιμοποίησέ το σε ένα component που χρειάζεται θέμα.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 18 – Μέρα 2"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 18 – Μέρα 2"`, `git push`.

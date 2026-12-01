@@ -110,10 +110,12 @@ for (const line of program.split(/\r?\n/)) {
   }
 }
 
-// Στο VPS η πρόοδος ζει σε αρχείο JSON έξω από τον κώδικα ({ "week03/day04/README.md": true, ... }),
-// ώστε να μη χάνεται σε κάθε release. Ό,τι γράφει εκεί υπερισχύει του PROGRAM.md.
-const progressFile = process.env.RN_PROGRESS_FILE;
-if (progressFile && existsSync(progressFile)) {
+// Η πρόοδος ΔΕΝ ζει στο git. Είναι σε αρχείο JSON ({ "week03/day04/README.md": true, ... }):
+//   VPS:    RN_PROGRESS_FILE (έξω από τον κώδικα, μένει σε κάθε release)
+//   τοπικά: progress.local.json στη ρίζα (στο .gitignore)
+// Ό,τι γράφει εκεί υπερισχύει των κουτιών του PROGRAM.md (που στο git μένουν όλα [ ]).
+const progressFile = process.env.RN_PROGRESS_FILE || path.join(root, "progress.local.json");
+if (existsSync(progressFile)) {
   const saved = JSON.parse(await readFile(progressFile, "utf8"));
   for (const i of weeks.flatMap((w) => [...w.items, ...(w.quiz ? [w.quiz] : [])])) {
     if (typeof saved[i.md] === "boolean") i.done = saved[i.md];

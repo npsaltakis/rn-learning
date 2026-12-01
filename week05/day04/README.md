@@ -246,4 +246,4 @@ const { todos, dispatch } = useTodos();
 6. **Bonus:** φτιάξε ένα `cartReducer` για καλάθι αγορών με actions `add`, `remove`, `increase`, `decrease`, `clear` και δείξε το σύνολο με `reduce`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 5 – Μέρα 4"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 5 – Μέρα 4"`, `git push`.

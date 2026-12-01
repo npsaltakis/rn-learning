@@ -91,4 +91,4 @@ const Card = ({ children }: CardProps) => {
 6. **Bonus:** φτιάξε `Badge.tsx` με props `label: string` και `color: string` που δείχνει ένα μικρό χρωματιστό «χάπι» (π.χ. το είδος της ταινίας).
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 3 – Μέρα 2"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 3 – Μέρα 2"`, `git push`.

@@ -1,5 +1,5 @@
 <?php
-// Τσεκάρει / ξετσεκάρει μια μέρα στο PROGRAM.md και ξαναφτιάχνει τις σελίδες.
+// Τσεκάρει / ξετσεκάρει μια μέρα (στο αρχείο προόδου JSON) και ξαναφτιάχνει τις σελίδες.
 // Καλείται από τα checkboxes του dashboard και των μαθημάτων (tools/progress.js).
 // Στο VPS θέλει κλειδί: δες παρακάτω «Προστασία» και το README (Κλειδί προόδου).
 header('Content-Type: application/json; charset=utf-8');
@@ -56,21 +56,17 @@ if ($text === false) $fail(500, 'Δεν διαβάζεται το PROGRAM.md');
 $re = '#^- \[[ xX]\] (\[.+\]\(' . preg_quote($path, '#') . '\))\s*$#m';
 if (!preg_match($re, $text)) $fail(404, 'Το μάθημα δεν βρέθηκε στο PROGRAM.md');
 
-// Στο VPS η πρόοδος γράφεται σε JSON έξω από τον κώδικα (το ορίζει το nginx με fastcgi_param),
-// αλλιώς (τοπικά) τσεκάρεται απευθείας στο PROGRAM.md.
-$progressFile = $_SERVER['RN_PROGRESS_FILE'] ?? getenv('RN_PROGRESS_FILE') ?: '';
-if ($progressFile !== '') {
-    $saved = is_file($progressFile) ? json_decode((string) file_get_contents($progressFile), true) : [];
-    if (!is_array($saved)) $fail(500, 'Χαλασμένο αρχείο προόδου');
-    $saved[$path] = $done;
-    ksort($saved);
-    $json = json_encode($saved, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
-    if (file_put_contents($progressFile, $json, LOCK_EX) === false) $fail(500, 'Δεν γράφεται το αρχείο προόδου');
-    putenv("RN_PROGRESS_FILE=$progressFile"); // για το build που ακολουθεί
-} else {
-    $text = preg_replace_callback($re, fn($m) => '- [' . ($done ? 'x' : ' ') . '] ' . $m[1], $text, 1);
-    if (file_put_contents($file, $text) === false) $fail(500, 'Δεν γράφεται το PROGRAM.md');
-}
+// Η πρόοδος δεν γράφεται ποτέ στο PROGRAM.md (ούτε στο git). Πάει σε JSON:
+//   VPS:    RN_PROGRESS_FILE, έξω από τον κώδικα (το ορίζει το nginx με fastcgi_param)
+//   τοπικά: progress.local.json στη ρίζα του repo (στο .gitignore)
+$progressFile = $progressEnv !== '' ? $progressEnv : "$root/progress.local.json";
+$saved = is_file($progressFile) ? json_decode((string) file_get_contents($progressFile), true) : [];
+if (!is_array($saved)) $fail(500, 'Χαλασμένο αρχείο προόδου');
+$saved[$path] = $done;
+ksort($saved);
+$json = json_encode($saved, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+if (file_put_contents($progressFile, $json, LOCK_EX) === false) $fail(500, 'Δεν γράφεται το αρχείο προόδου');
+if ($progressEnv !== '') putenv("RN_PROGRESS_FILE=$progressEnv"); // για το build που ακολουθεί
 
 // Ξαναφτιάχνει dashboard + σελίδες.
 // Ο Apache του WAMP συχνά δεν έχει το node στο PATH, γι' αυτό ψάχνουμε και στις συνηθισμένες θέσεις.

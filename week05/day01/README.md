@@ -226,4 +226,4 @@ const Chat = ({ messages }: { messages: string[] }) => {
 6. **Bonus:** μια μακριά λίστα (π.χ. 50 στοιχεία με `Array.from({ length: 50 })`) και κουμπί «⬇ Στο τέλος» που κάνει smooth scroll στο τελευταίο.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 5 – Μέρα 1"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 5 – Μέρα 1"`, `git push`.

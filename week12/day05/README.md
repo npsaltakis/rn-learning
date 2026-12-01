@@ -183,4 +183,4 @@ export const useValue = () => {
 6. **Bonus:** φτιάξε `useAsync<T>(fn: () => Promise<T>)` που επιστρέφει discriminated union: `{ status: "loading" } | { status: "error"; error: Error } | { status: "success"; data: T }`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 12 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 12 – Μέρα 5"`, `git push`.

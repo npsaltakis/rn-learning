@@ -241,4 +241,4 @@ export const getShow = async (id: string): Promise<Show> => {
 6. **Bonus:** με `showSchema.safeParse(data)` έλεγξε τα δεδομένα από το TVmaze. Αν το `success` είναι `false`, τύπωσε το `error` στο console.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 8 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 8 – Μέρα 5"`, `git push`.

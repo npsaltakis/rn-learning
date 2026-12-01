@@ -183,4 +183,4 @@ options={{ tabBarBadge: count > 0 ? count : undefined }}
 6. **Bonus:** πρόσθεσε `tabBarBadge` στα Αγαπημένα με έναν αριθμό, και άλλαξε το εικονίδιο σε `heart-outline` όταν το tab δεν είναι ενεργό. Υπόδειξη: το `tabBarIcon` παίρνει και `focused`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 7 – Μέρα 4"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 7 – Μέρα 4"`, `git push`.

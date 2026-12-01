@@ -142,4 +142,4 @@ background  → η app δεν φαίνεται
 6. **Bonus:** υλοποίησε το μοτίβο «LargeSecureStore» της τεκμηρίωσης του Supabase για τη session.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 16 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 16 – Μέρα 5"`, `git push`.

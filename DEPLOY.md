@@ -80,7 +80,7 @@ ln -sfn "$R" current
 sudo systemctl reload php8.3-fpm
 ```
 
-- Το `npm run site` **πρέπει** να τρέξει με το `RN_PROGRESS_FILE`. Αλλιώς το dashboard θα δείξει την πρόοδο του `PROGRAM.md` του repo και όχι την πραγματική.
+- Το `npm run site` **πρέπει** να τρέξει με το `RN_PROGRESS_FILE`. Αλλιώς το dashboard θα δείξει όλα τα μαθήματα ξετσεκαρισμένα (το `PROGRAM.md` στο git δεν έχει πρόοδο).
 - Το `rm -rf "$R/.git"` σβήνει το ιστορικό του git από το release, ώστε να μη σερβίρεται από τον web server.
 - Το `ln -sfn` αλλάζει το ενεργό release με μία κίνηση, οπότε το site δεν μένει μισοανεβασμένο.
 - Το reload του PHP-FPM χρειάζεται μόνο αν έχεις ενεργό opcache, για να φορτωθεί το νέο `toggle.php`.

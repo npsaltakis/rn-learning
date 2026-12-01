@@ -191,4 +191,4 @@ function Parent() {
 6. **Bonus:** σε ένα component με Zustand, άλλαξε το `useFavorites()` (όλο το store) σε `useFavorites((s) => s.ids.length)` και μέτρα πόσα λιγότερα renders γίνονται.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 13 – Μέρα 1"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 13 – Μέρα 1"`, `git push`.

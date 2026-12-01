@@ -159,4 +159,4 @@ export default function RootLayout() {
 7. **Bonus:** βάλε `"userInterfaceStyle": "dark"` αν η app σου είναι μόνο σκούρα, ώστε τα συστημικά παράθυρα (`Alert`, πληκτρολόγιο) να είναι κι αυτά σκούρα.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 10 – Μέρα 1"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 10 – Μέρα 1"`, `git push`.

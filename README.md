@@ -60,7 +60,9 @@ cd rn-learning
 npm install
 ```
 
-**Ticking days from the page** needs a small PHP server, because `api/toggle.php` writes `[x]` into `PROGRAM.md` and rebuilds all pages:
+**Ticking days from the page** needs a small PHP server, because `api/toggle.php` saves the tick and rebuilds all pages.
+
+**Progress is never stored in git.** `PROGRAM.md` keeps every box as `[ ]`. Ticks go to a JSON file instead: on the VPS the file set by `RN_PROGRESS_FILE` (outside the code), locally `progress.local.json` in the repo root (git-ignored).
 
 With **[DDEV](https://ddev.com)** (recommended):
 ```bash
@@ -70,10 +72,7 @@ Then open **https://rn-learning.ddev.site**.
 
 With **WAMP / XAMPP**: clone into your web root (e.g. `C:\wamp64\www\rn-learning`), run `npm install`, and open **http://localhost/rn-learning/**. Node.js must be installed (the endpoint also looks in `C:\Program Files\nodejs\`).
 
-**Without a server** (double-click `index.html`): pages open fine, but the checkboxes don't save. Change `[ ]` to `[x]` in `PROGRAM.md` by hand and run:
-```bash
-npm run site
-```
+**Without a server** (double-click `index.html`): pages open fine, but the checkboxes don't save.
 
 **On a public server (VPS)** the endpoint is locked with a key. When `RN_PROGRESS_FILE` is set, `api/toggle.php` only accepts requests that send the right key, and refuses everything (HTTP 503) until a key exists. The server keeps only a hash of the key, in a file named `.rn-api-key` next to the progress file. That file lives outside the release folders, so it survives every deploy. To set or change the key, run this once on the VPS, in the folder of the progress file:
 ```bash
@@ -101,7 +100,7 @@ Full deploy steps (releases, key, checks, rollback): **[DEPLOY.md](DEPLOY.md)**.
 
 ```
 rn-learning/
-├── PROGRAM.md              ← the curriculum with checkboxes (source of truth for progress)
+├── PROGRAM.md              ← the curriculum (all boxes stay [ ]: progress lives outside git)
 ├── GLOSSARY.md             ← the glossary (→ glossary.html)
 ├── index.html              ← dashboard (generated)
 ├── week01/
@@ -122,7 +121,7 @@ rn-learning/
 │   ├── todo-app/           ← weeks 7–8: Todo app for mobile
 │   ├── movies-app/         ← weeks 8–19: the big app 🎬
 │   └── <your-app>/         ← week 20: your own app from scratch
-├── api/toggle.php          ← saves checkbox ticks to PROGRAM.md and rebuilds the site
+├── api/toggle.php          ← saves checkbox ticks to the progress JSON and rebuilds the site
 └── tools/                  ← site generator (Markdown → HTML), styles, dark mode
 ```
 

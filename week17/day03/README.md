@@ -132,4 +132,4 @@ channel.on("broadcast", { event: "typing" }, ({ payload }) => { ... });
 7. **Bonus:** broadcast «✍️ κάποιος γράφει κριτική…» όσο κάποιος γράφει στη φόρμα (με debounce).
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 17 – Μέρα 3"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 17 – Μέρα 3"`, `git push`.

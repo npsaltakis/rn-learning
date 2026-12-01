@@ -37,4 +37,4 @@ API: `https://api.tvmaze.com/search/shows?q=ΛΕΞΗ`
    ```
 
 ## Κλείσιμο
-Τσέκαρε το Σ/Κ στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 1 – Show Finder"`, `git push`. 🎉 Τελείωσε η πρώτη εβδομάδα!
+Τσέκαρε «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και κάνε `git add .`, `git commit -m "Εβδ. 1 – Show Finder"`, `git push`. 🎉 Τελείωσε η πρώτη εβδομάδα!

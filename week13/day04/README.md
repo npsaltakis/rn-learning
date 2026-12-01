@@ -176,4 +176,4 @@ const MovieSkeleton = () => (
 6. **Bonus:** κάνε το «Ξαναδοκίμασε» να ξανατρέχει και το query, με `QueryErrorResetBoundary`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 13 – Μέρα 4"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 13 – Μέρα 4"`, `git push`.

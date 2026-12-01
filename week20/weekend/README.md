@@ -51,6 +51,6 @@ React Native · Expo · TypeScript · Expo Router · TanStack Query · Zustand �
 - Native modules με το **Expo Modules API**, όταν χρειαστείς κάτι που δεν υπάρχει
 
 ## Κλείσιμο
-Τσέκαρε το **τελευταίο** κουτάκι στο `PROGRAM.md` 🏁 και κάνε `git add .`, `git commit -m "🎓 Τέλος προγράμματος: 20 εβδομάδες React Native"`, `git push`.
+Τσέκαρε το **τελευταίο** «Το ολοκλήρωσα» 🏁 και κάνε `git add .`, `git commit -m "🎓 Τέλος προγράμματος: 20 εβδομάδες React Native"`, `git push`.
 
 **Συγχαρητήρια! Πέρασες από το `const` στην κυκλοφορία δύο εφαρμογών. Είσαι React Native developer.** 🚀

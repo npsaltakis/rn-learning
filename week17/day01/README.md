@@ -170,4 +170,4 @@ await supabase.from("reviews").upsert(
 7. **Bonus:** δείξε «Χ κριτικές» δίπλα στον τίτλο με `count: "exact", head: true`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 17 – Μέρα 1"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 17 – Μέρα 1"`, `git push`.

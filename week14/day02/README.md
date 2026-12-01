@@ -170,4 +170,4 @@ import { LinearGradient } from "expo-linear-gradient";
 6. **Bonus:** δοκίμασε `BlurView` στο tab bar (`tabBarBackground` στα options των Tabs, και `tabBarStyle: { position: "absolute" }`).
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 2"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 2"`, `git push`.

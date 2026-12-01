@@ -53,4 +53,4 @@ src/
 (Η αποθήκευση έρχεται τη Δευτέρα με το AsyncStorage. Προς το παρόν, αν κλείσεις την app, χάνονται.)
 
 ## Κλείσιμο
-Τσέκαρε το Σ/Κ στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 7 – Todo app RN"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και κάνε `git add .`, `git commit -m "Εβδ. 7 – Todo app RN"`, `git push`.

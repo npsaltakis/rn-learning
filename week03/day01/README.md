@@ -120,5 +120,5 @@ import MovieCard from "./lessons/w03d01/MovieCard";
 6. **Bonus:** φτιάξε `Footer.tsx` που δείχνει `© ` και την τρέχουσα χρονιά με `new Date().getFullYear()`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 3 – Μέρα 1"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 3 – Μέρα 1"`, `git push`.
 Το `node_modules` του react-lab δεν ανεβαίνει. Στη δουλειά, μετά το `git pull`, τρέξε μία φορά `npm install` μέσα στο `projects/react-lab`.

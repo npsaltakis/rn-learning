@@ -36,4 +36,4 @@ node week11/weekend/index.ts
 ```
 
 ## Κλείσιμο
-Τσέκαρε το Σ/Κ στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 11 – Cache"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στη σελίδα του Σ/Κ και κάνε `git add .`, `git commit -m "Εβδ. 11 – Cache"`, `git push`.

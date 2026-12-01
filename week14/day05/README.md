@@ -131,4 +131,4 @@ const reduce = await AccessibilityInfo.isReduceMotionEnabled();
 7. **Bonus:** επανέλαβε το βήμα 1 και δες πόσο πιο εύκολο έγινε.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 14 – Μέρα 5"`, `git push`.

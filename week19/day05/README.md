@@ -126,4 +126,4 @@ function MovieRow({ movie }: { movie: Movie }) {
 6. **Bonus:** δοκίμασε το Expo Atlas και βρες τη μεγαλύτερη βιβλιοθήκη στο bundle σου.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 19 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 19 – Μέρα 5"`, `git push`.

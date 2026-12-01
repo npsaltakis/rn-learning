@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../../tools/site.css?v=6cc909e211">
 <script src="../../tools/theme.js?v=27add60418"></script>
 <script src="../../tools/readbar.js?v=90ded2f5a1"></script>
-<script src="../../tools/progress.js?v=35c6112cd1" defer></script>
+<script src="../../tools/progress.js?v=77ddcd3644" defer></script>
 <script src="../../tools/copy.js?v=7e3c4e115d" defer></script>
 <script src="../../tools/quiz.js?v=6a2c79bb26" defer></script>
 </head>
@@ -34,7 +34,7 @@
 <li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Γιατί ένα <code>let count = 0</code> μέσα στο component δεν αρκεί για να ενημερώνεται η οθόνη;</div><div class="opts"><button type="button" class="opt">Γιατί το <code>let</code> δεν επιτρέπεται στο React</button><button type="button" class="opt">Γιατί πρέπει να είναι <code>const</code></button><button type="button" class="opt">Αρκεί, αν το αλλάξεις μέσα σε event</button><button type="button" class="opt" data-ok="1">Γιατί η αλλαγή του δεν ξαναζωγραφίζει το component, και σε κάθε render ξαναγίνεται <code>0</code></button></div><div class="expl" hidden><p>Γι&#39; αυτό υπάρχει το <code>useState</code>: κρατάει την τιμή ανάμεσα στα renders και ζητάει νέο render όταν αλλάζει.</p>
 </div></li>
 <li class="q"><div class="q-title"><span class="q-tag">Πολλαπλής</span> Όταν η νέα τιμή εξαρτάται από την παλιά, ποιος είναι ο ασφαλής τρόπος;</div><div class="opts"><button type="button" class="opt"><code>setCount(count++)</code></button><button type="button" class="opt" data-ok="1"><code>setCount((prev) =&gt; prev + 1)</code></button><button type="button" class="opt"><code>count = count + 1</code></button><button type="button" class="opt"><code>setCount(count, 1)</code></button></div><div class="expl" hidden><p>Με function παίρνεις πάντα την πιο πρόσφατη τιμή, ακόμα κι αν γίνουν πολλές ενημερώσεις μαζί.</p>
-</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box is-done" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week03/QUIZ.md" checked> Ολοκληρώθηκε ✅</label></div></main>
+</div></li></ol><div class="lesson-done"><div class="quiz-result" hidden></div><label class="done-box" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="week03/QUIZ.md"> Το ολοκλήρωσα</label></div></main>
 <footer class="bottom"><a href="../../week03/weekend/index.html">← Προηγούμενη</a><span class="nav-mid"><a href="../../index.html">📋 Πρόγραμμα</a> · <a href="../../glossary.html">📖 Λεξικό</a></span><a href="../../week04/day01/index.html">Επόμενη →</a></footer>
 <p class="copyright">© 2026 - 2027 Webtechsolutions.gr</p>
 </body>

@@ -139,4 +139,4 @@ import { Switch } from "react-native";
 Κάνε το πλέγμα να έχει 2 στήλες όταν το κινητό είναι όρθιο και 4 όταν είναι πλαγιαστό. Υπόδειξη: `const { width, height } = useWindowDimensions();` από το `react-native`.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 5"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 5"`, `git push`.

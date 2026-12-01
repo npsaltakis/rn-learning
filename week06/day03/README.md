@@ -257,4 +257,4 @@ import { Keyboard, Pressable } from "react-native";
 6. **Bonus:** με `onLongPress` σε μια ταινία της λίστας, να διαγράφεται.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 3"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 6 – Μέρα 3"`, `git push`.

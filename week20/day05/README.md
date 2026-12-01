@@ -33,4 +33,4 @@ eas build -p android --profile preview
 Η δεύτερη app σου είναι **εγκατεστημένη στο κινητό σου**, με tests, και έτοιμη για ενημερώσεις «στον αέρα». 🎉
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 20 – Tests και build"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 20 – Tests και build"`, `git push`.

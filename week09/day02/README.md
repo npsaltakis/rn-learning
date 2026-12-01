@@ -198,4 +198,4 @@ if (Platform.OS === "android") {
 6. **Bonus:** οθόνη «Υπενθυμίσεις» που δείχνει όλες τις προγραμματισμένες με `Notifications.getAllScheduledNotificationsAsync()`, με κουμπί ακύρωσης σε καθεμία.
 
 ## Κλείσιμο της μέρας
-Τσέκαρε τη μέρα στο `PROGRAM.md` και κάνε `git add .`, `git commit -m "Εβδ. 9 – Μέρα 2"`, `git push`.
+Τσέκαρε «Το ολοκλήρωσα» στο τέλος της σελίδας και κάνε `git add .`, `git commit -m "Εβδ. 9 – Μέρα 2"`, `git push`.
