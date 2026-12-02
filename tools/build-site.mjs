@@ -477,7 +477,7 @@ ${progressScript("")}<script src="tools/quiz.js" defer></script>
 </head>
 <body class="dash">
 <header class="dash-head">
-  <h1>📱 React Native · Η πορεία μου</h1>
+  <h1><img class="brand-logo" src="tools/icons/icon.svg" alt="" width="40" height="40"> React Native · Η πορεία μου</h1>
   <p class="muted">1 ώρα τη μέρα · ${weeks.length} εβδομάδες · ενημερώθηκε ${fmtDate(new Date())} · <a href="glossary.html">📖 Λεξικό όρων</a> · <a href="review/index.html" data-review-link>🔁 Επανάληψη λαθών <span data-review-count></span></a></p>
 </header>
 ${hero}
@@ -505,6 +505,7 @@ if (PLATFORM) {
     schema: 1,
     slug: project,
     title: "React Native · Η πορεία μου",
+    icon: "tools/icons/icon.svg", // λογότυπο του course (στην κάρτα της αρχικής της πλατφόρμας)
     lessons: total,
     lessonsPerWeek: 6,
     phases,
