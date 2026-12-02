@@ -1,0 +1,472 @@
+<title>Φάσεις πλατφόρμας learn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: στενή στήλη ανάγνωσης· πάνω «γραμμή διαδρομής» με τις φάσεις, από κάτω μία ενότητα ανά φάση με λίστα εργασιών */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #16202b;
+  --muted: #5a6675;
+  --line: #dde2e8;
+  --accent: #1f6feb;
+  --accent-soft: #e6effd;
+  --ok: #1a7f4b;
+  --ok-soft: #e3f4ea;
+  --warn: #9a5b00;
+  --warn-soft: #fdf1dc;
+  --code-bg: #eef1f5;
+  --display: "Commissioner", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --surface: #161d25; --fg: #e4e9ef; --muted: #98a4b3; --line: #29333f;
+    --accent: #6ea8ff; --accent-soft: #1a2a42; --ok: #5fd49a; --ok-soft: #163024;
+    --warn: #f0b45a; --warn-soft: #33270f; --code-bg: #1e2731; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #161d25; --fg: #e4e9ef; --muted: #98a4b3; --line: #29333f;
+  --accent: #6ea8ff; --accent-soft: #1a2a42; --ok: #5fd49a; --ok-soft: #163024;
+  --warn: #f0b45a; --warn-soft: #33270f; --code-bg: #1e2731; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 48px;
+}
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; }
+h2 { font-size: 1.4rem; font-weight: 700; }
+h3 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+p { margin: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+
+header { display: grid; gap: 12px; }
+.domain { font-family: var(--mono); font-size: .9rem; color: var(--accent); }
+.lead { color: var(--muted); max-width: 65ch; }
+
+/* Διαδρομή φάσεων */
+.track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.track a { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); text-decoration: none; height: 100%; }
+.track a:hover, .track a:focus-visible { border-color: var(--accent); outline: none; }
+.track .n { font-family: var(--mono); font-size: .75rem; color: var(--accent); }
+.track .t { font-family: var(--display); font-weight: 600; font-size: .9rem; line-height: 1.3; }
+.track .bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.track .bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+@media (max-width: 720px) { .track { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Σταθερά */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.facts div { padding: 12px 16px; border-bottom: 1px solid var(--line); min-width: 0; }
+.facts dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.facts dd { margin: 2px 0 0; }
+
+/* Φάσεις */
+.phase { display: grid; gap: 18px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.phase-head { display: grid; gap: 6px; }
+.phase-head .n { font-family: var(--mono); font-size: .8rem; color: var(--accent); }
+.phase-head .goal { color: var(--muted); max-width: 65ch; }
+.count { font-family: var(--mono); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.group { display: grid; gap: 6px; }
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tasks label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.tasks label:hover { background: var(--accent-soft); }
+.tasks input { margin: 4px 0 0; width: 16px; height: 16px; accent-color: var(--ok); }
+.tasks input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tasks input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.note { display: grid; gap: 4px; padding: 12px 14px; border-radius: 8px; font-size: .93rem; }
+.note b { font-family: var(--display); font-weight: 600; }
+.done-when { background: var(--ok-soft); }
+.done-when b { color: var(--ok); }
+.risk { background: var(--warn-soft); }
+.risk b { color: var(--warn); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+
+.box { display: grid; gap: 10px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.box ul, .box ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.reset { justify-self: start; font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.reset:hover, .reset:focus-visible { color: var(--fg); border-color: var(--accent); outline: none; }
+footer { color: var(--muted); font-size: .85rem; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .track .bar i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="domain">learn.webtechsolutions.gr</span>
+    <h1>Φάσεις της πλατφόρμας μαθημάτων</h1>
+    <p class="lead">Αυτόνομη πλατφόρμα σε CodeIgniter 4 + Shield, χτισμένη με έτοιμα κομμάτια από το CMS του blog. Η αρχική δείχνει όλα τα courses, κάθε χρήστης βλέπει τη δική του πρόοδο, και το ίδιο σύστημα μπορεί αργότερα να δοθεί σε πελάτες. Τα courses μένουν στα repos τους και τοπικά δουλεύουν όπως σήμερα, χωρίς login.</p>
+  </header>
+
+  <nav aria-label="Φάσεις">
+    <ol class="track" id="track"></ol>
+  </nav>
+
+  <dl class="facts">
+    <div><dt>Framework</dt><dd>CodeIgniter 4 + Shield, κομμάτια από το blog</dd></div>
+    <div><dt>Server</dt><dd>Υπάρχον VPS · nginx · PHP-FPM · MariaDB · δική του βάση</dd></div>
+    <div><dt>Αρχική</dt><dd>Όλα τα courses σε κάρτες, με πρόοδο για όσους έχουν συνδεθεί</dd></div>
+    <div><dt>Επισκέπτης</dt><dd>Διαβάζει τα πάντα, δεν σώζεται τίποτα</dd></div>
+    <div><dt>Λογαριασμοί</dt><dd>Αίτημα με captcha → έγκριση admin → πρόσκληση με email</dd></div>
+    <div><dt>Session</dt><dd>30 λεπτά αδράνειας, cookie HttpOnly · Secure · SameSite=Strict</dd></div>
+    <div><dt>Courses</dt><dd>Στατικά στο <code>/courses/&lt;slug&gt;/</code>, ένα αντίγραφο για όλους</dd></div>
+    <div><dt>Προϊόν</dt><dd>Branding από ρυθμίσεις, install wizard, μία εγκατάσταση ανά πελάτη</dd></div>
+  </dl>
+
+  <section class="phase" id="phase-0" data-phase="0">
+    <div class="phase-head">
+      <span class="n">Φάση 0</span>
+      <h2>Προετοιμασία</h2>
+      <p class="goal">Ό,τι χρειάζεται πριν γραφτεί κώδικας. Δεν αγγίζει ούτε το blog ούτε το σημερινό rn-learning.</p>
+      <span class="count"></span>
+    </div>
+    <div class="group">
+      <h3>DNS και SSL</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q0-1"><span>Εγγραφή για <code>learn.webtechsolutions.gr</code> στο Cloudflare προς το VPS</span></label></li>
+        <li><label><input type="checkbox" id="q0-2"><span>Πιστοποιητικό για το subdomain (certbot ή Cloudflare origin cert, όπως το blog)</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Server</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q0-3"><span>Βάση <code>learn</code> και χρήστης MariaDB με δικαιώματα <strong>μόνο</strong> σε αυτή</span></label></li>
+        <li><label><input type="checkbox" id="q0-4"><span>Φάκελοι <code>/var/www/learning-platform/</code> (releases, shared, current) και <code>/var/www/learn-courses/</code></span></label></li>
+        <li><label><input type="checkbox" id="q0-5"><span>Server block nginx με <code>location ^~ /courses/</code> (μόνο στατικά, χωρίς PHP)· <code>nginx -t</code> πριν από reload</span></label></li>
+        <li><label><input type="checkbox" id="q0-6"><span>Αντίγραφο του nginx config και των <code>progress.json</code> / <code>state.json</code> του σημερινού rn-learning</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Repo</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q0-7"><span>Νέο ιδιωτικό repo (όνομα προς επιβεβαίωση: <code>learning-platform</code>)</span></label></li>
+        <li><label><input type="checkbox" id="q0-8"><span>Λίστα με τα αρχεία του blog που αντιγράφονται, και τι αλλάζει σε καθένα</span></label></li>
+      </ul>
+    </div>
+    <div class="notes">
+      <div class="note done-when"><b>Τελειώνει όταν</b><p>Το <code>https://learn.webtechsolutions.gr</code> απαντά με έγκυρο πιστοποιητικό και η βάση δέχεται σύνδεση από τον νέο χρήστη.</p></div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase-1" data-phase="1">
+    <div class="phase-head">
+      <span class="n">Φάση 1</span>
+      <h2>Σκελετός από τα κομμάτια του blog</h2>
+      <p class="goal">Login, ασφάλεια, ρυθμίσεις, admin και η αρχική με όλα τα courses. Στο τέλος μπαίνεις μόνο εσύ.</p>
+      <span class="count"></span>
+    </div>
+    <div class="group">
+      <h3>Βάση εφαρμογής</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q1-1"><span>CI4 appstarter + Shield, ίδιες εκδόσεις με το blog (CI4 4.7, Shield 1.2, PHP 8.5)</span></label></li>
+        <li><label><input type="checkbox" id="q1-2"><span>Ρυθμίσεις Shield από το blog· εγγραφή κλειστή· groups <code>admin</code>, <code>student</code></span></label></li>
+        <li><label><input type="checkbox" id="q1-3"><span>Session: λήξη 1800″, cookie <code>Secure</code> · <code>HttpOnly</code> · <code>SameSite=Strict</code></span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Από το blog</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q1-4"><span>Filters <code>RateLimit</code>, <code>LogLoginAttempt</code>, <code>CheckBlockedIp</code> με τα migrations τους</span></label></li>
+        <li><label><input type="checkbox" id="q1-5"><span><code>CspHeaders</code>, <code>AdminCspHeaders</code>, <code>csp_helper</code></span></label></li>
+        <li><label><input type="checkbox" id="q1-6"><span>Login views και <code>OptionalEmail2FA</code> για τους admin</span></label></li>
+        <li><label><input type="checkbox" id="q1-7"><span><code>SettingsModel</code> και <code>settings_helper</code>: όνομα, logo, χρώματα, email αποστολέα, footer</span></label></li>
+        <li><label><input type="checkbox" id="q1-8"><span>Admin layout (sidebar, topbar, flash), <code>UsersController</code>, ιστορικό ενεργειών</span></label></li>
+        <li><label><input type="checkbox" id="q1-9"><span><code>LocaleFilter</code> και γλώσσες <code>el</code> / <code>en</code>· σελίδες σφαλμάτων</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Courses</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q1-10"><span>Migrations: <code>courses</code>, <code>course_enrollments</code>, <code>course_progress</code>, <code>course_user_state</code></span></label></li>
+        <li><label><input type="checkbox" id="q1-11"><span><strong>Αρχική σελίδα</strong>: όλα τα δημοσιευμένα courses σε κάρτες (τίτλος, περιγραφή, αριθμός μαθημάτων, «Διάβασε»)</span></label></li>
+        <li><label><input type="checkbox" id="q1-12"><span>Σε συνδεδεμένο: πρόοδος σε κάθε κάρτα και «▶ Συνέχισε»· «Γράψου δωρεάν» (POST με CSRF)</span></label></li>
+        <li><label><input type="checkbox" id="q1-13"><span>«Τα μαθήματά μου»</span></label></li>
+        <li><label><input type="checkbox" id="q1-14"><span>Admin: λίστα courses (προσθήκη, δημοσίευση, σειρά)</span></label></li>
+        <li><label><input type="checkbox" id="q1-15"><span><code>php spark admin:create</code></span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Deploy</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q1-16"><span>Script deploy: release, <code>composer install --no-dev</code>, <code>spark migrate</code>, symlink</span></label></li>
+      </ul>
+    </div>
+    <div class="notes">
+      <div class="note done-when"><b>Τελειώνει όταν</b><p>Η αρχική δείχνει τα courses. Συνδέεσαι, γράφεσαι στο React Native, και μετά από 30 λεπτά αδράνειας σου ζητά ξανά σύνδεση.</p></div>
+      <div class="note risk"><b>Προσοχή</b><p>Ό,τι αντιγράφεται από το blog καθαρίζεται από αναφορές σε άρθρα, plugins και στο webtechsolutions, ώστε να μη μείνουν νεκρά routes.</p></div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase-2" data-phase="2">
+    <div class="phase-head">
+      <span class="n">Φάση 2</span>
+      <h2>Το React Native μέσα στην πλατφόρμα</h2>
+      <p class="goal">Το rn-learning σερβίρεται από το <code>/courses/rn-learning/</code> με πρόοδο ανά χρήστη. Είναι η μεγαλύτερη φάση.</p>
+      <span class="count"></span>
+    </div>
+    <div class="group">
+      <h3>Build με PLATFORM=1 (repo rn-learning)</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q2-1"><span>Καμία πρόοδος «ψημένη» στις σελίδες: όλα αξετσεκάριστα</span></label></li>
+        <li><label><input type="checkbox" id="q2-2"><span>Φόρτωση του <code>/assets/platform.js</code> αντί για <code>progress.js</code> και <code>sync.js</code></span></label></li>
+        <li><label><input type="checkbox" id="q2-3"><span>Νέο αρχείο <code>course.json</code>: εβδομάδες, μαθήματα, διαδρομές, κουίζ</span></label></li>
+        <li><label><input type="checkbox" id="q2-4"><span>Έλεγχος διαδρομών κάτω από subfolder: service worker, manifest, απόλυτα links</span></label></li>
+        <li><label><input type="checkbox" id="q2-5"><span>Χωρίς <code>PLATFORM</code>: ίδιο αποτέλεσμα με σήμερα (έλεγχος σε WAMP και DDEV)</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>platform.js</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q2-6"><span>Μπάρα πάνω: «← Αρχική» · course · χρήστης ή «Σύνδεση»</span></label></li>
+        <li><label><input type="checkbox" id="q2-7"><span>Φέρνει την πρόοδο και τσεκάρει τα κουτάκια</span></label></li>
+        <li><label><input type="checkbox" id="q2-8"><span>«Το ολοκλήρωσα» → POST με CSRF token, χωρίς rebuild και χωρίς reload</span></label></li>
+        <li><label><input type="checkbox" id="q2-9"><span>Επισκέπτης: κλειδωμένα κουτάκια και «Ζήτα πρόσβαση»</span></label></li>
+        <li><label><input type="checkbox" id="q2-10"><span>Λήξη session: μήνυμα, σύνδεση, επιστροφή στην ίδια σελίδα</span></label></li>
+        <li><label><input type="checkbox" id="q2-11"><span>Dashboard του course σε JS από <code>course.json</code>: ποσοστό, εβδομάδες, «επόμενο», εκτίμηση τέλους</span></label></li>
+        <li><label><input type="checkbox" id="q2-12"><span>Συγχρονισμός διαβάσματος, κουίζ και σειράς ημερών (σημερινή λογική του <code>sync.js</code>)</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>API</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q2-13"><span><code>GET /api/progress/{course}</code> και <code>POST /api/progress</code>· μόνο για εγγεγραμμένους στο course</span></label></li>
+        <li><label><input type="checkbox" id="q2-14"><span><code>POST /api/state</code>· μεταφορά της λογικής του <code>state.php</code> (ένωση ημερών, όρια μεγέθους)</span></label></li>
+        <li><label><input type="checkbox" id="q2-15"><span>Έλεγχος ότι η διαδρομή μαθήματος υπάρχει στο <code>course.json</code></span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Εντολές</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q2-16"><span><code>php spark course:build rn-learning</code>: git pull, <code>npm ci</code>, build, νέος φάκελος, αλλαγή symlink</span></label></li>
+        <li><label><input type="checkbox" id="q2-17"><span><code>php spark progress:import</code>: τα σημερινά <code>progress.json</code> και <code>state.json</code> στον δικό σου λογαριασμό</span></label></li>
+      </ul>
+    </div>
+    <div class="notes">
+      <div class="note done-when"><b>Τελειώνει όταν</b><p>Βλέπεις την ίδια πρόοδο με σήμερα. Ένας δοκιμαστικός χρήστης βλέπει μόνο τη δική του. Ο επισκέπτης διαβάζει με κλειδωμένα κουτάκια.</p></div>
+      <div class="note risk"><b>Κανόνας</b><p>Μη μετονομάζεις φακέλους μαθημάτων που έχουν πρόοδο. Η πρόοδος είναι δεμένη με τη διαδρομή.</p></div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase-3" data-phase="3">
+    <div class="phase-head">
+      <span class="n">Φάση 3</span>
+      <h2>Λογαριασμοί για άλλους</h2>
+      <p class="goal">Αίτημα, έγκριση, πρόσκληση, reset κωδικού. Στο τέλος ανοίγει στο κοινό.</p>
+      <span class="count"></span>
+    </div>
+    <div class="group">
+      <h3>Email</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q3-1"><span>Αποστολέας: ίδιος με το blog ή ξεχωριστός· ρύθμιση από τα settings</span></label></li>
+        <li><label><input type="checkbox" id="q3-2"><span>SPF, DKIM και DMARC για τη διεύθυνση αποστολής</span></label></li>
+        <li><label><input type="checkbox" id="q3-3"><span>Πρότυπα email: ειδοποίηση admin, πρόσκληση, reset (με το όνομα και logo από τις ρυθμίσεις)</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Αίτημα πρόσβασης</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q3-4"><span>Φόρμα: όνομα, email, course, μήνυμα</span></label></li>
+        <li><label><input type="checkbox" id="q3-5"><span>Captcha (ALTCHA, self-hosted) + honeypot + <code>RateLimit</code></span></label></li>
+        <li><label><input type="checkbox" id="q3-6"><span>Πίνακας <code>course_access_requests</code> και email ειδοποίησης στον admin</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Έγκριση και πρόσκληση</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q3-7"><span>Admin: λίστα αιτημάτων με «Έγκριση» και «Απόρριψη»</span></label></li>
+        <li><label><input type="checkbox" id="q3-8"><span>Έγκριση: χρήστης χωρίς κωδικό, group <code>student</code>, εγγραφή στο course, token πρόσκλησης (hash, 7 μέρες, μιας χρήσης)</span></label></li>
+        <li><label><input type="checkbox" id="q3-9"><span>Σελίδα πρόσκλησης: ορισμός κωδικού (≥ 10 χαρακτήρες) και αυτόματη σύνδεση</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Ξέχασα τον κωδικό</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q3-10"><span>Ίδιο μήνυμα είτε υπάρχει το email είτε όχι</span></label></li>
+        <li><label><input type="checkbox" id="q3-11"><span>Link 1 ώρας, μιας χρήσης· ακύρωση όλων των παλιών sessions</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Άνοιγμα στο κοινό</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q3-12"><span>Σελίδα «Απόρρητο» από το πρότυπο του blog· να τη δει ο νομικός σύμβουλος</span></label></li>
+        <li><label><input type="checkbox" id="q3-13"><span>Δοκιμή από άκρη σε άκρη με ένα δοκιμαστικό email</span></label></li>
+        <li><label><input type="checkbox" id="q3-14"><span>Redirect 301 του παλιού site του rn-learning στο <code>learn.webtechsolutions.gr/courses/rn-learning/</code></span></label></li>
+      </ul>
+    </div>
+    <div class="notes">
+      <div class="note done-when"><b>Τελειώνει όταν</b><p>Ένα δοκιμαστικό άτομο κάνει αίτημα, το εγκρίνεις, παίρνει πρόσκληση, ορίζει κωδικό και κρατά πρόοδο. Το «Ξέχασα τον κωδικό» δουλεύει.</p></div>
+      <div class="note risk"><b>Προσοχή</b><p>Χωρίς SPF και DKIM οι προσκλήσεις πάνε στα spam. Πρώτα το DNS, μετά η δοκιμή.</p></div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase-4" data-phase="4">
+    <div class="phase-head">
+      <span class="n">Φάση 4</span>
+      <h2>Το PHP Modern μέσα στην πλατφόρμα</h2>
+      <p class="goal">Ίδια δουλειά με τη φάση 2, πιο σύντομη, γιατί το platform.js και το API υπάρχουν ήδη.</p>
+      <span class="count"></span>
+    </div>
+    <div class="group">
+      <h3>Repo php-modern</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q4-1"><span><code>PLATFORM=1</code> στο <code>build-site.mjs</code>, ίδιο συμβόλαιο με το rn-learning</span></label></li>
+        <li><label><input type="checkbox" id="q4-2"><span>Παραγωγή <code>course.json</code></span></label></li>
+        <li><label><input type="checkbox" id="q4-3"><span>Τοπικά χωρίς <code>PLATFORM</code>: ίδιο αποτέλεσμα με σήμερα</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Πλατφόρμα</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q4-4"><span>Καταχώριση του course από το admin</span></label></li>
+        <li><label><input type="checkbox" id="q4-5"><span><code>php spark course:build php-modern</code></span></label></li>
+        <li><label><input type="checkbox" id="q4-6"><span>Μεταφορά της προόδου σου στο php-modern, αν υπάρχει</span></label></li>
+      </ul>
+    </div>
+    <div class="notes">
+      <div class="note done-when"><b>Τελειώνει όταν</b><p>Η αρχική δείχνει δύο courses και η πρόοδος στο ένα δεν επηρεάζει το άλλο.</p></div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase-5" data-phase="5">
+    <div class="phase-head">
+      <span class="n">Φάση 5</span>
+      <h2>Διαχείριση και συντήρηση</h2>
+      <p class="goal">Ό,τι κάνει τη δουλειά του admin εύκολη και κλείνει τις υποχρεώσεις για τα δεδομένα των χρηστών.</p>
+      <span class="count"></span>
+    </div>
+    <div class="group">
+      <h3>Admin</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q5-1"><span>Μαθητές: λίστα, απενεργοποίηση, νέα πρόσκληση, αλλαγή ρόλου</span></label></li>
+        <li><label><input type="checkbox" id="q5-2"><span>Πρόοδος ανά μαθητή και ανά course</span></label></li>
+        <li><label><input type="checkbox" id="q5-3"><span>Dashboard: νέα αιτήματα, ενεργοί μαθητές, πρόοδος ανά course</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Δεδομένα χρηστών</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q5-4"><span>Διαγραφή λογαριασμού από τον ίδιο τον χρήστη</span></label></li>
+        <li><label><input type="checkbox" id="q5-5"><span>Αυτόματο σβήσιμο απορριφθέντων αιτημάτων μετά από 30 μέρες (cron)</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Backup και ενημερώσεις (από το blog)</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q5-6"><span><code>DatabaseBackupService</code>, <code>AutoBackup</code>, προαιρετικά S3</span></label></li>
+        <li><label><input type="checkbox" id="q5-7"><span>Δοκιμή επαναφοράς σε άδεια βάση</span></label></li>
+        <li><label><input type="checkbox" id="q5-8"><span><code>UpdateManager</code> με GitHub Releases και <code>AppVersion</code></span></label></li>
+      </ul>
+    </div>
+    <div class="notes">
+      <div class="note done-when"><b>Τελειώνει όταν</b><p>Διαχειρίζεσαι μαθητές και courses χωρίς SSH, και ένα backup επαναφέρεται σωστά.</p></div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase-6" data-phase="6">
+    <div class="phase-head">
+      <span class="n">Φάση 6</span>
+      <h2>Έτοιμο για πελάτες</h2>
+      <p class="goal">Το ίδιο σύστημα στήνεται για άλλον με δικό του όνομα, logo και μαθήματα, χωρίς αλλαγή στον κώδικα.</p>
+      <span class="count"></span>
+    </div>
+    <div class="group">
+      <h3>Branding</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q6-1"><span>Καμία σκληροκωδικοποιημένη αναφορά στο webtechsolutions (έλεγχος με αναζήτηση στον κώδικα)</span></label></li>
+        <li><label><input type="checkbox" id="q6-2"><span>Όνομα, logo, favicon, βασικό χρώμα, footer και email αποστολέα από τις ρυθμίσεις</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Εγκατάσταση</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q6-3"><span>Install wizard από το blog: απαιτήσεις, βάση, στοιχεία site, λογαριασμός admin</span></label></li>
+        <li><label><input type="checkbox" id="q6-4"><span>Οδηγός εγκατάστασης για πελάτη: nginx, βάση, cron, πρώτο course</span></label></li>
+        <li><label><input type="checkbox" id="q6-5"><span>Οδηγός «πώς γράφω δικό μου course» (το συμβόλαιο: <code>PROGRAM.md</code>, φάκελοι, build)</span></label></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Δοκιμή</h3>
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="q6-6"><span>Καθαρή εγκατάσταση σε δοκιμαστικό domain με ψεύτικο brand και ένα δείγμα course</span></label></li>
+        <li><label><input type="checkbox" id="q6-7"><span>Όροι άδειας χρήσης για πελάτες (νομικός σύμβουλος πριν από την πρώτη πώληση)</span></label></li>
+      </ul>
+    </div>
+    <div class="notes">
+      <div class="note done-when"><b>Τελειώνει όταν</b><p>Μια καθαρή εγκατάσταση σε άλλο domain δείχνει άλλο όνομα και logo, με δικό της course, χωρίς καμία αλλαγή στον κώδικα.</p></div>
+    </div>
+  </section>
+
+  <section class="box" aria-labelledby="rb">
+    <h2 id="rb">Rollback</h2>
+    <ul>
+      <li><strong>Το blog δεν αγγίζεται:</strong> νέο domain, νέα βάση, νέος φάκελος. Από το blog μόνο αντιγράφουμε αρχεία.</li>
+      <li><strong>Server block:</strong> το βγάζεις από το <code>sites-enabled</code>, τρέχεις <code>nginx -t</code> και κάνεις reload.</li>
+      <li><strong>Redirect του παλιού rn-learning (φάση 3):</strong> αφαιρείς το <code>return 301</code> και κάνεις reload. Τα παλιά αρχεία προόδου υπάρχουν ακόμα.</li>
+      <li><strong>Βάση:</strong> <code>mysqldump</code> πριν από κάθε migration σε παραγωγή.</li>
+      <li><strong>Courses:</strong> κάθε build είναι νέος φάκελος, οπότε επιστροφή στο προηγούμενο = αλλαγή του symlink.</li>
+    </ul>
+  </section>
+
+  <section class="box" aria-labelledby="open">
+    <h2 id="open">Ανοιχτές αποφάσεις</h2>
+    <ol>
+      <li>Captcha: ALTCHA (προτείνεται) ή Cloudflare Turnstile.</li>
+      <li>Αποστολέας email: ίδιος με το blog ή ξεχωριστός.</li>
+      <li>Όνομα repo: <code>learning-platform</code>;</li>
+      <li>Όροι άδειας χρήσης για πελάτες.</li>
+    </ol>
+  </section>
+
+  <button type="button" class="reset" id="reset">Καθαρισμός τσεκ σε αυτόν τον browser</button>
+
+  <footer>© 2026 - 2027 Webtechsolutions.gr</footer>
+</div>
+
+<script>
+(() => {
+  const KEY = "learn-phases-checks-v2";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+  let state = load();
+
+  const phases = [...document.querySelectorAll(".phase")];
+  const track = document.getElementById("track");
+  phases.forEach((p) => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "#" + p.id;
+    a.innerHTML = `<span class="n"></span><span class="t"></span><span class="bar"><i></i></span>`;
+    a.querySelector(".n").textContent = p.querySelector(".phase-head .n").textContent;
+    a.querySelector(".t").textContent = p.querySelector("h2").textContent;
+    li.append(a);
+    track.append(li);
+    p._bar = a.querySelector(".bar i");
+  });
+
+  const render = () => {
+    phases.forEach((p) => {
+      const boxes = [...p.querySelectorAll(".tasks input")];
+      boxes.forEach((b) => { b.checked = !!state[b.id]; });
+      const done = boxes.filter((b) => b.checked).length;
+      p.querySelector(".count").textContent = `${done} / ${boxes.length} εργασίες`;
+      p._bar.style.width = boxes.length ? (done / boxes.length) * 100 + "%" : "0";
+    });
+  };
+
+  document.addEventListener("change", (e) => {
+    const b = e.target.closest(".tasks input");
+    if (!b) return;
+    if (b.checked) state[b.id] = true; else delete state[b.id];
+    save(state);
+    render();
+  });
+  document.getElementById("reset").addEventListener("click", () => { state = {}; save(state); render(); });
+  render();
+})();
+</script>
