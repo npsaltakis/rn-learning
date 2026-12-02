@@ -12,8 +12,8 @@
     del(k) { try { localStorage.removeItem(k); } catch {} },
   };
 
-  // Συγχρονίζονται: πρόοδος διαβάσματος, θέση, οδηγοί, επανάληψη (rn-learning/…) και σκορ κουίζ (quiz:…)
-  const syncable = (k) => typeof k === "string" && !NEVER_SYNC.has(k) && (k.startsWith("rn-learning/") || k.startsWith("quiz:"));
+  // Συγχρονίζονται: πρόοδος διαβάσματος, θέση, οδηγοί, επανάληψη (rn-learning/…) και σκορ κουίζ αυτού του course (quiz:rn-learning/…)
+  const syncable = (k) => typeof k === "string" && !NEVER_SYNC.has(k) && (k.startsWith("rn-learning/") || k.startsWith("quiz:rn-learning/"));
 
   const meta = () => { try { return JSON.parse(raw.get(META)) || {}; } catch { return {}; } };
   const setMeta = (m) => raw.set(META, JSON.stringify(m));

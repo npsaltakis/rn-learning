@@ -46,15 +46,12 @@ const fixLinks = (html) =>
 const doneBox = (md, done, text = "") =>
   `<label class="done-box${done ? " is-done" : ""}" title="Ολοκληρώθηκε"><input type="checkbox" data-lesson="${md}"${done ? " checked" : ""}>${text}</label>`;
 
-// Κοινά σε κάθε σελίδα: PWA (manifest, εικονίδια, service worker), αποθήκευση και συγχρονισμός.
+// Κοινά σε κάθε σελίδα: αποθήκευση, συγχρονισμός (και PWA μόνο εκτός πλατφόρμας — η πλατφόρμα θα είναι PWA).
 // Το store.js φορτώνει πρώτο (χωρίς defer), γιατί το χρησιμοποιούν τα υπόλοιπα scripts.
-const common = (rootRel) => `<link rel="manifest" href="${rootRel}manifest.webmanifest">
-<meta name="theme-color" content="#0b6bcb">
-<link rel="icon" href="${rootRel}tools/icons/icon.svg" type="image/svg+xml">
+const common = (rootRel) => `${PLATFORM ? "" : `<link rel="manifest" href="${rootRel}manifest.webmanifest">\n<meta name="theme-color" content="#0b6bcb">\n`}<link rel="icon" href="${rootRel}tools/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${rootRel}tools/icons/icon-192.png">
 <script src="${rootRel}tools/store.js"></script>
-${PLATFORM ? `<script src="${PLATFORM_JS}" defer></script>` : `<script src="${rootRel}tools/sync.js" defer></script>`}
-<script src="${rootRel}tools/pwa.js" defer></script>`;
+${PLATFORM ? `<script src="${PLATFORM_JS}" defer></script>` : `<script src="${rootRel}tools/sync.js" defer></script>\n<script src="${rootRel}tools/pwa.js" defer></script>`}`;
 
 // Checkboxes προόδου: στην πλατφόρμα τα χειρίζεται το platform.js (φορτώνεται από το common)
 const progressScript = (rootRel) => (PLATFORM ? "" : `<script src="${rootRel}tools/progress.js" defer></script>\n`);
