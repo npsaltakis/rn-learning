@@ -13,6 +13,14 @@ import hljs from "highlight.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+// PLATFORM=1: build για την πλατφόρμα μαθημάτων (σερβίρεται από το /courses/rn-learning/).
+//   - Καμία πρόοδος «ψημένη» στις σελίδες: όλα αξετσεκάριστα, την πρόοδο τη φέρνει ο browser.
+//   - Αντί για progress.js + sync.js φορτώνει το platform.js της πλατφόρμας (PLATFORM_JS).
+//   - Γράφει course.json: εβδομάδες, μαθήματα, διαδρομές, κουίζ (το διαβάζει η πλατφόρμα).
+// Χωρίς PLATFORM το αποτέλεσμα είναι ακριβώς όπως πριν (WAMP / ddev).
+const PLATFORM = process.env.PLATFORM === "1";
+const PLATFORM_JS = process.env.PLATFORM_JS || "/assets/platform.js";
+
 const marked = new Marked(
   markedHighlight({
     emptyLangClass: "hljs",
@@ -45,8 +53,11 @@ const common = (rootRel) => `<link rel="manifest" href="${rootRel}manifest.webma
 <link rel="icon" href="${rootRel}tools/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${rootRel}tools/icons/icon-192.png">
 <script src="${rootRel}tools/store.js"></script>
-<script src="${rootRel}tools/sync.js" defer></script>
+${PLATFORM ? `<script src="${PLATFORM_JS}" defer></script>` : `<script src="${rootRel}tools/sync.js" defer></script>`}
 <script src="${rootRel}tools/pwa.js" defer></script>`;
+
+// Checkboxes προόδου: στην πλατφόρμα τα χειρίζεται το platform.js (φορτώνεται από το common)
+const progressScript = (rootRel) => (PLATFORM ? "" : `<script src="${rootRel}tools/progress.js" defer></script>\n`);
 
 const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
 <html lang="el" data-root="${rootRel}">
@@ -58,8 +69,7 @@ const page = ({ title, body, nav, rootRel, box }) => `<!doctype html>
 ${common(rootRel)}
 <script src="${rootRel}tools/theme.js"></script>
 <script src="${rootRel}tools/readbar.js"></script>
-<script src="${rootRel}tools/progress.js" defer></script>
-<script src="${rootRel}tools/copy.js" defer></script>
+${progressScript(rootRel)}<script src="${rootRel}tools/copy.js" defer></script>
 <script src="${rootRel}tools/quiz.js" defer></script>
 </head>
 <body>
@@ -129,8 +139,11 @@ for (const line of program.split(/\r?\n/)) {
 //   VPS:    RN_PROGRESS_FILE (έξω από τον κώδικα, μένει σε κάθε release)
 //   τοπικά: progress.local.json στη ρίζα (στο .gitignore)
 // Ό,τι γράφει εκεί υπερισχύει των κουτιών του PROGRAM.md (που στο git μένουν όλα [ ]).
+// Στην πλατφόρμα η πρόοδος είναι ανά χρήστη: εδώ όλα μένουν αξετσεκάριστα.
 const progressFile = process.env.RN_PROGRESS_FILE || path.join(root, "progress.local.json");
-if (existsSync(progressFile)) {
+if (PLATFORM) {
+  for (const i of weeks.flatMap((w) => [...w.items, ...(w.quiz ? [w.quiz] : [])])) i.done = false;
+} else if (existsSync(progressFile)) {
   const saved = JSON.parse(await readFile(progressFile, "utf8"));
   for (const i of weeks.flatMap((w) => [...w.items, ...(w.quiz ? [w.quiz] : [])])) {
     if (typeof saved[i.md] === "boolean") i.done = saved[i.md];
@@ -457,8 +470,7 @@ const dashboard = `<!doctype html>
 ${common("")}
 <script src="tools/theme.js"></script>
 <link rel="stylesheet" href="tools/dashboard.css">
-<script src="tools/progress.js" defer></script>
-<script src="tools/quiz.js" defer></script>
+${progressScript("")}<script src="tools/quiz.js" defer></script>
 <script src="tools/readstats.js" defer></script>
 <script src="tools/search.js" defer></script>
 <script src="tools/streak.js" defer></script>
@@ -482,6 +494,34 @@ ${weeksHtml}
 </html>
 `;
 await writeHtml(path.join(root, "index.html"), dashboard);
+
+// ───────────── course.json (μόνο με PLATFORM=1) ─────────────
+// Το «συμβόλαιο» με την πλατφόρμα. Η πρόοδος δένεται με το path (π.χ. week01/day01/README.md),
+// γι' αυτό ΜΗΝ μετονομάζεις φακέλους μαθημάτων που έχουν ήδη πρόοδο.
+//   lesson: true  → μετράει στο ποσοστό (οι μέρες)
+//   lesson: false → έχει κουτάκι αλλά δεν μετράει (τα κουίζ)
+if (PLATFORM) {
+  const course = {
+    schema: 1,
+    slug: project,
+    title: "React Native · Η πορεία μου",
+    lessons: total,
+    lessonsPerWeek: 6,
+    phases,
+    weeks: weeks.map((w) => {
+      const wk = `week${String(w.n).padStart(2, "0")}`;
+      return {
+        n: w.n,
+        title: inline(w.title),
+        part: w.n <= 10 ? 1 : 2,
+        items: w.items.map((i) => ({ path: i.md, label: inline(i.label), href: i.href, exists: i.exists, lesson: true })),
+        quiz: w.quiz && existsSync(path.join(root, wk, "QUIZ.md")) ? { path: w.quiz.md, href: `${wk}/quiz/index.html`, lesson: false } : null,
+      };
+    }),
+  };
+  await writeFile(path.join(root, "course.json"), JSON.stringify(course, null, 2) + "\n");
+  console.log(`🧩 course.json: ${total} μαθήματα, ${course.weeks.filter((w) => w.quiz).length} κουίζ`);
+}
 
 // ───────────── Λεξικό: glossary.html από το GLOSSARY.md, με αναζήτηση ─────────────
 const glossaryMd = await readFile(path.join(root, "GLOSSARY.md"), "utf8");
