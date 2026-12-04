@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "projects/react-lab"],
       "port": 5173
+    },
+    {
+      "name": "todo-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "projects/todo-web", "--", "--port", "5174"],
+      "port": 5174
     }
   ]
 }
